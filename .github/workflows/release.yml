@@ -1,5 +1,5 @@
-# Publishes a release when a version tag is pushed, for example:
-#   git tag v0.1.0 && git push origin v0.1.0
+# Builds and attaches seetun.exe when a version tag (such as v0.1.0) is pushed
+# or a release with a new tag is published on the GitHub website.
 # install.ps1 downloads the files of the latest release.
 name: Release
 
@@ -27,7 +27,13 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME target/release/seetun.exe target/release/seetun.exe.sha256 --title "Seetun $env:GITHUB_REF_NAME" --generate-notes
+        # The release may already exist when the tag was made on the GitHub website.
+        run: |
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:GITHUB_REF_NAME --title "Seetun $env:GITHUB_REF_NAME" --generate-notes
+          }
+          gh release upload $env:GITHUB_REF_NAME target/release/seetun.exe target/release/seetun.exe.sha256 --clobber
       # Runs the installer exactly as a user would, to make sure it works.
       - name: Test the installer (Windows PowerShell 5.1)
         shell: powershell

@@ -19,6 +19,22 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
       - run: cargo build --release
+      # Runs install.ps1 and uninstall.ps1 with Windows PowerShell 5.1. The
+      # download is replaced by a copy of the program built above.
+      - name: Test the installer
+        shell: powershell
+        run: |
+          $built = Resolve-Path target/release/seetun.exe
+          function Invoke-WebRequest {
+            param($Uri, $OutFile, [switch]$UseBasicParsing)
+            if ($Uri.EndsWith('.sha256')) { Set-Content $OutFile "$((Get-FileHash $built).Hash)  seetun.exe" }
+            else { Copy-Item $built $OutFile }
+          }
+          Get-Content install.ps1 -Raw | Invoke-Expression
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Seetun\seetun.exe")) { throw 'not installed' }
+          if (-not (Get-Command seetun -ErrorAction SilentlyContinue)) { throw 'not on PATH' }
+          Get-Content uninstall.ps1 -Raw | Invoke-Expression
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Seetun") { throw 'not removed' }
       - uses: actions/upload-artifact@v4
         with:
           name: seetun-windows
