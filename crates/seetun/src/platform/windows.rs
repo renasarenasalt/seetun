@@ -5,14 +5,19 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{bail, Context, Result};
-use windows::core::{HSTRING, PCWSTR, PWSTR};
+use windows::core::{w, HSTRING, PCWSTR, PWSTR};
+use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_ALL, COINIT_APARTMENTTHREADED,
 };
+use windows::Win32::System::Threading::{CreateMutexW, GetCurrentProcess, SetProcessWorkingSetSize};
 use windows::Win32::UI::Shell::{
     DesktopWallpaper, FileOpenDialog, IDesktopWallpaper, IFileOpenDialog, IShellItem, IShellItemArray,
     SHCreateItemFromParsingName, SHCreateShellItemArrayFromShellItem, DSO_SHUFFLEIMAGES, FOS_FORCEFILESYSTEM,
     FOS_PICKFOLDERS, SIGDN_FILESYSPATH,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowW, IsIconic, SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOW,
 };
 
 use super::Monitor;
@@ -124,5 +129,38 @@ pub fn pick_folder() -> Option<PathBuf> {
         let item = dialog.GetResult().ok()?;
         let path = take_string(item.GetDisplayName(SIGDN_FILESYSPATH).ok()?);
         (!path.is_empty()).then(|| PathBuf::from(path))
+    }
+}
+
+/// True when another Seetun is already running. That one is brought to the
+/// front, so that opening the app twice never makes a second window.
+pub fn already_running() -> bool {
+    // The mutex lives until the process ends, so it is never closed.
+    let created = unsafe { CreateMutexW(None, false, w!("Local\\SeetunSingleInstance")) };
+    let exists = created.is_ok() && unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
+    if !exists {
+        return false;
+    }
+    if let Ok(window) = unsafe { FindWindowW(PCWSTR::null(), w!("Seetun")) } {
+        unsafe {
+            let _ = ShowWindow(
+                window,
+                if IsIconic(window).as_bool() {
+                    SW_RESTORE
+                } else {
+                    SW_SHOW
+                },
+            );
+            let _ = SetForegroundWindow(window);
+        }
+    }
+    true
+}
+
+/// Gives the memory that the program is not using back to Windows. What is
+/// needed again comes back by itself.
+pub fn trim_memory() {
+    unsafe {
+        let _ = SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
     }
 }

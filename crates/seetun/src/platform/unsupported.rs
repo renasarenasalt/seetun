@@ -31,3 +31,9 @@ pub fn set_startup(_on: bool) -> Result<()> {
 pub fn pick_folder() -> Option<PathBuf> {
     None
 }
+
+pub fn already_running() -> bool {
+    false
+}
+
+pub fn trim_memory() {}

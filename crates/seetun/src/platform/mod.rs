@@ -6,12 +6,18 @@
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
-pub use self::windows::{monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper};
+pub use self::windows::{
+    already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
+    trim_memory,
+};
 
 #[cfg(not(windows))]
 mod unsupported;
 #[cfg(not(windows))]
-pub use unsupported::{monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper};
+pub use unsupported::{
+    already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
+    trim_memory,
+};
 
 use anyhow::Result;
 

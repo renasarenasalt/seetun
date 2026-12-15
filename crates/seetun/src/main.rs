@@ -21,7 +21,7 @@ mod shelf;
 mod update;
 
 use std::path::PathBuf;
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result};
@@ -81,6 +81,9 @@ pub(crate) fn say(window: &AppWindow, text: impl Into<slint::SharedString>) {
 }
 
 fn main() -> Result<()> {
+    if platform::already_running() {
+        return Ok(());
+    }
     update::clean_up();
     let config_dir = seetun_core::config::config_dir()?;
     let plugin_dir = config_dir.join("plugins");
@@ -133,6 +136,7 @@ fn main() -> Result<()> {
     discover::connect(&window, &app);
     shelf::connect(&window, &app);
     drop_files(&window, &app);
+    keep_memory_low(&window);
     if !problems.is_empty() {
         say(&window, problems.join("  |  "));
     }
@@ -140,6 +144,46 @@ fn main() -> Result<()> {
     panel::check_at_start(&app, &window);
     window.run()?;
     Ok(())
+}
+
+/// Milliseconds since the program started at the last click, key or wheel turn.
+static LAST_ACTIVITY: AtomicU64 = AtomicU64::new(0);
+
+fn now_ms() -> u64 {
+    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    START.get_or_init(std::time::Instant::now).elapsed().as_millis() as u64
+}
+
+/// While the window is minimized or left alone, memory that is not in use goes
+/// back to the system.
+fn keep_memory_low(window: &AppWindow) {
+    let weak = window.as_weak();
+    let timer = slint::Timer::default();
+    let mut trimmed = false;
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_secs(10),
+        move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let minimized = window.window().is_minimized();
+            let idle = now_ms().saturating_sub(LAST_ACTIVITY.load(Ordering::Relaxed)) > 15_000;
+            if minimized || idle {
+                if minimized {
+                    pictures::forget_web();
+                }
+                if !trimmed {
+                    platform::trim_memory();
+                    trimmed = true;
+                }
+            } else {
+                trimmed = false;
+            }
+        },
+    );
+    // The timer must keep running as long as the program does.
+    std::mem::forget(timer);
 }
 
 /// Images dragged from the file manager onto the window go into Downloads.
@@ -151,6 +195,15 @@ fn drop_files(window: &AppWindow, app: &Arc<App>) {
         let Some(window) = weak.upgrade() else {
             return EventResult::Propagate;
         };
+        if matches!(
+            event,
+            WindowEvent::CursorMoved { .. }
+                | WindowEvent::MouseInput { .. }
+                | WindowEvent::MouseWheel { .. }
+                | WindowEvent::KeyboardInput { .. }
+        ) {
+            LAST_ACTIVITY.store(now_ms(), Ordering::Relaxed);
+        }
         match event {
             WindowEvent::HoveredFile(_) => window.global::<Ui>().set_dropping(true),
             WindowEvent::HoveredFileCancelled => window.global::<Ui>().set_dropping(false),
