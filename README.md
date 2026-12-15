@@ -7,7 +7,7 @@ or cropping them, and sets the wallpaper on the monitor you choose.
 
 Made by [renas](https://github.com/renasarenasalt).
 
-![Discover screen](docs/images/discover.png)
+![Seetun](docs/images/main.png)
 
 ## Features
 
@@ -19,13 +19,15 @@ Made by [renas](https://github.com/renasarenasalt).
 - Sources can be switched on and off, and new ones added with a plugin file
 - Offline mode, shuffle, start with Windows and automatic updates
 
-![Library](docs/images/library.png)
+![Discover with color filters](docs/images/discover.png)
 
 The wallpapers in these screenshots belong to their authors.
 
 ## Status
 
 Early work. Windows comes first; Linux and macOS are planned.
+
+![Library](docs/images/library.png)
 
 | Part | State |
 | --- | --- |
