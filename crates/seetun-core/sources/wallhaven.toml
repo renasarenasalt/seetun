@@ -36,11 +36,13 @@ q = "{query} minimalism"
 [search.categories.all]
 categories = "111"
 
-# True black wallpapers for AMOLED screens: the "amoled" tag, in every category.
-# Many are made for phones, so the size filter is dropped.
+# Wallhaven has no "amoled" tag (the API answers with nothing), so this asks for
+# black wallpapers: the black color filter plus the "black background" tag. The
+# program then keeps only the pictures that are really mostly black.
 [search.categories.amoled]
-q = "{query} +amoled"
+q = "{query} black background"
 categories = "111"
+colors = "000000"
 atleast = ""
 
 [response]

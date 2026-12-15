@@ -151,16 +151,42 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
         };
         let mut found = Vec::new();
         let mut problems = Vec::new();
-        for query in &queries {
+        let amoled = queries.first().is_some_and(|q| q.category == "amoled");
+        let mut raw_empty = false;
+        let search = |query: &Query, found: &mut Vec<Wallpaper>, problems: &mut Vec<String>| {
             for source in &chosen {
                 match source.search(&app.http, query, keys.get(&source.id).map(String::as_str)) {
                     Ok(mut results) => found.append(&mut results),
                     Err(error) => problems.push(format!("{}: {error:#}", source.name)),
                 }
             }
+        };
+        for query in &queries {
+            search(query, &mut found, &mut problems);
             if !problems.is_empty() {
                 break;
             }
+        }
+        if amoled && problems.is_empty() {
+            // Only pictures that are really black stay. Pages are asked for
+            // until there are enough of them, or the pages run out.
+            raw_empty = found.is_empty();
+            let mut kept = only_black(&app, found);
+            let mut tries = 0;
+            while kept.len() < 12 && tries < 6 && !raw_empty && problems.is_empty() {
+                tries += 1;
+                let mut query = queries[0].clone();
+                query.page = {
+                    let mut state = app.discover.lock().unwrap();
+                    state.page += 1;
+                    state.page
+                };
+                let mut more = Vec::new();
+                search(&query, &mut more, &mut problems);
+                raw_empty = more.is_empty();
+                kept.append(&mut only_black(&app, more));
+            }
+            found = kept;
         }
         if chosen.is_empty() {
             problems.push("Turn on at least one source in Settings".into());
@@ -177,7 +203,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
                 state.loading = false;
                 // Pages can overlap while new images are being uploaded.
                 found.retain(|w| !state.results.iter().any(|r| r.source_id == w.source_id && r.id == w.id));
-                state.exhausted = found.is_empty();
+                state.exhausted = if amoled { raw_empty } else { found.is_empty() };
                 let keys = found.iter().map(|w| w.preview_url.clone()).collect();
                 state.results.append(&mut found);
                 keys
@@ -206,10 +232,40 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
                 window.as_weak(),
                 fresh,
                 wanted,
-                move |window, _| render(&app, window),
+                move |window, _| render_soon(&app, window),
             );
         });
     });
+}
+
+/// Keeps the wallpapers whose picture is mostly black: the ones that suit an
+/// AMOLED screen. Pictures are checked several at a time.
+fn only_black(app: &App, found: Vec<Wallpaper>) -> Vec<Wallpaper> {
+    const WORKERS: usize = 6;
+    const MIN_BLACK: f32 = 0.5;
+    let size = found.len().div_ceil(WORKERS).max(1);
+    let mut kept: Vec<Wallpaper> = Vec::new();
+    thread::scope(|scope| {
+        let jobs: Vec<_> = found
+            .chunks(size)
+            .map(|chunk| {
+                scope.spawn(move || {
+                    chunk
+                        .iter()
+                        .filter(|w| {
+                            pictures::black_share(&app.http, &app.cache_dir, &w.preview_url)
+                                .is_some_and(|share| share >= MIN_BLACK)
+                        })
+                        .cloned()
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        for job in jobs {
+            kept.extend(job.join().unwrap_or_default());
+        }
+    });
+    kept
 }
 
 fn shape(wallpaper: &Wallpaper) -> f32 {
@@ -219,6 +275,22 @@ fn shape(wallpaper: &Wallpaper) -> f32 {
         pictures::cached(&wallpaper.preview_url).map_or(gallery::DEFAULT_RATIO, |p| p.ratio)
     }
     .clamp(0.4, 4.0)
+}
+
+/// Pictures arrive one by one. Placing everything for each of them would block
+/// the window, so the pictures that arrive within a moment share one placing.
+fn render_soon(app: &Arc<App>, window: &AppWindow) {
+    static PENDING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if PENDING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let (app, weak) = (app.clone(), window.as_weak());
+    slint::Timer::single_shot(std::time::Duration::from_millis(120), move || {
+        PENDING.store(false, Ordering::SeqCst);
+        if let Some(window) = weak.upgrade() {
+            render(&app, &window);
+        }
+    });
 }
 
 /// Puts every result in its place.

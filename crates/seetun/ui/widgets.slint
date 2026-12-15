@@ -191,6 +191,8 @@ export component ColorChip inherits Rectangle {
     in property <bool> large: true;
     // No shadow: a shadow is drawn in its own layer, too slow for many small chips.
     in property <bool> flat;
+    // Only the dot, without the code: for the very small wallpapers.
+    in property <bool> compact;
     callback copy();
 
     height: self.large ? 26px : 18px;
@@ -212,7 +214,7 @@ export component ColorChip inherits Rectangle {
 
     row := HorizontalLayout {
         padding-left: 3px;
-        padding-right: root.large ? 10px : 6px;
+        padding-right: root.compact ? 3px : root.large ? 10px : 6px;
         spacing: 6px;
         VerticalLayout {
             alignment: center;
@@ -234,7 +236,7 @@ export component ColorChip inherits Rectangle {
                 }
             }
         }
-        Text {
+        if !root.compact: Text {
             text: root.hex;
             color: #ffffff;
             font-size: root.large ? 12px : 9px;

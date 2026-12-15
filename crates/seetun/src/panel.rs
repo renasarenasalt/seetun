@@ -525,10 +525,14 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
                 if window.global::<Ui>().get_wheel_open() {
                     close_wheel(app, window);
                 } else {
-                    app.panel.lock().unwrap().before = current;
+                    app.panel.lock().unwrap().before = current.clone();
                     window.global::<Ui>().set_wheel_open(true);
                     show_wheel(app, window);
                     show_swatches(app, window);
+                    // The wheel shows wallpapers of every color together again.
+                    if !current.is_empty() {
+                        use_color(app, window, String::new());
+                    }
                 }
                 return;
             }

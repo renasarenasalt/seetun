@@ -22,7 +22,7 @@ component Action inherits IconButton {
 component Card inherits Rectangle {
     in property <Tile> tile;
     in property <int> index;
-    property <bool> bar: self.tile.selected;
+    property <bool> bar: self.tile.reachable && (self.tile.selected || (touch.has-hover && self.width >= 150px));
     property <bool> one-row: self.width >= 300px;
     // Width of the stars and of the four buttons, gaps included.
     property <length> stars: 124px;
@@ -45,12 +45,39 @@ component Card inherits Rectangle {
         source: root.tile.picture;
         image-fit: cover; // the card already has the shape of the wallpaper
     }
-    TouchArea {
+    touch := TouchArea {
         enabled: root.tile.reachable;
         mouse-cursor: pointer;
         clicked => { Ui.pick-tile(root.index); }
         pointer-event(event) => {
             if (event.kind == PointerEventKind.move) { root.cursor = self.mouse-x; }
+        }
+
+        // The bar follows the pointer along the photo.
+        // Built only for the selected card: hundreds of idle cards must stay cheap.
+        if root.bar: Rectangle {
+            height: root.one-row ? 36px : 78px;
+            y: parent.height - self.height - 10px;
+            Stars {
+                large: true;
+                x: root.left + (root.one-row ? 0px : (root.buttons - self.width) / 2);
+                y: 0px;
+                animate x { duration: 140ms; easing: ease-out; }
+                value: root.tile.stars;
+                rate(n) => { Ui.rate(root.index, n); }
+            }
+            HorizontalLayout {
+                x: root.left + (root.one-row ? root.stars + 6px : 0px);
+                y: root.one-row ? 0px : 42px;
+                width: root.buttons;
+                height: 36px;
+                spacing: 6px;
+                animate x { duration: 140ms; easing: ease-out; }
+                Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.preview-tile(root.index); } }
+                Action { label: "Download"; shape: Icons.download; clicked => { Ui.download-tile(root.index); } }
+                Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.credit-tile(root.index); } }
+                Action { label: "Set as wallpaper"; shape: Icons.monitor; clicked => { Ui.apply-tile(root.index); } }
+            }
         }
     }
     Rectangle {
@@ -63,6 +90,7 @@ component Card inherits Rectangle {
         y: self.x;
         large: Ui.level < 2;
         flat: Ui.level >= 2;
+        compact: Ui.level >= 3;
         hex: root.tile.hex;
         dot: root.tile.dot;
         copy => { Ui.copy-color(self.hex); }
@@ -71,32 +99,6 @@ component Card inherits Rectangle {
     // opacity would be drawn in a separate layer, which slows the sliding.
     Rectangle {
         background: Theme.panel.with-alpha(1 - root.tile.opacity);
-    }
-    // The bar follows the pointer along the photo.
-    // Built only for the selected card: hundreds of idle cards must stay cheap.
-    if root.bar: Rectangle {
-        height: root.one-row ? 36px : 78px;
-        y: parent.height - self.height - 10px;
-        Stars {
-            large: true;
-            x: root.left + (root.one-row ? 0px : (root.buttons - self.width) / 2);
-            y: 0px;
-            animate x { duration: 140ms; easing: ease-out; }
-            value: root.tile.stars;
-            rate(n) => { Ui.rate(root.index, n); }
-        }
-        HorizontalLayout {
-            x: root.left + (root.one-row ? root.stars + 6px : 0px);
-            y: root.one-row ? 0px : 42px;
-            width: root.buttons;
-            height: 36px;
-            spacing: 6px;
-            animate x { duration: 140ms; easing: ease-out; }
-            Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.preview-tile(root.index); } }
-            Action { label: "Download"; shape: Icons.download; clicked => { Ui.download-tile(root.index); } }
-            Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.credit-tile(root.index); } }
-            Action { label: "Set as wallpaper"; shape: Icons.monitor; clicked => { Ui.apply-tile(root.index); } }
-        }
     }
 }
 

@@ -95,7 +95,7 @@ fn categories_and_colors_become_parameters() {
 }
 
 #[test]
-fn amoled_searches_the_tag_in_every_category_without_a_size_limit() {
+fn amoled_asks_for_black_backgrounds_in_every_category_without_a_size_limit() {
     let (sources, _) = load_all(std::path::Path::new("/nonexistent"));
     let wallhaven = sources.iter().find(|s| s.id == "wallhaven").unwrap();
     assert!(wallhaven.has_category("amoled"));
@@ -111,7 +111,8 @@ fn amoled_searches_the_tag_in_every_category_without_a_size_limit() {
         ..Query::default()
     };
     let params: std::collections::BTreeMap<_, _> = wallhaven.params(&query, "").into_iter().collect();
-    assert_eq!(params["q"], "dragon +amoled");
+    assert_eq!(params["q"], "dragon black background");
+    assert_eq!(params["colors"], "000000");
     assert_eq!(params["categories"], "111");
     assert!(!params.contains_key("atleast"));
 }

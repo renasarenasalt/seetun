@@ -124,6 +124,21 @@ fn fetch(http: &Http, folder: &Path, key: &str) -> Result<Loaded> {
     })
 }
 
+/// Share of the picture (0 to 1) that is almost pure black. The picture is kept
+/// in the cache, so showing it afterwards is quick.
+pub fn black_share(http: &Http, folder: &Path, key: &str) -> Option<f32> {
+    let loaded = fetch(http, folder, key).ok()?;
+    let bytes = loaded.pixels.as_bytes();
+    let (mut dark, mut total) = (0u32, 0u32);
+    for pixel in bytes.chunks_exact(4).step_by(3) {
+        total += 1;
+        if pixel[0].max(pixel[1]).max(pixel[2]) < 28 {
+            dark += 1;
+        }
+    }
+    (total > 0).then(|| dark as f32 / total as f32)
+}
+
 /// Loads each key (a web address or a file path) and calls `done` on the
 /// interface thread as each one arrives. `wanted` lets old work stop early.
 pub fn load(
@@ -174,5 +189,21 @@ mod tests {
             picture.put_pixel(x, 0, image::Rgba([0, 0, 255, 255]));
         }
         assert_eq!(super::dominant(&picture), [200, 30, 30]);
+    }
+
+    #[test]
+    fn black_share_counts_the_nearly_black_part() {
+        let mut picture = image::RgbaImage::from_pixel(100, 100, image::Rgba([2, 2, 2, 255]));
+        for y in 0..30 {
+            for x in 0..100 {
+                picture.put_pixel(x, y, image::Rgba([220, 200, 40, 255]));
+            }
+        }
+        let file = std::env::temp_dir().join(format!("seetun-black-{}.png", std::process::id()));
+        picture.save(&file).unwrap();
+        let http = seetun_core::http::Http::default();
+        let share = super::black_share(&http, std::path::Path::new("."), file.to_str().unwrap()).unwrap();
+        std::fs::remove_file(file).unwrap();
+        assert!((share - 0.7).abs() < 0.05, "{share}");
     }
 }
