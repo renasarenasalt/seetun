@@ -23,9 +23,17 @@ export component Header inherits Rectangle {
         size: 44px;
         icon-size: 22px;
         label: root.menu-pinned ? "Unpin menu" : "Keep menu open";
-        shape: Ui.logo == 1 ? Icons.monogram : Ui.logo == 2 ? Icons.horizon : Ui.logo == 3 ? Icons.moon : Icons.prism;
+        shape: Ui.logo == 2 ? Icons.monogram : Ui.logo == 3 ? Icons.horizon : Ui.logo == 4 ? Icons.moon : Ui.logo == 1 ? Icons.prism : "";
         tint: Ui.accent;
         clicked => { root.menu-pinned = !root.menu-pinned; }
+        if Ui.logo == 0: Image {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 30px;
+            height: 16px;
+            source: @image-url("../assets/mark.png");
+            image-fit: contain;
+        }
     }
 
     search := Group {

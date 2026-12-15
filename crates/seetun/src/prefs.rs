@@ -31,6 +31,8 @@ pub struct Prefs {
     pub auto_update: bool,
     pub sync_color: bool,
     pub manual_folder: bool,
+    /// 0 is the Seetun mark; 1 to 4 are the alternative glyphs.
+    #[serde(rename = "mark")]
     pub logo: usize,
     pub resolution: usize,
     /// Screen changed by "set as wallpaper": 0 is all of them.

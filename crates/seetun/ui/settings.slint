@@ -180,6 +180,7 @@ export component Settings inherits Flickable {
                 HorizontalLayout {
                     spacing: 8px;
                     for entry[i] in [
+                        { name: "Seetun", shape: "" },
                         { name: "Prism", shape: Icons.prism },
                         { name: "Monogram", shape: Icons.monogram },
                         { name: "Horizon", shape: Icons.horizon },
@@ -194,6 +195,14 @@ export component Settings inherits Flickable {
                         label: entry.name;
                         clicked => { Ui.pick-logo(i); }
                         Icon { x: (parent.width - self.width) / 2; y: 14px; size: 30px; shape: entry.shape; color: #ffffff; }
+                        if i == 0: Image {
+                            x: (parent.width - self.width) / 2;
+                            y: 16px;
+                            width: 36px;
+                            height: 20px;
+                            source: @image-url("../assets/mark.png");
+                            image-fit: contain;
+                        }
                         Text { y: 52px; width: parent.width; text: entry.name; color: #ffffff; font-size: 12px; horizontal-alignment: center; }
                     }
                 }
@@ -202,6 +211,25 @@ export component Settings inherits Flickable {
 
         if Ui.tab == 4: VerticalLayout {
             spacing: 8px;
+            Box {
+                height: 96px;
+                HorizontalLayout {
+                    padding: 16px;
+                    spacing: 16px;
+                    Image {
+                        width: 64px;
+                        height: 64px;
+                        source: @image-url("../assets/icon.png");
+                        image-fit: contain;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Text { text: "Seetun"; font-family: Theme.title-font; font-weight: 700; font-size: 20px; color: Theme.text; }
+                        Text { text: "Wallpaper manager for Windows"; color: Theme.muted; font-size: 12px; }
+                    }
+                }
+            }
             Row {
                 title: "Automatic updates";
                 about: "Download and install new versions for you";

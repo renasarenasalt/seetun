@@ -1,4 +1,9 @@
-# Seetun
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
+    <img alt="Seetun" src="docs/images/banner-light.png" width="100%">
+  </picture>
+</p>
 
 An open source wallpaper manager for anime and game fans, written in Rust.
 
@@ -18,8 +23,6 @@ Made by [renas](https://github.com/renasarenasalt).
 - Library with folders, drag and drop, renaming, favorites and star ratings
 - Sources can be switched on and off, and new ones added with a plugin file
 - Offline mode, shuffle, start with Windows and automatic updates
-
-![Discover with color filters](docs/images/discover.png)
 
 The wallpapers in these screenshots belong to their authors.
 

@@ -270,13 +270,32 @@ fn show_lists(app: &App, window: &AppWindow) {
     ui.set_pages(ModelRc::new(VecModel::from(pages)));
 }
 
+/// The Seetun icon, for the window and the taskbar.
+fn brand_icon() -> Option<Image> {
+    let decoded = image::load_from_memory(include_bytes!("../assets/icon.png"))
+        .ok()?
+        .into_rgba8();
+    let buffer = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+        decoded.as_raw(),
+        decoded.width(),
+        decoded.height(),
+    );
+    Some(Image::from_rgba8(buffer))
+}
+
 fn show_logo(app: &App, window: &AppWindow) {
-    let logo = app.prefs.lock().unwrap().logo.min(LOGOS.len() - 1);
+    let logo = app.prefs.lock().unwrap().logo.min(LOGOS.len());
     window.global::<Ui>().set_logo(logo as i32);
+    if logo == 0 {
+        if let Some(icon) = brand_icon() {
+            window.set_app_icon(icon);
+        }
+        return;
+    }
     let svg = format!(
         "<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24' fill='none' \
          stroke='#f0eee9' stroke-width='1.9' stroke-linejoin='round'><path d='{}'/></svg>",
-        LOGOS[logo]
+        LOGOS[logo - 1]
     );
     if let Ok(icon) = Image::load_from_svg_data(svg.as_bytes()) {
         window.set_app_icon(icon);
