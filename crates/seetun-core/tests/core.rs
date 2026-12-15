@@ -93,3 +93,25 @@ fn categories_and_colors_become_parameters() {
     let params = sources[0].params(&Query::default(), "");
     assert!(params.iter().all(|(n, _)| n != "colors" && n != "q"));
 }
+
+#[test]
+fn amoled_searches_the_tag_in_every_category_without_a_size_limit() {
+    let (sources, _) = load_all(std::path::Path::new("/nonexistent"));
+    let wallhaven = sources.iter().find(|s| s.id == "wallhaven").unwrap();
+    assert!(wallhaven.has_category("amoled"));
+    assert!(!sources
+        .iter()
+        .find(|s| s.id != "wallhaven")
+        .unwrap()
+        .has_category("amoled"));
+    let query = Query {
+        text: "dragon".into(),
+        page: 1,
+        category: "amoled".into(),
+        ..Query::default()
+    };
+    let params: std::collections::BTreeMap<_, _> = wallhaven.params(&query, "").into_iter().collect();
+    assert_eq!(params["q"], "dragon +amoled");
+    assert_eq!(params["categories"], "111");
+    assert!(!params.contains_key("atleast"));
+}

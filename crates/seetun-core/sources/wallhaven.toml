@@ -36,6 +36,13 @@ q = "{query} minimalism"
 [search.categories.all]
 categories = "111"
 
+# True black wallpapers for AMOLED screens: the "amoled" tag, in every category.
+# Many are made for phones, so the size filter is dropped.
+[search.categories.amoled]
+q = "{query} +amoled"
+categories = "111"
+atleast = ""
+
 [response]
 items = "/data"
 license = "Belongs to its owner"

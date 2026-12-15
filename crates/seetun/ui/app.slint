@@ -62,15 +62,6 @@ export component AppWindow inherits Window {
             background: Theme.panel;
             clip: true;
             property <length> covered: self.x - 68px;
-            // A veil that clears quickly after every change of screen.
-            property <int> screen: Ui.view;
-            property <float> veil;
-            changed screen => { self.veil = 1; }
-            Timer {
-                interval: 16ms;
-                running: panel.veil > 0;
-                triggered => { panel.veil = max(0, panel.veil - 0.09); }
-            }
 
             if Ui.view == 0: Discover {
                 x: -panel.covered;
@@ -86,7 +77,6 @@ export component AppWindow inherits Window {
                 x: -panel.covered;
                 width: root.width - 76px;
             }
-            Rectangle { background: Theme.panel.with-alpha(panel.veil); visible: panel.veil > 0.01; }
         }
 
         header := Header { x: 0px; y: 0px; width: parent.width; }
@@ -102,9 +92,8 @@ export component AppWindow inherits Window {
             property <float> shown: Ui.status != "" && Ui.view == 0 && !Ui.preview-open ? 1 : 0;
             animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
             visible: self.shown > 0.01;
-            opacity: self.shown;
-            x: parent.width - self.width - 20px;
-            y: parent.height - 48px + (1 - self.shown) * 12px;
+            x: parent.width - self.width - 20px + (1 - self.shown) * (self.width + 40px);
+            y: parent.height - 48px;
             width: min(message.preferred-width + 28px, parent.width - 300px);
             height: 28px;
             border-radius: 14px;
@@ -133,17 +122,17 @@ export component AppWindow inherits Window {
         }
         ColorWheel {
             open: Ui.wheel-open && Ui.view == 0;
-            x: parent.width - 560px;
-            y: 52px - (1 - self.shown) * 12px;
+            x: parent.width - 560px + (1 - self.shown) * 600px;
+            y: 52px;
         }
         ResolutionMenu {
             open: header.resolution-open && Ui.view == 0;
-            x: parent.width - 222px;
-            y: 52px - (1 - self.shown) * 12px;
+            x: parent.width - 222px + (1 - self.shown) * 260px;
+            y: 52px;
             picked => { header.close-menus(); }
         }
-        Preview { open: Ui.preview-open; }
-        CreditCard { open: Ui.credit-open; }
-        DropNotice { open: Ui.dropping; }
+        Preview { open: Ui.preview-open; x: (1 - self.shown) * parent.width; }
+        CreditCard { open: Ui.credit-open; x: (1 - self.shown) * parent.width; }
+        DropNotice { open: Ui.dropping; x: (1 - self.shown) * parent.width; }
     }
 }

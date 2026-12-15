@@ -23,23 +23,12 @@ pub struct State {
     pub category: usize,
     pub color: String,
     pub text: String,
-    /// Adds the word amoled to every search: wallpapers with true black backgrounds.
+    /// Looks for the amoled tag instead of a category: true black wallpapers.
     pub amoled: bool,
     page: u32,
     loading: bool,
     /// True when the sources have nothing more.
     exhausted: bool,
-}
-
-impl State {
-    /// What the sources are asked for: the typed words, plus amoled when it is on.
-    fn search_text(&self) -> String {
-        match (self.text.trim(), self.amoled) {
-            (text, false) => text.to_string(),
-            ("", true) => "amoled".to_string(),
-            (text, true) => format!("{text} amoled"),
-        }
-    }
 }
 
 impl Default for State {
@@ -129,11 +118,17 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
             .map(|_| {
                 state.page += 1;
                 Query {
-                    text: state.search_text(),
+                    text: state.text.trim().to_string(),
                     page: state.page,
-                    min_width,
-                    min_height,
-                    category: CATEGORIES[state.category].into(),
+                    // Phone wallpapers are narrower than the screen, so no size limit.
+                    min_width: if state.amoled { 0 } else { min_width },
+                    min_height: if state.amoled { 0 } else { min_height },
+                    category: if state.amoled {
+                        "amoled"
+                    } else {
+                        CATEGORIES[state.category]
+                    }
+                    .into(),
                     color: state.color.clone(),
                 }
             })
@@ -144,8 +139,13 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
     thread::spawn(move || {
         let (chosen, keys): (Vec<&Source>, _) = {
             let config = app.config.lock().unwrap();
+            // Only sources that know the amoled tag can answer an amoled search.
+            let amoled = queries.first().is_some_and(|q| q.category == "amoled");
             (
-                app.sources.iter().filter(|s| config.is_enabled(s)).collect(),
+                app.sources
+                    .iter()
+                    .filter(|s| config.is_enabled(s) && (!amoled || s.has_category("amoled")))
+                    .collect(),
                 config.keys.clone(),
             )
         };
@@ -451,21 +451,4 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             panel::credit_for_result(window, &wallpaper);
         }
     });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::State;
-
-    #[test]
-    fn amoled_adds_one_word_to_the_search() {
-        let mut state = State::default();
-        assert_eq!(state.search_text(), "");
-        state.amoled = true;
-        assert_eq!(state.search_text(), "amoled");
-        state.text = "dragon ".into();
-        assert_eq!(state.search_text(), "dragon amoled");
-        state.amoled = false;
-        assert_eq!(state.search_text(), "dragon");
-    }
 }

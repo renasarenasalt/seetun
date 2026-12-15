@@ -63,15 +63,14 @@ export component Header inherits Rectangle {
     }
 
     tools := HorizontalLayout {
-        x: parent.width - self.width - 12px;
+        x: parent.width - self.width - 12px + (1 - self.shown) * (self.width + 24px);
         y: 8px;
         width: self.preferred-width;
         height: 40px;
         spacing: 10px;
         property <float> shown: Ui.view == 0 ? 1 : 0;
-        animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
         visible: self.shown > 0.01;
-        opacity: self.shown;
 
         Group {
             width: 48px;

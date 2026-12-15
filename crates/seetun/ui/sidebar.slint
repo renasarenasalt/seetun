@@ -66,17 +66,13 @@ component NavItem inherits Rectangle {
             horizontal-alignment: right;
             vertical-alignment: center;
             opacity: root.expanded ? 1 : 0;
-            animate opacity { duration: 200ms; }
         }
     }
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
-    Button {
-        visible: root.removable && self.opacity > 0.01;
-        opacity: root.removable && root.expanded ? 1 : 0;
-        animate opacity { duration: 200ms; }
+    if root.removable && root.expanded: Button {
         x: 194px;
         y: 10px;
         width: 24px;
@@ -91,11 +87,11 @@ component NavItem inherits Rectangle {
 component Section inherits Rectangle {
     property <float> shown;
     height: inner.preferred-height;
-    opacity: self.shown;
+    clip: true;
     animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
     init => { self.shown = 1; }
     inner := VerticalLayout {
-        x: (1 - root.shown) * -14px;
+        x: (1 - root.shown) * -228px;
         @children
     }
 }

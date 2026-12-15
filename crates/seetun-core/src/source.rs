@@ -154,6 +154,11 @@ impl Source {
         Ok(self.results(&json, query))
     }
 
+    /// True when the source has its own way of searching a category.
+    pub fn has_category(&self, name: &str) -> bool {
+        self.search.categories.contains_key(name)
+    }
+
     /// Fills the placeholders in the query parameters.
     pub fn params(&self, query: &Query, key: &str) -> Vec<(String, String)> {
         let offset = query.page.saturating_sub(1).saturating_mul(self.search.page_size);

@@ -489,9 +489,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         show_resolutions(app, window);
     });
 
+    // Clicking the pin that is open again goes back to the general search.
     on!(on_open_pin, |app, window, name| {
-        window.global::<Ui>().invoke_search(name);
-        let _ = app;
+        let open = app.discover.lock().unwrap().text == name.as_str();
+        window.global::<Ui>().invoke_search(if open { "".into() } else { name });
     });
 
     on!(on_remove_pin, |app, window, name| {
