@@ -434,6 +434,45 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         window.global::<Ui>().set_renaming(index);
     });
 
+    on!(on_start_rename_folder, |app, window, index| {
+        let _ = app;
+        window.global::<Ui>().set_renaming_folder(index);
+    });
+
+    on!(on_cancel_rename_folder, |app, window| {
+        let _ = app;
+        window.global::<Ui>().set_renaming_folder(-1);
+    });
+
+    on!(on_finish_rename_folder, |app, window, new_name| {
+        let index = window.global::<Ui>().get_renaming_folder();
+        window.global::<Ui>().set_renaming_folder(-1);
+        let Ok(root) = app.library() else {
+            return;
+        };
+        let Some(old) = usize::try_from(index)
+            .ok()
+            .and_then(|i| local::folders(&root).get(i).cloned())
+        else {
+            return;
+        };
+        match local::rename_folder(&root, &old, &new_name) {
+            Ok(new) => {
+                // Keep the dragged order under the new name.
+                app.remember(window, |prefs| {
+                    if let Some(order) = prefs.order.remove(&old) {
+                        prefs.order.insert(new.clone(), order);
+                    }
+                });
+                if let Some(i) = local::folders(&root).iter().position(|f| *f == new) {
+                    app.shelf.lock().unwrap().folder = i;
+                }
+            }
+            Err(error) => say(window, format!("{error:#}")),
+        }
+        refresh(app, window);
+    });
+
     on!(on_cancel_rename, |app, window| {
         let _ = app;
         window.global::<Ui>().set_renaming(-1);

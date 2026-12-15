@@ -16,11 +16,11 @@ use slint::{Color, Image, Rgba8Pixel, SharedPixelBuffer, Weak};
 use crate::AppWindow;
 
 /// How many images are loaded at the same time.
-const WORKERS: usize = 4;
+const WORKERS: usize = 3;
 /// Images larger than this on either side are refused.
 const MAX_SIDE: u32 = 16_384;
 /// Width of the small version kept for the grid.
-const SMALL: u32 = 720;
+const SMALL: u32 = 560;
 
 pub type Pixels = SharedPixelBuffer<Rgba8Pixel>;
 

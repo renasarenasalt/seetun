@@ -93,7 +93,7 @@ component FileCard inherits Rectangle {
             height: 32px;
             text: root.file.name;
             placeholder: "New name";
-            init => { self.focus-input(); }
+            init => { self.focus-input(); self.select-text(); }
             accepted(text) => { Ui.finish-rename(text); }
             escaped => { Ui.cancel-rename(); }
         }
@@ -135,16 +135,16 @@ export component Collection inherits Rectangle {
                 label: folder.name;
                 clicked => { Ui.open-folder(i); }
                 Icon { x: root.menu-open ? 11px : 14px; y: 13px; shape: Icons.folder; color: #ffffff; }
-                if !root.menu-open: Text {
+                if !root.menu-open && Ui.renaming-folder != i: Text {
                     x: 46px;
-                    width: parent.width - 84px;
+                    width: parent.width - (folder.open && i > 0 ? 112px : 84px);
                     height: parent.height;
                     text: folder.name;
                     color: #ffffff;
                     vertical-alignment: center;
                     overflow: elide;
                 }
-                if !root.menu-open: Text {
+                if !root.menu-open && Ui.renaming-folder != i: Text {
                     x: parent.width - 34px;
                     width: 22px;
                     height: parent.height;
@@ -154,6 +154,14 @@ export component Collection inherits Rectangle {
                     horizontal-alignment: right;
                     vertical-alignment: center;
                 }
+                // Downloads keeps its name; any other open folder can be renamed.
+                if !root.menu-open && folder.open && i > 0 && Ui.renaming-folder != i: Action {
+                    x: parent.width - 70px;
+                    y: (parent.height - 30px) / 2;
+                    label: "Rename folder";
+                    shape: Icons.edit;
+                    clicked => { Ui.start-rename-folder(i); }
+                }
             }
             Button {
                 height: 44px;
@@ -162,6 +170,29 @@ export component Collection inherits Rectangle {
                 Icon { x: root.menu-open ? 11px : 14px; y: 12px; shape: Icons.plus; color: Theme.soft; }
                 if !root.menu-open: Text { x: 46px; height: parent.height; text: "New folder"; color: Theme.soft; vertical-alignment: center; }
             }
+        }
+        if Ui.renaming-folder >= 0 && !root.menu-open: Rectangle {
+            x: 12px;
+            width: parent.width - 24px;
+            y: 38px + Ui.renaming-folder * 52px;
+            height: 46px;
+            background: #060607;
+            border-radius: 23px;
+            border-width: 1px;
+            border-color: Theme.line;
+            name := Field {
+                x: 6px;
+                y: (parent.height - self.height) / 2;
+                width: parent.width - 84px;
+                height: 32px;
+                text: Ui.folders[Ui.renaming-folder].name;
+                placeholder: "Folder name";
+                init => { self.focus-input(); }
+                accepted(text) => { Ui.finish-rename-folder(text); }
+                escaped => { Ui.cancel-rename-folder(); }
+            }
+            Action { x: parent.width - 72px; y: (parent.height - 30px) / 2; label: "Save name"; shape: Icons.check; clicked => { Ui.finish-rename-folder(name.text); } }
+            Action { x: parent.width - 38px; y: (parent.height - 30px) / 2; label: "Cancel"; shape: Icons.close; clicked => { Ui.cancel-rename-folder(); } }
         }
     }
 

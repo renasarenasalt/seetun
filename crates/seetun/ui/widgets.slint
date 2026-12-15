@@ -156,6 +156,7 @@ export component Field inherits Rectangle {
     forward-focus: input;
 
     public function focus-input() { input.focus(); }
+    public function select-text() { input.select-all(); }
 
     if root.text == "": Text {
         x: 14px;

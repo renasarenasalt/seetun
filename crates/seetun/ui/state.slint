@@ -101,6 +101,7 @@ export global Ui {
     in property <bool> manual-mode;
     in property <length> grid-height;
     in property <int> renaming: -1;
+    in property <int> renaming-folder: -1;
 
     // Settings
     in-out property <int> tab: 0;
@@ -164,6 +165,9 @@ export global Ui {
     callback start-rename(int);
     callback finish-rename(string);
     callback cancel-rename();
+    callback start-rename-folder(int);
+    callback finish-rename-folder(string);
+    callback cancel-rename-folder();
     callback copy-file-color(string);
     // Position of the pointer while a file is dragged, in window coordinates.
     callback drag-file(int, length, length);

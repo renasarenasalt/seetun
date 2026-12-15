@@ -32,9 +32,9 @@ component Card inherits Rectangle {
     border-radius: Theme.radius;
     background: #1c1c20;
     clip: true;
-    opacity: self.tile.opacity;
+    // Cards outside the view are not drawn at all.
+    visible: self.tile.opacity > 0.01;
     animate x, y, width, height { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
-    animate opacity { duration: 200ms; }
 
     Image {
         width: 100%;
@@ -59,6 +59,11 @@ component Card inherits Rectangle {
         hex: root.tile.hex;
         dot: root.tile.dot;
         copy => { Ui.copy-color(self.hex); }
+    }
+    // Cards next to the view fade out with a plain cover. A card with
+    // opacity would be drawn in a separate layer, which slows the sliding.
+    Rectangle {
+        background: Theme.panel.with-alpha(1 - root.tile.opacity);
     }
     if root.bar: Rectangle {
         height: root.one-row ? 36px : 78px;

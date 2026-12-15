@@ -19,11 +19,9 @@ Made by [renas](https://github.com/renasarenasalt).
 - Sources can be switched on and off, and new ones added with a plugin file
 - Offline mode, shuffle, start with Windows and automatic updates
 
-| Library | Settings |
-| --- | --- |
-| ![Library](docs/images/library.png) | ![Sources](docs/images/sources.png) |
+![Library](docs/images/library.png)
 
-The pictures in these screenshots are generated placeholders, not real wallpapers.
+The wallpapers in these screenshots belong to their authors.
 
 ## Status
 

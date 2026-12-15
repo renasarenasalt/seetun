@@ -135,6 +135,29 @@ pub fn rename(path: &Path, new_name: &str) -> Result<PathBuf> {
     Ok(target)
 }
 
+/// Gives a folder of the library a new name. Downloads and Favorites keep theirs.
+pub fn rename_folder(root: &Path, old: &str, new_name: &str) -> Result<String> {
+    let clean = clean_name(new_name);
+    if old == DOWNLOADS || old == FAVORITES {
+        bail!("{old} cannot be renamed");
+    }
+    if clean.is_empty() || clean.starts_with('.') || clean == DOWNLOADS || clean == FAVORITES {
+        bail!("that name cannot be used");
+    }
+    if clean == old {
+        return Ok(clean);
+    }
+    // Compare without case: Windows treats "Art" and "art" as the same folder.
+    let taken = std::fs::read_dir(root)?
+        .flatten()
+        .any(|e| e.file_name().to_string_lossy().to_lowercase() == clean.to_lowercase() && e.file_name() != old);
+    if taken {
+        bail!("there is already a folder with that name");
+    }
+    std::fs::rename(root.join(old), root.join(&clean))?;
+    Ok(clean)
+}
+
 /// Creates "New folder 1", "New folder 2", ... and returns its name.
 pub fn new_folder(root: &Path) -> Result<String> {
     let mut n = 1;

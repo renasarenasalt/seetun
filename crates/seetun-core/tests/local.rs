@@ -43,3 +43,16 @@ fn transfer_and_rename_never_replace_a_file() {
     assert_eq!(renamed, root.join(DOWNLOADS).join("c.jpg"));
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn folders_can_be_renamed_but_not_the_fixed_ones() {
+    let root = scratch("rename-folder");
+    std::fs::create_dir(root.join("Art")).unwrap();
+    std::fs::create_dir(root.join("Maps")).unwrap();
+    assert_eq!(local::rename_folder(&root, "Art", "Fan art").unwrap(), "Fan art");
+    assert!(&root.join("Fan art").is_dir());
+    assert!(local::rename_folder(&root, "Fan art", "maps").is_err());
+    assert!(local::rename_folder(&root, "Fan art", "Downloads").is_err());
+    assert!(local::rename_folder(&root, "Downloads", "Other").is_err());
+    assert!(local::rename_folder(&root, "Fan art", "  ").is_err());
+}
