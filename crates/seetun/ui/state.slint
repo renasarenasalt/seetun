@@ -84,6 +84,8 @@ export global Ui {
     // Discover
     in property <[Tile]> tiles;
     in property <int> level: 1;
+    // Card under the pointer in Discover, or -1.
+    in-out property <int> hovered: -1;
     in property <bool> can-up;
     in property <bool> can-down;
     in property <bool> can-left;
