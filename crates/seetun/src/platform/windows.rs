@@ -10,8 +10,9 @@ use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_ALL, COINIT_APARTMENTTHREADED,
 };
 use windows::Win32::UI::Shell::{
-    DesktopWallpaper, FileOpenDialog, IDesktopWallpaper, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName,
-    SHCreateShellItemArrayFromShellItem, DSO_SHUFFLEIMAGES, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH,
+    DesktopWallpaper, FileOpenDialog, IDesktopWallpaper, IFileOpenDialog, IShellItem, IShellItemArray,
+    SHCreateItemFromParsingName, SHCreateShellItemArrayFromShellItem, DSO_SHUFFLEIMAGES, FOS_FORCEFILESYSTEM,
+    FOS_PICKFOLDERS, SIGDN_FILESYSPATH,
 };
 
 use super::Monitor;
@@ -75,7 +76,7 @@ pub fn set_slideshow(folder: &Path) -> Result<()> {
     // SAFETY: `path` outlives the calls that read it.
     unsafe {
         let item: IShellItem = SHCreateItemFromParsingName(&path, None)?;
-        let items = SHCreateShellItemArrayFromShellItem(&item)?;
+        let items: IShellItemArray = SHCreateShellItemArrayFromShellItem(&item)?;
         desktop
             .SetSlideshow(&items)
             .context("Windows refused the slideshow folder")?;
