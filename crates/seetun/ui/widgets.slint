@@ -189,6 +189,8 @@ export component ColorChip inherits Rectangle {
     in property <string> hex;
     in property <color> dot;
     in property <bool> large: true;
+    // No shadow: a shadow is drawn in its own layer, too slow for many small chips.
+    in property <bool> flat;
     callback copy();
 
     height: self.large ? 26px : 18px;
@@ -197,9 +199,9 @@ export component ColorChip inherits Rectangle {
     border-width: 1px;
     border-color: #ffffff59;
     background: #0a0a0c80;
-    drop-shadow-blur: 8px;
-    drop-shadow-offset-y: 2px;
-    drop-shadow-color: #00000066;
+    drop-shadow-blur: self.flat ? 0px : 8px;
+    drop-shadow-offset-y: self.flat ? 0px : 2px;
+    drop-shadow-color: self.flat ? transparent : #00000066;
     accessible-role: button;
     accessible-label: "Copy color " + root.hex;
 

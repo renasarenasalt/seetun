@@ -39,7 +39,7 @@ impl Default for State {
             col: 1,
             level: 1,
             size: (1200.0, 740.0),
-            category: 0,
+            category: 3, // All
             color: String::new(),
             text: String::new(),
             amoled: false,

@@ -170,9 +170,6 @@ fn keep_memory_low(window: &AppWindow) {
             let minimized = window.window().is_minimized();
             let idle = now_ms().saturating_sub(LAST_ACTIVITY.load(Ordering::Relaxed)) > 15_000;
             if minimized || idle {
-                if minimized {
-                    pictures::forget_web();
-                }
                 if !trimmed {
                     platform::trim_memory();
                     trimmed = true;

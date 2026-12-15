@@ -62,6 +62,7 @@ component Card inherits Rectangle {
         x: Ui.level < 2 ? 10px : 5px;
         y: self.x;
         large: Ui.level < 2;
+        flat: Ui.level >= 2;
         hex: root.tile.hex;
         dot: root.tile.dot;
         copy => { Ui.copy-color(self.hex); }
@@ -72,10 +73,10 @@ component Card inherits Rectangle {
         background: Theme.panel.with-alpha(1 - root.tile.opacity);
     }
     // The bar follows the pointer along the photo.
-    Rectangle {
+    // Built only for the selected card: hundreds of idle cards must stay cheap.
+    if root.bar: Rectangle {
         height: root.one-row ? 36px : 78px;
         y: parent.height - self.height - 10px;
-        visible: root.bar;
         Stars {
             large: true;
             x: root.left + (root.one-row ? 0px : (root.buttons - self.width) / 2);
