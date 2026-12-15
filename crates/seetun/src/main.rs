@@ -136,6 +136,7 @@ fn main() -> Result<()> {
     discover::connect(&window, &app);
     shelf::connect(&window, &app);
     drop_files(&window, &app);
+    frame(&window);
     keep_memory_low(&window);
     if !problems.is_empty() {
         say(&window, problems.join("  |  "));
@@ -183,6 +184,67 @@ fn keep_memory_low(window: &AppWindow) {
     std::mem::forget(timer);
 }
 
+/// The window has no frame: moving, resizing and the three buttons are done here.
+fn frame(window: &AppWindow) {
+    use slint::winit_030::{winit::window::ResizeDirection, WinitWindowAccessor};
+
+    let ui = window.global::<Ui>();
+    let weak = window.as_weak();
+    ui.on_window_drag({
+        let weak = weak.clone();
+        move || {
+            if let Some(window) = weak.upgrade() {
+                window.window().with_winit_window(|w| {
+                    let _ = w.drag_window();
+                });
+            }
+        }
+    });
+    ui.on_window_resize({
+        let weak = weak.clone();
+        move |direction| {
+            let direction = match direction {
+                0 => ResizeDirection::North,
+                1 => ResizeDirection::South,
+                2 => ResizeDirection::East,
+                3 => ResizeDirection::West,
+                4 => ResizeDirection::NorthEast,
+                5 => ResizeDirection::NorthWest,
+                6 => ResizeDirection::SouthEast,
+                _ => ResizeDirection::SouthWest,
+            };
+            if let Some(window) = weak.upgrade() {
+                window.window().with_winit_window(|w| {
+                    let _ = w.drag_resize_window(direction);
+                });
+            }
+        }
+    });
+    ui.on_window_minimize({
+        let weak = weak.clone();
+        move || {
+            if let Some(window) = weak.upgrade() {
+                window.window().set_minimized(true);
+            }
+        }
+    });
+    ui.on_window_maximize({
+        let weak = weak.clone();
+        move || {
+            if let Some(window) = weak.upgrade() {
+                let maximized = window.window().is_maximized();
+                window.window().set_maximized(!maximized);
+                window.global::<Ui>().set_maximized(!maximized);
+            }
+        }
+    });
+    ui.on_window_close(move || {
+        if let Some(window) = weak.upgrade() {
+            let _ = window.hide();
+        }
+    });
+}
+
 /// Images dragged from the file manager onto the window go into Downloads.
 fn drop_files(window: &AppWindow, app: &Arc<App>) {
     use slint::winit_030::{winit::event::WindowEvent, EventResult, WinitWindowAccessor};
@@ -202,6 +264,10 @@ fn drop_files(window: &AppWindow, app: &Arc<App>) {
             LAST_ACTIVITY.store(now_ms(), Ordering::Relaxed);
         }
         match event {
+            WindowEvent::Resized(_) => {
+                let maximized = window.window().is_maximized();
+                window.global::<Ui>().set_maximized(maximized);
+            }
             WindowEvent::HoveredFile(_) => window.global::<Ui>().set_dropping(true),
             WindowEvent::HoveredFileCancelled => window.global::<Ui>().set_dropping(false),
             WindowEvent::DroppedFile(path) => {

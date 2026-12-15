@@ -17,6 +17,7 @@ export component AppWindow inherits Window {
     in property <image> app-icon;
 
     title: "Seetun";
+    no-frame: true;
     icon: root.app-icon;
     preferred-width: 1280px;
     preferred-height: 800px;
@@ -134,5 +135,17 @@ export component AppWindow inherits Window {
         Preview { open: Ui.preview-open; x: (1 - self.shown) * parent.width; }
         CreditCard { open: Ui.credit-open; x: (1 - self.shown) * parent.width; }
         DropNotice { open: Ui.dropping; x: (1 - self.shown) * parent.width; }
+    }
+
+    // The window has no frame, so its edges are drawn here to resize it.
+    if !Ui.maximized: Rectangle {
+        TouchArea { x: 0px; y: 8px; width: 5px; height: parent.height - 16px; mouse-cursor: MouseCursor.ew-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(3); } } }
+        TouchArea { x: parent.width - 5px; y: 8px; width: 5px; height: parent.height - 16px; mouse-cursor: MouseCursor.ew-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(2); } } }
+        TouchArea { x: 8px; y: 0px; width: parent.width - 16px; height: 4px; mouse-cursor: MouseCursor.ns-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(0); } } }
+        TouchArea { x: 8px; y: parent.height - 5px; width: parent.width - 16px; height: 5px; mouse-cursor: MouseCursor.ns-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(1); } } }
+        TouchArea { x: 0px; y: 0px; width: 8px; height: 8px; mouse-cursor: MouseCursor.nwse-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(5); } } }
+        TouchArea { x: parent.width - 8px; y: 0px; width: 8px; height: 8px; mouse-cursor: MouseCursor.nesw-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(4); } } }
+        TouchArea { x: 0px; y: parent.height - 8px; width: 8px; height: 8px; mouse-cursor: MouseCursor.nesw-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(7); } } }
+        TouchArea { x: parent.width - 8px; y: parent.height - 8px; width: 8px; height: 8px; mouse-cursor: MouseCursor.nwse-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(6); } } }
     }
 }

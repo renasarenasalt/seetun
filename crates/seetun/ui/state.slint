@@ -86,6 +86,8 @@ export global Ui {
     in property <int> level: 1;
     // Card under the pointer in Discover, or -1.
     in-out property <int> hovered: -1;
+    // The pointer is somewhere over the gallery, gaps between wallpapers included.
+    in-out property <bool> pointer-in;
     in property <bool> can-up;
     in property <bool> can-down;
     in property <bool> can-left;
@@ -128,6 +130,14 @@ export global Ui {
     in property <bool> dropping;
 
     // Actions
+    // The window has no frame of its own: the top bar acts as the title bar.
+    in property <bool> maximized;
+    callback window-drag();
+    callback window-resize(int);
+    callback window-minimize();
+    callback window-maximize();
+    callback window-close();
+
     callback go(int);
     callback pick-category(int);
     callback open-pin(string);

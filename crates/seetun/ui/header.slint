@@ -12,10 +12,36 @@ component Group inherits Rectangle {
     background: Theme.field;
 }
 
+component WindowButton inherits Rectangle {
+    in property <string> shape;
+    in property <bool> danger;
+    callback clicked;
+    width: 46px;
+    height: 34px;
+    border-radius: 8px;
+    background: touch.has-hover ? (root.danger ? #e5484d : #ffffff1c) : transparent;
+    Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        size: 14px;
+        shape: root.shape;
+        color: touch.has-hover && root.danger ? #ffffff : Theme.soft;
+    }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
 export component Header inherits Rectangle {
     in-out property <bool> menu-pinned;
     out property <bool> resolution-open;
     height: 56px;
+
+    // Empty space in the bar moves the window; a double click maximizes it.
+    TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) { Ui.window-drag(); }
+        }
+        double-clicked => { Ui.window-maximize(); }
+    }
 
     IconButton {
         x: 12px;
@@ -63,7 +89,7 @@ export component Header inherits Rectangle {
     }
 
     tools := HorizontalLayout {
-        x: parent.width - self.width - 12px + (1 - self.shown) * (self.width + 24px);
+        x: parent.width - self.width - 150px + (1 - self.shown) * (self.width + 24px);
         y: 8px;
         width: self.preferred-width;
         height: 40px;
@@ -166,4 +192,15 @@ export component Header inherits Rectangle {
     }
 
     public function close-menus() { root.resolution-open = false; }
+
+    // Minimize, maximize and close, where a title bar has them.
+    Rectangle {
+        x: parent.width - 144px;
+        y: 11px;
+        width: 138px;
+        height: 34px;
+        WindowButton { x: 0px; shape: Icons.minus; clicked => { Ui.window-minimize(); } }
+        WindowButton { x: 46px; shape: Ui.maximized ? Icons.restore : Icons.maximize; clicked => { Ui.window-maximize(); } }
+        WindowButton { x: 92px; shape: Icons.close; danger: true; clicked => { Ui.window-close(); } }
+    }
 }
