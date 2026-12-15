@@ -130,7 +130,7 @@ pub fn black_share(http: &Http, folder: &Path, key: &str) -> Option<f32> {
     let loaded = fetch(http, folder, key).ok()?;
     let bytes = loaded.pixels.as_bytes();
     let (mut dark, mut total) = (0u32, 0u32);
-    for pixel in bytes.chunks_exact(4).step_by(3) {
+    for pixel in bytes.windows(4).step_by(12) {
         total += 1;
         if pixel[0].max(pixel[1]).max(pixel[2]) < 28 {
             dark += 1;
