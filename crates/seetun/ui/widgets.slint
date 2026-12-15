@@ -194,10 +194,18 @@ export component ColorChip inherits Rectangle {
     width: row.preferred-width;
     border-radius: self.height / 2;
     border-width: 1px;
-    border-color: #ffffff2e;
-    background: #060607c7;
+    border-color: #ffffff59;
+    background: #0a0a0c80;
+    drop-shadow-blur: 8px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: #00000066;
     accessible-role: button;
     accessible-label: "Copy color " + root.hex;
+
+    Rectangle {
+        border-radius: parent.border-radius;
+        background: @linear-gradient(180deg, #ffffff38 0%, #ffffff0d 48%, #0000001a 52%, #ffffff14 100%);
+    }
 
     row := HorizontalLayout {
         padding-left: 3px;
@@ -209,7 +217,18 @@ export component ColorChip inherits Rectangle {
                 width: root.large ? 18px : 10px;
                 height: self.width;
                 border-radius: self.width / 2;
-                background: @linear-gradient(135deg, root.dot.brighter(0.5) 0%, root.dot 60%);
+                background: root.dot;
+                border-width: 1px;
+                border-color: #ffffff66;
+                // The highlight that makes the dot look round.
+                Rectangle {
+                    x: parent.width * 34% - self.width / 2;
+                    y: parent.height * 26% - self.height / 2;
+                    width: parent.width * 70%;
+                    height: self.width;
+                    border-radius: self.width / 2;
+                    background: @radial-gradient(circle, #ffffffd9 0%, #ffffff2e 55%, #ffffff00 100%);
+                }
             }
         }
         Text {
@@ -226,27 +245,32 @@ export component ColorChip inherits Rectangle {
     }
 }
 
-// Five small stars in a dark pill.
+// Five stars in a dark pill. `large` is the size used on the Discover screen.
 export component Stars inherits Rectangle {
     in property <int> value;
+    in property <bool> large;
     callback rate(int);
 
-    width: 98px;
-    height: 28px;
-    border-radius: 14px;
+    property <length> star: self.large ? 22px : 18px;
+    property <length> icon: self.large ? 17px : 14px;
+    property <length> side: self.large ? 7px : 4px;
+
+    width: 5 * self.star + 2 * self.side;
+    height: self.large ? 36px : 28px;
+    border-radius: self.height / 2;
     border-width: 1px;
     border-color: Theme.line;
     background: #060607d1;
     for n in 5: Button {
-        x: 4px + n * 18px;
-        width: 18px;
-        height: 28px;
+        x: root.side + n * root.star;
+        width: root.star;
+        height: root.height;
         label: "Rate " + (n + 1);
         clicked => { root.rate(n + 1); }
         Icon {
-            x: 2px;
-            y: 7px;
-            size: 14px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            size: root.icon;
             shape: Icons.star;
             color: root.value > n ? #ffffff : #77787c;
             filled: root.value > n;

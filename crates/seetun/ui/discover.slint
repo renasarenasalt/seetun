@@ -13,8 +13,8 @@ component Round inherits IconButton {
 }
 
 component Action inherits IconButton {
-    size: 30px;
-    icon-size: 16px;
+    size: 36px;
+    icon-size: 18px;
     base: #060607d1;
     bordered: true;
 }
@@ -23,7 +23,11 @@ component Card inherits Rectangle {
     in property <Tile> tile;
     in property <int> index;
     property <bool> bar: self.tile.selected && Ui.level < 3;
-    property <bool> one-row: self.width >= 250px;
+    property <bool> one-row: self.width >= 300px;
+    // Width of the stars and of the four buttons, gaps included.
+    property <length> stars: 124px;
+    property <length> buttons: 4 * 36px + 3 * 6px;
+    property <length> left: (self.width - self.stars - 6px - self.buttons) / 2;
 
     border-radius: Theme.radius;
     background: #1c1c20;
@@ -57,20 +61,21 @@ component Card inherits Rectangle {
         copy => { Ui.copy-color(self.hex); }
     }
     if root.bar: Rectangle {
-        height: root.one-row ? 30px : 64px;
-        y: parent.height - self.height - 8px;
+        height: root.one-row ? 36px : 78px;
+        y: parent.height - self.height - 10px;
         Stars {
-            x: root.one-row ? (parent.width - 98px - 4 * 34px) / 2 : (parent.width - self.width) / 2;
-            y: root.one-row ? 1px : 0px;
+            large: true;
+            x: root.one-row ? root.left : (parent.width - self.width) / 2;
+            y: 0px;
             value: root.tile.stars;
             rate(n) => { Ui.rate(root.index, n); }
         }
         HorizontalLayout {
-            x: root.one-row ? (parent.width - 98px - 4 * 34px) / 2 + 102px : (parent.width - self.width) / 2;
-            y: root.one-row ? 0px : 33px;
-            width: 132px;
-            height: 30px;
-            spacing: 4px;
+            x: root.one-row ? root.left + root.stars + 6px : (parent.width - self.width) / 2;
+            y: root.one-row ? 0px : 42px;
+            width: root.buttons;
+            height: 36px;
+            spacing: 6px;
             Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.preview-tile(root.index); } }
             Action { label: "Download"; shape: Icons.download; clicked => { Ui.download-tile(root.index); } }
             Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.credit-tile(root.index); } }
