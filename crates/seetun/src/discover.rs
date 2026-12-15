@@ -1,9 +1,9 @@
 //! The Discover screen: searching the sources and moving through the gallery.
 
 use std::sync::atomic::Ordering;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use seetun_core::{library, local, Query, Source, Wallpaper};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
@@ -106,6 +106,21 @@ pub(crate) fn restart(app: &Arc<App>, window: &AppWindow) {
     fetch(app, window, if level >= 2 { 3 } else { 2 });
 }
 
+/// Sources limit how often they can be asked (Wallhaven: 45 a minute). Every
+/// request waits here until enough time has passed since the one before.
+fn wait_turn() {
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    const GAP: Duration = Duration::from_millis(1500);
+    let mut last = LAST.lock().unwrap();
+    if let Some(at) = *last {
+        let ready = at + GAP;
+        if let Some(left) = ready.checked_duration_since(Instant::now()) {
+            thread::sleep(left);
+        }
+    }
+    *last = Some(Instant::now());
+}
+
 /// Asks every enabled source for the next pages.
 fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
     let generation = app.generation.load(Ordering::SeqCst);
@@ -163,9 +178,20 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
                             let (mut found, mut problems) = (Vec::new(), Vec::new());
                             for source in chosen {
                                 let key = keys.get(&source.id).map(String::as_str);
-                                match source.search(&app_ref.http, query, key) {
-                                    Ok(mut results) => found.append(&mut results),
-                                    Err(error) => problems.push(format!("{}: {error:#}", source.name)),
+                                let mut tries = 0;
+                                loop {
+                                    wait_turn();
+                                    match source.search(&app_ref.http, query, key) {
+                                        Ok(mut results) => found.append(&mut results),
+                                        // "Too many requests": wait and ask again.
+                                        Err(error) if tries < 2 && format!("{error:#}").contains("429") => {
+                                            tries += 1;
+                                            thread::sleep(Duration::from_secs(4));
+                                            continue;
+                                        }
+                                        Err(error) => problems.push(format!("{}: {error:#}", source.name)),
+                                    }
+                                    break;
                                 }
                             }
                             (found, problems)
