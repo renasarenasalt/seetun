@@ -37,6 +37,15 @@ component Card inherits Rectangle {
     // Where the pointer last was along the card: the bar follows it.
     property <length> cursor: self.width / 2;
     property <length> bar-width: self.one-row ? self.stars + 6px + self.buttons : self.buttons;
+    // Dragging the gallery with the mouse: one step each time the pointer has
+    // moved about one wallpaper. Measured on the window, as the cards move.
+    property <length> ax: self.absolute-position.x + touch.mouse-x;
+    property <length> ay: self.absolute-position.y + touch.mouse-y;
+    property <length> anchor-x;
+    property <length> anchor-y;
+    property <length> press-x;
+    property <length> press-y;
+    property <bool> dragged;
     property <length> left: max(8px, min(self.width - self.bar-width - 8px, self.cursor - self.bar-width / 2));
 
     border-radius: Theme.radius;
@@ -55,9 +64,31 @@ component Card inherits Rectangle {
     touch := TouchArea {
         enabled: root.tile.reachable;
         mouse-cursor: pointer;
-        clicked => { Ui.pick-tile(root.index); }
+        clicked => {
+            if (!root.dragged) { Ui.pick-tile(root.index); }
+        }
         pointer-event(event) => {
             if (event.kind == PointerEventKind.move) { root.cursor = self.mouse-x; }
+            if (event.kind == PointerEventKind.down) {
+                root.anchor-x = root.ax;
+                root.anchor-y = root.ay;
+                root.press-x = root.ax;
+                root.press-y = root.ay;
+                root.dragged = false;
+            }
+        }
+        moved => {
+            if (abs((root.ax - root.press-x) / 1px) + abs((root.ay - root.press-y) / 1px) > 8) { root.dragged = true; }
+            if (root.dragged) {
+                if (abs((root.ax - root.anchor-x) / 1px) >= clamp(root.width / 1px, 70, 240)) {
+                    Ui.step(0, root.ax > root.anchor-x ? -1 : 1);
+                    root.anchor-x = root.ax;
+                }
+                if (abs((root.ay - root.anchor-y) / 1px) >= clamp(root.height / 1px, 60, 170)) {
+                    Ui.step(root.ay > root.anchor-y ? -1 : 1, 0);
+                    root.anchor-y = root.ay;
+                }
+            }
         }
 
         // The bar follows the pointer along the photo.
@@ -121,6 +152,25 @@ export component Discover inherits Rectangle {
     changed height => { Ui.gallery-size(self.width, self.height); }
 
     TouchArea {
+        // Dragging on the empty space moves through the wallpapers too.
+        property <length> anchor-x;
+        property <length> anchor-y;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                self.anchor-x = self.mouse-x;
+                self.anchor-y = self.mouse-y;
+            }
+        }
+        moved => {
+            if (abs((self.mouse-x - self.anchor-x) / 1px) >= 200) {
+                Ui.step(0, self.mouse-x > self.anchor-x ? -1 : 1);
+                self.anchor-x = self.mouse-x;
+            }
+            if (abs((self.mouse-y - self.anchor-y) / 1px) >= 150) {
+                Ui.step(self.mouse-y > self.anchor-y ? -1 : 1, 0);
+                self.anchor-y = self.mouse-y;
+            }
+        }
         scroll-event(event) => {
             root.wheel-x += event.delta-x;
             root.wheel-y += event.delta-y;
