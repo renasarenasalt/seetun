@@ -22,7 +22,7 @@ component Action inherits IconButton {
 component Card inherits Rectangle {
     in property <Tile> tile;
     in property <int> index;
-    property <bool> bar: self.tile.reachable && (self.tile.selected || (touch.has-hover && self.width >= 150px));
+    property <bool> bar: self.tile.reachable && (self.tile.selected || (Ui.level == 0 && self.tile.opacity > 0.99) || (touch.has-hover && self.width >= 150px));
     property <bool> one-row: self.width >= 300px;
     // Width of the stars and of the four buttons, gaps included.
     property <length> stars: 124px;
