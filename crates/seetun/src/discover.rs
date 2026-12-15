@@ -9,6 +9,7 @@ use seetun_core::{library, local, Query, Source, Wallpaper};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 use crate::gallery::{self, ROW};
+use crate::pictures::Wanted;
 use crate::{panel, pictures, say, shelf, App, AppWindow, Tile, Ui};
 
 const CATEGORIES: [&str; 4] = ["anime", "games", "minimalist", "all"];
@@ -101,38 +102,41 @@ pub(crate) fn restart(app: &Arc<App>, window: &AppWindow) {
     };
     window.global::<Ui>().set_notice(notice.into());
     render(app, window);
-    fetch(app, window, 2);
+    let level = app.discover.lock().unwrap().level;
+    fetch(app, window, if level >= 2 { 3 } else { 2 });
 }
 
 /// Asks every enabled source for the next pages.
 fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
     let generation = app.generation.load(Ordering::SeqCst);
     let (min_width, min_height) = panel::wanted_size(app);
-    let queries: Vec<Query> = {
+    let (queries, wanted, amoled): (Vec<Query>, Option<Wanted>, bool) = {
         let mut state = app.discover.lock().unwrap();
         if state.loading || state.exhausted {
             return;
         }
         state.loading = true;
-        (0..pages)
+        let amoled = state.amoled;
+        let wanted = if amoled {
+            Some(Wanted::Black)
+        } else {
+            Wanted::parse(&state.color)
+        };
+        let queries = (0..pages)
             .map(|_| {
                 state.page += 1;
                 Query {
                     text: state.text.trim().to_string(),
                     page: state.page,
                     // Phone wallpapers are narrower than the screen, so no size limit.
-                    min_width: if state.amoled { 0 } else { min_width },
-                    min_height: if state.amoled { 0 } else { min_height },
-                    category: if state.amoled {
-                        "amoled"
-                    } else {
-                        CATEGORIES[state.category]
-                    }
-                    .into(),
+                    min_width: if amoled { 0 } else { min_width },
+                    min_height: if amoled { 0 } else { min_height },
+                    category: if amoled { "amoled" } else { CATEGORIES[state.category] }.into(),
                     color: state.color.clone(),
                 }
             })
-            .collect()
+            .collect();
+        (queries, wanted, amoled)
     };
     let shuffled = app.prefs.lock().unwrap().shuffle;
     let (app, weak) = (app.clone(), window.as_weak());
@@ -140,7 +144,6 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
         let (chosen, keys): (Vec<&Source>, _) = {
             let config = app.config.lock().unwrap();
             // Only sources that know the amoled tag can answer an amoled search.
-            let amoled = queries.first().is_some_and(|q| q.category == "amoled");
             (
                 app.sources
                     .iter()
@@ -149,102 +152,153 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
                 config.keys.clone(),
             )
         };
-        let mut found = Vec::new();
-        let mut problems = Vec::new();
-        let amoled = queries.first().is_some_and(|q| q.category == "amoled");
-        let mut raw_empty = false;
-        let search = |query: &Query, found: &mut Vec<Wallpaper>, problems: &mut Vec<String>| {
-            for source in &chosen {
-                match source.search(&app.http, query, keys.get(&source.id).map(String::as_str)) {
-                    Ok(mut results) => found.append(&mut results),
-                    Err(error) => problems.push(format!("{}: {error:#}", source.name)),
+        let (chosen, keys, app_ref) = (&chosen, &keys, &app);
+        // Pages are asked for at the same time.
+        let search_all = |queries: &[Query]| -> (Vec<Wallpaper>, Vec<String>) {
+            thread::scope(|scope| {
+                let jobs: Vec<_> = queries
+                    .iter()
+                    .map(|query| {
+                        scope.spawn(move || {
+                            let (mut found, mut problems) = (Vec::new(), Vec::new());
+                            for source in chosen {
+                                let key = keys.get(&source.id).map(String::as_str);
+                                match source.search(&app_ref.http, query, key) {
+                                    Ok(mut results) => found.append(&mut results),
+                                    Err(error) => problems.push(format!("{}: {error:#}", source.name)),
+                                }
+                            }
+                            (found, problems)
+                        })
+                    })
+                    .collect();
+                let (mut all, mut bad) = (Vec::new(), Vec::new());
+                for job in jobs {
+                    let (found, problems) = job.join().unwrap_or_default();
+                    all.extend(found);
+                    bad.extend(problems);
                 }
-            }
+                (all, bad)
+            })
         };
-        for query in &queries {
-            search(query, &mut found, &mut problems);
-            if !problems.is_empty() {
+        // Hands results to the interface. Only the last call ends the search.
+        let deliver = |mut batch: Vec<Wallpaper>, mut problems: Vec<String>, last: bool, exhausted: bool| {
+            if chosen.is_empty() && last {
+                problems.push("Turn on at least one source in Settings".into());
+            }
+            let app = app.clone();
+            let _ = weak.upgrade_in_event_loop(move |window| {
+                if app.generation.load(Ordering::SeqCst) != generation {
+                    return; // a newer search replaced this one
+                }
+                let fresh: Vec<String> = {
+                    let mut state = app.discover.lock().unwrap();
+                    if last {
+                        state.loading = false;
+                        state.exhausted = exhausted;
+                    }
+                    // Pages can overlap while new images are being uploaded.
+                    batch.retain(|w| !state.results.iter().any(|r| r.source_id == w.source_id && r.id == w.id));
+                    let keys = batch.iter().map(|w| w.preview_url.clone()).collect();
+                    state.results.append(&mut batch);
+                    keys
+                };
+                let empty = app.discover.lock().unwrap().results.is_empty();
+                let problem = problems.join("  |  ");
+                if empty && last {
+                    let notice = if problem.is_empty() {
+                        "Nothing found. Try another word, color or resolution.".to_string()
+                    } else {
+                        problem.clone()
+                    };
+                    window.global::<Ui>().set_notice(notice.into());
+                }
+                if !problem.is_empty() {
+                    say(&window, problem);
+                }
+                render(&app, &window);
+                let wanted = {
+                    let app = app.clone();
+                    move || app.generation.load(Ordering::SeqCst) == generation
+                };
+                pictures::load(
+                    app.http.clone(),
+                    app.cache_dir.clone(),
+                    window.as_weak(),
+                    fresh,
+                    wanted,
+                    move |window, _| render_soon(&app, window),
+                );
+            });
+        };
+
+        let (mut raw, mut problems) = search_all(&queries);
+        let Some(wanted) = wanted.filter(|_| problems.is_empty()) else {
+            if shuffled {
+                shuffle(&mut raw);
+            }
+            let exhausted = raw.is_empty();
+            deliver(raw, problems, true, exhausted);
+            return;
+        };
+
+        // A color or amoled search: only pictures that really have the color
+        // stay, best first. More pages are asked for until there are enough,
+        // and each group is shown as soon as it is ready.
+        let (strict, loose) = if amoled {
+            (wanted.thresholds().0, wanted.thresholds().0)
+        } else {
+            wanted.thresholds()
+        };
+        let mut exhausted = raw.is_empty();
+        let (mut kept, mut spare, mut tries) = (0usize, Vec::new(), 0);
+        loop {
+            let (mut good, rest): (Vec<_>, Vec<_>) = by_color(&app, std::mem::take(&mut raw), wanted)
+                .into_iter()
+                .partition(|(_, share)| *share >= strict);
+            spare.extend(rest.into_iter().filter(|(_, share)| *share >= loose));
+            good.sort_by(|a, b| b.1.total_cmp(&a.1));
+            kept += good.len();
+            let more = kept < 12 && tries < 8 && !exhausted && problems.is_empty();
+            if !good.is_empty() {
+                deliver(good.into_iter().map(|(w, _)| w).collect(), Vec::new(), false, false);
+            }
+            if !more || app.generation.load(Ordering::SeqCst) != generation {
                 break;
             }
-        }
-        if amoled && problems.is_empty() {
-            // Only pictures that are really black stay. Pages are asked for
-            // until there are enough of them, or the pages run out.
-            raw_empty = found.is_empty();
-            let mut kept = only_black(&app, found);
-            let mut tries = 0;
-            while kept.len() < 12 && tries < 6 && !raw_empty && problems.is_empty() {
-                tries += 1;
-                let mut query = queries[0].clone();
-                query.page = {
-                    let mut state = app.discover.lock().unwrap();
-                    state.page += 1;
-                    state.page
-                };
-                let mut more = Vec::new();
-                search(&query, &mut more, &mut problems);
-                raw_empty = more.is_empty();
-                kept.append(&mut only_black(&app, more));
-            }
-            found = kept;
-        }
-        if chosen.is_empty() {
-            problems.push("Turn on at least one source in Settings".into());
-        }
-        if shuffled {
-            shuffle(&mut found);
-        }
-        let _ = weak.upgrade_in_event_loop(move |window| {
-            if app.generation.load(Ordering::SeqCst) != generation {
-                return; // a newer search replaced this one
-            }
-            let fresh: Vec<String> = {
+            tries += 1;
+            let next: Vec<Query> = {
                 let mut state = app.discover.lock().unwrap();
-                state.loading = false;
-                // Pages can overlap while new images are being uploaded.
-                found.retain(|w| !state.results.iter().any(|r| r.source_id == w.source_id && r.id == w.id));
-                state.exhausted = if amoled { raw_empty } else { found.is_empty() };
-                let keys = found.iter().map(|w| w.preview_url.clone()).collect();
-                state.results.append(&mut found);
-                keys
+                (0..2)
+                    .map(|_| {
+                        state.page += 1;
+                        Query {
+                            page: state.page,
+                            ..queries[0].clone()
+                        }
+                    })
+                    .collect()
             };
-            let empty = app.discover.lock().unwrap().results.is_empty();
-            let problem = problems.join("  |  ");
-            if empty {
-                let notice = if problem.is_empty() {
-                    "Nothing found. Try another word, color or resolution.".to_string()
-                } else {
-                    problem.clone()
-                };
-                window.global::<Ui>().set_notice(notice.into());
-            }
-            if !problem.is_empty() {
-                say(&window, problem);
-            }
-            render(&app, &window);
-            let wanted = {
-                let app = app.clone();
-                move || app.generation.load(Ordering::SeqCst) == generation
-            };
-            pictures::load(
-                app.http.clone(),
-                app.cache_dir.clone(),
-                window.as_weak(),
-                fresh,
-                wanted,
-                move |window, _| render_soon(&app, window),
-            );
-        });
+            let (more, bad) = search_all(&next);
+            problems.extend(bad);
+            exhausted = more.is_empty();
+            raw = more;
+        }
+        // Too few matched well: the closest ones fill the gap.
+        if kept < 12 && !spare.is_empty() {
+            spare.sort_by(|a, b| b.1.total_cmp(&a.1));
+            spare.truncate(12 - kept);
+            deliver(spare.into_iter().map(|(w, _)| w).collect(), Vec::new(), false, false);
+        }
+        deliver(Vec::new(), problems, true, exhausted);
     });
 }
 
-/// Keeps the wallpapers whose picture is mostly black: the ones that suit an
-/// AMOLED screen. Pictures are checked several at a time.
-fn only_black(app: &App, found: Vec<Wallpaper>) -> Vec<Wallpaper> {
-    const WORKERS: usize = 6;
-    const MIN_BLACK: f32 = 0.5;
-    let size = found.len().div_ceil(WORKERS).max(1);
-    let mut kept: Vec<Wallpaper> = Vec::new();
+/// How much of each picture has the color, for the pictures that could be read.
+/// Pictures are checked several at a time.
+fn by_color(app: &App, found: Vec<Wallpaper>, wanted: Wanted) -> Vec<(Wallpaper, f32)> {
+    let size = found.len().div_ceil(pictures::WORKERS).max(1);
+    let mut scored = Vec::new();
     thread::scope(|scope| {
         let jobs: Vec<_> = found
             .chunks(size)
@@ -252,20 +306,19 @@ fn only_black(app: &App, found: Vec<Wallpaper>) -> Vec<Wallpaper> {
                 scope.spawn(move || {
                     chunk
                         .iter()
-                        .filter(|w| {
-                            pictures::black_share(&app.http, &app.cache_dir, &w.preview_url)
-                                .is_some_and(|share| share >= MIN_BLACK)
+                        .filter_map(|w| {
+                            pictures::color_share(&app.http, &app.cache_dir, &w.preview_url, wanted)
+                                .map(|share| (w.clone(), share))
                         })
-                        .cloned()
                         .collect::<Vec<_>>()
                 })
             })
             .collect();
         for job in jobs {
-            kept.extend(job.join().unwrap_or_default());
+            scored.extend(job.join().unwrap_or_default());
         }
     });
-    kept
+    scored
 }
 
 fn shape(wallpaper: &Wallpaper) -> f32 {
@@ -364,19 +417,32 @@ pub(crate) fn render(app: &App, window: &AppWindow) {
     }
 }
 
+/// Asks for more results when the end of what is loaded is close to the view.
+/// Zoomed out, more rows are in view, so more is asked for at once.
+fn more_if_needed(app: &Arc<App>, window: &AppWindow) {
+    let (near_end, pages) = {
+        let state = app.discover.lock().unwrap();
+        let visible = gallery::visible_rows(state.level);
+        (
+            state.row + visible + 2 >= gallery::rows(state.results.len()),
+            state.level.max(1) as u32,
+        )
+    };
+    if near_end {
+        fetch(app, window, pages);
+    }
+}
+
 /// Moves the selection, asking for more results when the end gets close.
 fn go_to(app: &Arc<App>, window: &AppWindow, row: usize, col: usize) {
-    let near_end = {
+    {
         let mut state = app.discover.lock().unwrap();
         let (row, col) = gallery::clamp(row, col, state.results.len());
         state.row = row;
         state.col = col;
-        row + 4 >= gallery::rows(state.results.len())
-    };
-    render(app, window);
-    if near_end {
-        fetch(app, window, 1);
     }
+    render(app, window);
+    more_if_needed(app, window);
 }
 
 fn result(app: &App, index: i32) -> Option<Wallpaper> {
@@ -455,6 +521,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             state.level = state.level.saturating_add_signed(by as isize).min(gallery::MAX_LEVEL);
         }
         render(app, window);
+        more_if_needed(app, window);
     });
 
     // A click selects; a click on the selected one shows it large.

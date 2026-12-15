@@ -29,6 +29,14 @@ pub struct Place {
 
 const PEEK: f32 = 0.28;
 
+/// Rows in view at a zoom level.
+pub fn visible_rows(level: usize) -> usize {
+    match level {
+        0 => 1,
+        n => LEVELS[n.min(MAX_LEVEL) - 1].1,
+    }
+}
+
 pub fn rows(count: usize) -> usize {
     count.div_ceil(ROW)
 }

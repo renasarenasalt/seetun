@@ -16,7 +16,7 @@ use slint::{Color, Image, Rgba8Pixel, SharedPixelBuffer, Weak};
 use crate::AppWindow;
 
 /// How many images are loaded at the same time.
-const WORKERS: usize = 3;
+pub const WORKERS: usize = 8;
 /// Images larger than this on either side are refused.
 const MAX_SIDE: u32 = 16_384;
 /// Width of the small version kept for the grid.
@@ -124,19 +124,100 @@ fn fetch(http: &Http, folder: &Path, key: &str) -> Result<Loaded> {
     })
 }
 
-/// Share of the picture (0 to 1) that is almost pure black. The picture is kept
-/// in the cache, so showing it afterwards is quick.
-pub fn black_share(http: &Http, folder: &Path, key: &str) -> Option<f32> {
-    let loaded = fetch(http, folder, key).ok()?;
-    let bytes = loaded.pixels.as_bytes();
-    let (mut dark, mut total) = (0u32, 0u32);
-    for pixel in bytes.windows(4).step_by(12) {
-        total += 1;
-        if pixel[0].max(pixel[1]).max(pixel[2]) < 28 {
-            dark += 1;
+/// A color the user asks for, reduced to what is needed to recognize it in a picture.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Wanted {
+    Black,
+    White,
+    /// A gray with this brightness (0 to 1).
+    Gray(f32),
+    /// A shade of color with this hue in degrees.
+    Hue(f32),
+}
+
+fn hsv(p: &[u8]) -> (f32, f32, f32) {
+    let (r, g, b) = (
+        f32::from(p[0]) / 255.0,
+        f32::from(p[1]) / 255.0,
+        f32::from(p[2]) / 255.0,
+    );
+    let max = r.max(g).max(b);
+    let delta = max - r.min(g).min(b);
+    let hue = if delta == 0.0 {
+        0.0
+    } else if max == r {
+        60.0 * (((g - b) / delta) % 6.0)
+    } else if max == g {
+        60.0 * ((b - r) / delta + 2.0)
+    } else {
+        60.0 * ((r - g) / delta + 4.0)
+    };
+    (hue.rem_euclid(360.0), if max == 0.0 { 0.0 } else { delta / max }, max)
+}
+
+impl Wanted {
+    /// Reads "#rrggbb"; anything else asks for no color.
+    pub fn parse(text: &str) -> Option<Self> {
+        let hex = text.trim().trim_start_matches('#');
+        if hex.len() != 6 {
+            return None;
+        }
+        let n = u32::from_str_radix(hex, 16).ok()?;
+        let rgb = [(n >> 16) as u8, (n >> 8) as u8, n as u8];
+        let (hue, saturation, value) = hsv(&rgb);
+        Some(if value < 0.14 {
+            Self::Black
+        } else if saturation < 0.15 {
+            if value > 0.85 {
+                Self::White
+            } else {
+                Self::Gray(value)
+            }
+        } else {
+            Self::Hue(hue)
+        })
+    }
+
+    /// Share of the picture that must have the color to count as that color,
+    /// and the lower share accepted when too few pictures reach the first.
+    pub fn thresholds(self) -> (f32, f32) {
+        match self {
+            Self::Black => (0.5, 0.3),
+            Self::White | Self::Gray(_) => (0.4, 0.25),
+            Self::Hue(_) => (0.18, 0.07),
         }
     }
-    (total > 0).then(|| dark as f32 / total as f32)
+
+    fn hit(self, p: &[u8]) -> bool {
+        match self {
+            Self::Black => p[0].max(p[1]).max(p[2]) < 28,
+            Self::White => p[0].min(p[1]).min(p[2]) >= 200,
+            Self::Gray(value) => {
+                let (_, s, v) = hsv(p);
+                s < 0.12 && (v - value).abs() < 0.15
+            }
+            Self::Hue(hue) => {
+                let (h, s, v) = hsv(p);
+                let apart = (h - hue).abs();
+                s >= 0.3 && v >= 0.2 && apart.min(360.0 - apart) <= 25.0
+            }
+        }
+    }
+}
+
+/// Share of the picture (0 to 1) that has the wanted color. The picture is kept
+/// in the cache, so showing it afterwards is quick.
+pub fn color_share(http: &Http, folder: &Path, key: &str, wanted: Wanted) -> Option<f32> {
+    let loaded = fetch(http, folder, key).ok()?;
+    let bytes = loaded.pixels.as_bytes();
+    let (mut hits, mut total) = (0u32, 0u32);
+    for pixel in bytes.windows(4).step_by(12) {
+        total += 1;
+        if wanted.hit(pixel) {
+            hits += 1;
+        }
+    }
+    (total > 0).then(|| hits as f32 / total as f32)
 }
 
 /// Loads each key (a web address or a file path) and calls `done` on the
@@ -192,6 +273,20 @@ mod tests {
     }
 
     #[test]
+    fn wanted_colors_are_told_apart() {
+        use super::Wanted;
+        assert_eq!(Wanted::parse("#000000"), Some(Wanted::Black));
+        assert_eq!(Wanted::parse("#ffffff"), Some(Wanted::White));
+        assert!(matches!(Wanted::parse("#999999"), Some(Wanted::Gray(_))));
+        assert!(matches!(Wanted::parse("#ffcc33"), Some(Wanted::Hue(h)) if (h - 45.0).abs() < 2.0));
+        assert_eq!(Wanted::parse("nothing"), None);
+        let yellow = Wanted::parse("#ffff00").unwrap();
+        assert!(yellow.hit(&[240, 220, 20, 255]));
+        assert!(!yellow.hit(&[20, 200, 40, 255]));
+        assert!(!yellow.hit(&[120, 120, 120, 255]));
+    }
+
+    #[test]
     fn black_share_counts_the_nearly_black_part() {
         let mut picture = image::RgbaImage::from_pixel(100, 100, image::Rgba([2, 2, 2, 255]));
         for y in 0..30 {
@@ -202,7 +297,13 @@ mod tests {
         let file = std::env::temp_dir().join(format!("seetun-black-{}.png", std::process::id()));
         picture.save(&file).unwrap();
         let http = seetun_core::http::Http::default();
-        let share = super::black_share(&http, std::path::Path::new("."), file.to_str().unwrap()).unwrap();
+        let share = super::color_share(
+            &http,
+            std::path::Path::new("."),
+            file.to_str().unwrap(),
+            super::Wanted::Black,
+        )
+        .unwrap();
         std::fs::remove_file(file).unwrap();
         assert!((share - 0.7).abs() < 0.05, "{share}");
     }
