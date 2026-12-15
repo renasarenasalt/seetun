@@ -23,10 +23,23 @@ pub struct State {
     pub category: usize,
     pub color: String,
     pub text: String,
+    /// Adds the word amoled to every search: wallpapers with true black backgrounds.
+    pub amoled: bool,
     page: u32,
     loading: bool,
     /// True when the sources have nothing more.
     exhausted: bool,
+}
+
+impl State {
+    /// What the sources are asked for: the typed words, plus amoled when it is on.
+    fn search_text(&self) -> String {
+        match (self.text.trim(), self.amoled) {
+            (text, false) => text.to_string(),
+            ("", true) => "amoled".to_string(),
+            (text, true) => format!("{text} amoled"),
+        }
+    }
 }
 
 impl Default for State {
@@ -40,6 +53,7 @@ impl Default for State {
             category: 0,
             color: String::new(),
             text: String::new(),
+            amoled: false,
             page: 0,
             loading: false,
             exhausted: false,
@@ -115,7 +129,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
             .map(|_| {
                 state.page += 1;
                 Query {
-                    text: state.text.clone(),
+                    text: state.search_text(),
                     page: state.page,
                     min_width,
                     min_height,
@@ -437,4 +451,21 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             panel::credit_for_result(window, &wallpaper);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::State;
+
+    #[test]
+    fn amoled_adds_one_word_to_the_search() {
+        let mut state = State::default();
+        assert_eq!(state.search_text(), "");
+        state.amoled = true;
+        assert_eq!(state.search_text(), "amoled");
+        state.text = "dragon ".into();
+        assert_eq!(state.search_text(), "dragon amoled");
+        state.amoled = false;
+        assert_eq!(state.search_text(), "dragon");
+    }
 }

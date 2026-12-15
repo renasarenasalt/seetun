@@ -75,6 +75,7 @@ export global Ui {
     in-out property <float> lightness: 0.5;
     in property <string> pin-note;
     in property <bool> sync-on;
+    in property <bool> amoled-on;
     in property <string> resolution-label;
     in property <[Choice]> resolutions;
     in property <color> accent: #f0eee9;
@@ -141,6 +142,7 @@ export global Ui {
     callback pin-color();
     callback close-wheel();
     callback toggle-sync();
+    callback toggle-amoled();
     callback zoom(int);
     callback pick-resolution(int);
 

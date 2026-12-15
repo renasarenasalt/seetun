@@ -601,6 +601,16 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         discover::render(app, window);
     });
 
+    on!(on_toggle_amoled, |app, window| {
+        let on = {
+            let mut state = app.discover.lock().unwrap();
+            state.amoled = !state.amoled;
+            state.amoled
+        };
+        window.global::<Ui>().set_amoled_on(on);
+        discover::restart(app, window);
+    });
+
     on!(on_pick_resolution, |app, window, index| {
         app.remember(window, |prefs| prefs.resolution = index as usize);
         show_resolutions(app, window);
