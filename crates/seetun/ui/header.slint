@@ -68,7 +68,10 @@ export component Header inherits Rectangle {
         width: self.preferred-width;
         height: 40px;
         spacing: 10px;
-        visible: Ui.view == 0;
+        property <float> shown: Ui.view == 0 ? 1 : 0;
+        animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        visible: self.shown > 0.01;
+        opacity: self.shown;
 
         Group {
             width: 48px;

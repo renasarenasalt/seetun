@@ -56,3 +56,16 @@ fn folders_can_be_renamed_but_not_the_fixed_ones() {
     assert!(local::rename_folder(&root, "Downloads", "Other").is_err());
     assert!(local::rename_folder(&root, "Fan art", "  ").is_err());
 }
+
+#[test]
+fn deleting_an_image_removes_its_credit_file_too() {
+    let root = scratch("delete");
+    local::prepare(&root).unwrap();
+    let image = root.join(DOWNLOADS).join("gone.jpg");
+    std::fs::write(&image, "x").unwrap();
+    std::fs::write(root.join(DOWNLOADS).join("gone.credit.txt"), "Source: a\n").unwrap();
+    local::delete(&image).unwrap();
+    assert!(!image.exists());
+    assert!(!root.join(DOWNLOADS).join("gone.credit.txt").exists());
+    std::fs::remove_dir_all(root).unwrap();
+}

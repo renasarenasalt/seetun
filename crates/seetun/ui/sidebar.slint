@@ -66,13 +66,17 @@ component NavItem inherits Rectangle {
             horizontal-alignment: right;
             vertical-alignment: center;
             opacity: root.expanded ? 1 : 0;
+            animate opacity { duration: 200ms; }
         }
     }
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
-    if root.removable && root.expanded: Button {
+    Button {
+        visible: root.removable && self.opacity > 0.01;
+        opacity: root.removable && root.expanded ? 1 : 0;
+        animate opacity { duration: 200ms; }
         x: 194px;
         y: 10px;
         width: 24px;
@@ -80,6 +84,19 @@ component NavItem inherits Rectangle {
         label: "Remove " + root.label;
         clicked => { root.remove(); }
         Icon { x: 6px; y: 6px; size: 12px; shape: Icons.close; color: Theme.muted; }
+    }
+}
+
+// A group of entries that slides and fades in when it appears.
+component Section inherits Rectangle {
+    property <float> shown;
+    height: inner.preferred-height;
+    opacity: self.shown;
+    animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    init => { self.shown = 1; }
+    inner := VerticalLayout {
+        x: (1 - root.shown) * -14px;
+        @children
     }
 }
 
@@ -116,7 +133,7 @@ export component Sidebar inherits Rectangle {
                 vertical-stretch: 1;
                 VerticalLayout {
                     alignment: start;
-                    if Ui.view == 0: VerticalLayout {
+                    if Ui.view == 0: Section { VerticalLayout {
                         Heading { text: "CATEGORIES"; expanded: root.expanded; }
                         Rectangle { height: 6px; }
                         for entry[i] in [
@@ -142,8 +159,8 @@ export component Sidebar inherits Rectangle {
                             clicked => { Ui.open-pin(name); }
                             remove => { Ui.remove-pin(name); }
                         }
-                    }
-                    if Ui.view == 1 || Ui.view == 2: VerticalLayout {
+                    } }
+                    if Ui.view == 1 || Ui.view == 2: Section { VerticalLayout {
                         Heading { text: "SORT BY"; expanded: root.expanded; }
                         Rectangle { height: 4px; }
                         for sort[i] in Ui.sorts: NavItem {
@@ -165,7 +182,7 @@ export component Sidebar inherits Rectangle {
                             expanded: root.expanded;
                             clicked => { Ui.pick-rating(i); }
                         }
-                    }
+                    } }
                 }
             }
 

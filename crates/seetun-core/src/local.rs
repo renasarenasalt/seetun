@@ -103,6 +103,16 @@ fn place(from: &Path, to: &Path, remove_original: bool) -> Result<()> {
     Ok(())
 }
 
+/// Deletes an image and its credit file.
+pub fn delete(path: &Path) -> Result<()> {
+    std::fs::remove_file(path)?;
+    let credit = path.with_extension("credit.txt");
+    if credit.exists() {
+        std::fs::remove_file(credit)?;
+    }
+    Ok(())
+}
+
 /// Characters that Windows does not allow in file names are dropped.
 pub fn clean_name(name: &str) -> String {
     let clean: String = name

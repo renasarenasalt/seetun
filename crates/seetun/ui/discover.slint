@@ -22,7 +22,7 @@ component Action inherits IconButton {
 component Card inherits Rectangle {
     in property <Tile> tile;
     in property <int> index;
-    property <bool> bar: self.tile.selected && Ui.level < 3;
+    property <bool> bar: self.tile.selected;
     property <bool> one-row: self.width >= 300px;
     // Width of the stars and of the four buttons, gaps included.
     property <length> stars: 124px;
@@ -65,9 +65,12 @@ component Card inherits Rectangle {
     Rectangle {
         background: Theme.panel.with-alpha(1 - root.tile.opacity);
     }
-    if root.bar: Rectangle {
+    // The bar slides in from below the card and out again.
+    Rectangle {
         height: root.one-row ? 36px : 78px;
-        y: parent.height - self.height - 10px;
+        y: root.bar ? parent.height - self.height - 10px : parent.height + 4px;
+        visible: self.y < parent.height;
+        animate y { duration: 240ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
         Stars {
             large: true;
             x: root.one-row ? root.left : (parent.width - self.width) / 2;

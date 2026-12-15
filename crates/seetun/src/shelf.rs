@@ -89,6 +89,7 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
         "Drag to change the order, or drop onto a folder in the Folders list to move it.".into()
     });
     ui.set_renaming(-1);
+    ui.set_deleting(-1);
     ui.set_files(ModelRc::new(VecModel::<FileTile>::default()));
     render(app, window);
 
@@ -277,6 +278,17 @@ pub(crate) fn unrate(app: &App, window: &AppWindow, name: &str) {
     }
 }
 
+/// Deletes a downloaded image, its credit file and its copy in Favorites.
+fn delete_everywhere(app: &App, path: &Path, name: &str) -> Result<()> {
+    local::delete(path)?;
+    let root = app.library()?;
+    let copy = root.join(FAVORITES).join(name);
+    if copy != path && copy.exists() {
+        local::delete(&copy)?;
+    }
+    Ok(())
+}
+
 /// Moves an image dropped on the window into Downloads.
 pub(crate) fn import(app: &Arc<App>, window: &AppWindow, path: &Path) {
     if !local::is_image(path) {
@@ -427,6 +439,39 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
                 render(app, window);
             }
         }
+    });
+
+    on!(on_start_delete, |app, window, index| {
+        let _ = app;
+        window.global::<Ui>().set_deleting(index);
+    });
+
+    on!(on_cancel_delete, |app, window| {
+        let _ = app;
+        window.global::<Ui>().set_deleting(-1);
+    });
+
+    on!(on_confirm_delete, |app, window| {
+        let index = window.global::<Ui>().get_deleting();
+        window.global::<Ui>().set_deleting(-1);
+        let Some(path) = file(app, index) else {
+            return;
+        };
+        let name = name_of(&path);
+        match delete_everywhere(app, &path, &name) {
+            Ok(()) => {
+                pictures::forget(&path.display().to_string());
+                app.remember(window, |prefs| {
+                    prefs.ratings.remove(&name);
+                    for order in prefs.order.values_mut() {
+                        order.retain(|n| *n != name);
+                    }
+                });
+                say(window, format!("Deleted: {name}"));
+            }
+            Err(error) => say(window, format!("{error:#}")),
+        }
+        refresh(app, window);
     });
 
     on!(on_start_rename, |app, window, index| {

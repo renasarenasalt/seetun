@@ -102,6 +102,7 @@ export global Ui {
     in property <bool> manual-mode;
     in property <length> grid-height;
     in property <int> renaming: -1;
+    in property <int> deleting: -1;
     in property <int> renaming-folder: -1;
 
     // Settings
@@ -167,6 +168,9 @@ export global Ui {
     callback start-rename(int);
     callback finish-rename(string);
     callback cancel-rename();
+    callback start-delete(int);
+    callback confirm-delete();
+    callback cancel-delete();
     callback start-rename-folder(int);
     callback finish-rename-folder(string);
     callback cancel-rename-folder();

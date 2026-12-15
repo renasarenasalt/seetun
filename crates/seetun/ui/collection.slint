@@ -54,6 +54,23 @@ component FileCard inherits Rectangle {
         chip-hover := TouchArea {
             x: 0px; y: 0px; width: 0px; height: 0px;
         }
+        // Delete button: slides in at the top left while the pointer is on the card.
+        Rectangle {
+            x: root.hovered || Ui.deleting == root.index ? 8px : -40px;
+            y: 8px;
+            width: 30px;
+            height: 30px;
+            visible: self.x > -30px;
+            animate x { duration: 200ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+            Action {
+                x: 0px;
+                y: 0px;
+                label: "Delete";
+                shape: Icons.trash;
+                tint: #ff8a8a;
+                clicked => { Ui.start-delete(root.index); }
+            }
+        }
         if root.hovered && Ui.renaming != root.index: Rectangle {
             height: root.one-row ? 30px : 64px;
             y: parent.height - self.height - 6px;
@@ -78,11 +95,45 @@ component FileCard inherits Rectangle {
         }
     }
     if root.file.hex != "": ColorChip {
-        x: root.width >= root.height ? 10px : 5px;
-        y: self.x;
+        // At the top right: the top left belongs to the delete button.
+        x: root.width - self.width - (root.width >= root.height ? 10px : 5px);
+        y: root.width >= root.height ? 10px : 5px;
         hex: root.file.hex;
         dot: root.file.dot;
         copy => { Ui.copy-file-color(self.hex); }
+    }
+    // Confirmation: fades in over the card.
+    Rectangle {
+        property <float> shown: Ui.deleting == root.index ? 1 : 0;
+        background: #060607.with-alpha(0.88 * self.shown);
+        visible: self.shown > 0.01;
+        animate shown { duration: 200ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        TouchArea { }
+        Text {
+            x: 8px;
+            y: parent.height / 2 - 34px - (1 - parent.shown) * 10px;
+            width: parent.width - 16px;
+            text: "Delete this wallpaper?";
+            color: #ffffff.with-alpha(parent.shown);
+            font-size: 13px;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+        Action {
+            x: parent.width / 2 - 36px;
+            y: parent.height / 2 - 8px + (1 - parent.shown) * 10px;
+            label: "Confirm delete";
+            shape: Icons.check;
+            tint: #ff8a8a;
+            clicked => { Ui.confirm-delete(); }
+        }
+        Action {
+            x: parent.width / 2 + 6px;
+            y: parent.height / 2 - 8px + (1 - parent.shown) * 10px;
+            label: "Keep";
+            shape: Icons.close;
+            clicked => { Ui.cancel-delete(); }
+        }
     }
     if Ui.renaming == root.index: Rectangle {
         background: #060607c7;

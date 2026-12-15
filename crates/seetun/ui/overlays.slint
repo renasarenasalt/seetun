@@ -6,6 +6,11 @@ import { Icon, Button, IconButton, PillButton } from "widgets.slint";
 import { Ui } from "state.slint";
 
 export component ColorWheel inherits Rectangle {
+    in property <bool> open;
+    out property <float> shown: self.open ? 1 : 0;
+    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    visible: self.shown > 0.01;
+    opacity: self.shown;
     width: 244px;
     height: 132px;
     border-radius: 22px;
@@ -79,6 +84,11 @@ export component ColorWheel inherits Rectangle {
 }
 
 export component ResolutionMenu inherits Rectangle {
+    in property <bool> open;
+    out property <float> shown: self.open ? 1 : 0;
+    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    visible: self.shown > 0.01;
+    opacity: self.shown;
     callback picked;
     width: 210px;
     height: list.preferred-height;
@@ -104,6 +114,11 @@ export component ResolutionMenu inherits Rectangle {
 }
 
 export component Preview inherits Rectangle {
+    in property <bool> open;
+    out property <float> shown: self.open ? 1 : 0;
+    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    visible: self.shown > 0.01;
+    opacity: self.shown;
     background: #000000;
     TouchArea {}
     Image {
@@ -141,6 +156,11 @@ component Line inherits HorizontalLayout {
 }
 
 export component CreditCard inherits Rectangle {
+    in property <bool> open;
+    out property <float> shown: self.open ? 1 : 0;
+    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    visible: self.shown > 0.01;
+    opacity: self.shown;
     background: #00000059;
     TouchArea { clicked => { Ui.close-credit(); } }
     Rectangle {
@@ -174,6 +194,11 @@ export component CreditCard inherits Rectangle {
 }
 
 export component DropNotice inherits Rectangle {
+    in property <bool> open;
+    out property <float> shown: self.open ? 1 : 0;
+    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    visible: self.shown > 0.01;
+    opacity: self.shown;
     background: #040405d1;
     Rectangle {
         x: 14px; y: 14px;
