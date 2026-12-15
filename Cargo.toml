@@ -1,0 +1,20 @@
+# Seetun is split in two crates:
+#   seetun-core  search, plugins, downloads, settings (no UI code)
+#   seetun       the desktop app (UI and operating system integration)
+[workspace]
+members = ["crates/seetun-core", "crates/seetun"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/renasarenasalt/seetun"
+authors = ["renas (https://github.com/renasarenasalt)"]
+
+# Release builds favor small size and speed over compile time.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"

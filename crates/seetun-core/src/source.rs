@@ -1,0 +1,259 @@
+//! Wallpaper sources.
+//!
+//! A source is not code. It is a TOML file that says where to search and where
+//! to find each value in the JSON answer. The bundled sources in `sources/` use
+//! exactly the same format as user plugins. See `docs/PLUGINS.md`.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use anyhow::{bail, Context, Result};
+use serde::Deserialize;
+use serde_json::Value;
+
+use crate::http::Http;
+
+/// What the user is looking for.
+#[derive(Debug, Clone)]
+pub struct Query {
+    pub text: String,
+    /// Page number, starting at 1.
+    pub page: u32,
+    /// Smallest image size wanted, usually the size of the monitor.
+    pub min_width: u32,
+    pub min_height: u32,
+}
+
+/// One search result.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Wallpaper {
+    pub id: String,
+    pub source_id: String,
+    pub source_name: String,
+    /// Small image for the grid.
+    pub preview_url: String,
+    /// Full size image.
+    pub image_url: String,
+    /// Web page of the image on the source site, shown as part of the credit.
+    pub page_url: String,
+    pub width: u32,
+    pub height: u32,
+    /// Empty when the source does not say who made or uploaded the image.
+    pub author: String,
+    pub license: String,
+}
+
+/// The contents of a plugin file.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Source {
+    /// Unique, lowercase, letters digits and dashes.
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    /// Whether the source is on before the user changes anything.
+    #[serde(default)]
+    pub enabled_by_default: bool,
+    pub search: Search,
+    pub response: Response,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Search {
+    pub url: String,
+    /// Results per page, used to compute `{offset}`.
+    #[serde(default = "default_page_size")]
+    pub page_size: u32,
+    /// Query parameters. Values may use `{query}`, `{page}`, `{offset}`,
+    /// `{min_width}`, `{min_height}` and `{key}`.
+    #[serde(default)]
+    pub params: BTreeMap<String, String>,
+}
+
+fn default_page_size() -> u32 {
+    24
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Response {
+    /// JSON pointer to the list of results. A list or an object is accepted.
+    pub items: String,
+    pub fields: Fields,
+    /// License shown when a result does not carry its own.
+    #[serde(default)]
+    pub license: String,
+}
+
+/// JSON pointers, relative to one result.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fields {
+    pub id: String,
+    pub preview: String,
+    pub image: String,
+    pub page: String,
+    pub width: Option<String>,
+    pub height: Option<String>,
+    pub author: Option<String>,
+    pub license: Option<String>,
+}
+
+/// Sources that ship with the app.
+const BUNDLED: [&str; 2] = [
+    include_str!("../sources/wallhaven.toml"),
+    include_str!("../sources/wikimedia-commons.toml"),
+];
+
+impl Source {
+    /// Reads and validates a plugin file.
+    pub fn parse(text: &str) -> Result<Self> {
+        let source: Source = toml::from_str(text).context("not a valid plugin file")?;
+        let id_ok = !source.id.is_empty()
+            && source
+                .id
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+        if !id_ok {
+            bail!("the id may only use lowercase letters, digits and dashes");
+        }
+        if !source.search.url.starts_with("https://") {
+            bail!("the search url must start with https://");
+        }
+        Ok(source)
+    }
+
+    /// True when the plugin needs the user's own API key.
+    pub fn needs_key(&self) -> bool {
+        self.search.params.values().any(|v| v.contains("{key}"))
+    }
+
+    /// Runs a search. `key` is the user's API key for this source, if any.
+    pub fn search(&self, http: &Http, query: &Query, key: Option<&str>) -> Result<Vec<Wallpaper>> {
+        let key = key.unwrap_or("");
+        if self.needs_key() && key.is_empty() {
+            bail!("{} needs an API key; add it to the settings file", self.name);
+        }
+        let body = http.get(&self.search.url, &self.params(query, key))?;
+        let json: Value =
+            serde_json::from_slice(&body).with_context(|| format!("{} did not answer with JSON", self.name))?;
+        Ok(self.results(&json, query))
+    }
+
+    /// Fills the placeholders in the query parameters.
+    fn params(&self, query: &Query, key: &str) -> Vec<(String, String)> {
+        let offset = query.page.saturating_sub(1).saturating_mul(self.search.page_size);
+        self.search
+            .params
+            .iter()
+            .map(|(name, template)| {
+                // The search text is inserted last, so that text such as "{key}"
+                // typed in the search box is sent as is and never expanded.
+                let value = template
+                    .replace("{page}", &query.page.to_string())
+                    .replace("{offset}", &offset.to_string())
+                    .replace("{min_width}", &query.min_width.to_string())
+                    .replace("{min_height}", &query.min_height.to_string())
+                    .replace("{key}", key)
+                    .replace("{query}", &query.text);
+                (name.clone(), value)
+            })
+            .collect()
+    }
+
+    /// Turns the JSON answer into wallpapers, skipping incomplete or too small ones.
+    pub fn results(&self, json: &Value, query: &Query) -> Vec<Wallpaper> {
+        let items: Vec<&Value> = match json.pointer(&self.response.items) {
+            Some(Value::Array(list)) => list.iter().collect(),
+            Some(Value::Object(map)) => map.values().collect(),
+            _ => Vec::new(),
+        };
+        let fields = &self.response.fields;
+        items
+            .into_iter()
+            .filter_map(|item| {
+                let text = |pointer: &str| match item.pointer(pointer) {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Number(n)) => n.to_string(),
+                    _ => String::new(),
+                };
+                let optional = |pointer: &Option<String>| pointer.as_deref().map(text).unwrap_or_default();
+                let license = optional(&fields.license);
+                let wallpaper = Wallpaper {
+                    id: text(&fields.id),
+                    source_id: self.id.clone(),
+                    source_name: self.name.clone(),
+                    preview_url: text(&fields.preview),
+                    image_url: text(&fields.image),
+                    page_url: text(&fields.page),
+                    width: optional(&fields.width).parse().unwrap_or(0),
+                    height: optional(&fields.height).parse().unwrap_or(0),
+                    author: strip_html(&optional(&fields.author)),
+                    license: if license.is_empty() {
+                        self.response.license.clone()
+                    } else {
+                        license
+                    },
+                };
+                let complete = !wallpaper.id.is_empty()
+                    && wallpaper.preview_url.starts_with("https://")
+                    && wallpaper.image_url.starts_with("https://")
+                    && wallpaper.page_url.starts_with("https://");
+                // A size of 0 means the source did not tell us, so keep it.
+                let too_small = (wallpaper.width != 0 && wallpaper.width < query.min_width)
+                    || (wallpaper.height != 0 && wallpaper.height < query.min_height);
+                (complete && !too_small).then_some(wallpaper)
+            })
+            .collect()
+    }
+}
+
+/// Some sites return the author as a snippet of HTML. Keep only the text.
+fn strip_html(value: &str) -> String {
+    let mut out = String::new();
+    let mut inside_tag = false;
+    for c in value.chars() {
+        match c {
+            '<' => inside_tag = true,
+            '>' => inside_tag = false,
+            _ if !inside_tag => out.push(c),
+            _ => {}
+        }
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Loads the bundled sources and every `.toml` file in the plugin folder.
+///
+/// Returns the sources and a list of problems to show the user. A broken plugin
+/// never stops the app, and a plugin cannot replace a source with the same id.
+pub fn load_all(plugin_dir: &Path) -> (Vec<Source>, Vec<String>) {
+    let mut sources: Vec<Source> = BUNDLED
+        .iter()
+        .map(|text| Source::parse(text).expect("bundled sources are tested"))
+        .collect();
+    let mut problems = Vec::new();
+    let mut files: Vec<_> = std::fs::read_dir(plugin_dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|e| e == "toml"))
+        .collect();
+    files.sort();
+    for path in files {
+        let loaded = std::fs::read_to_string(&path)
+            .map_err(anyhow::Error::from)
+            .and_then(|text| Source::parse(&text));
+        match loaded {
+            Ok(source) if sources.iter().any(|s| s.id == source.id) => {
+                problems.push(format!("{}: the id \"{}\" is already used", path.display(), source.id))
+            }
+            Ok(source) => sources.push(source),
+            Err(error) => problems.push(format!("{}: {error:#}", path.display())),
+        }
+    }
+    (sources, problems)
+}

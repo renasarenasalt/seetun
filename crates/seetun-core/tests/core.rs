@@ -1,0 +1,76 @@
+use seetun_core::source::{load_all, Source};
+use seetun_core::{library, Query, Wallpaper};
+
+fn query() -> Query {
+    Query {
+        text: "naruto".into(),
+        page: 1,
+        min_width: 2560,
+        min_height: 1440,
+    }
+}
+
+fn folder(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("seetun-test-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+#[test]
+fn bundled_sources_are_valid() {
+    let (sources, problems) = load_all(std::path::Path::new("/nonexistent"));
+    assert!(problems.is_empty());
+    assert_eq!(sources.len(), 2);
+}
+
+#[test]
+fn keeps_only_complete_https_results_that_fit_the_monitor() {
+    let (sources, _) = load_all(std::path::Path::new("/nonexistent"));
+    let json = serde_json::from_str(include_str!("data/wallhaven.json")).unwrap();
+    let results = sources[0].results(&json, &query());
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0].id, "abc123");
+    assert_eq!(results[0].license, "Belongs to its owner");
+}
+
+#[test]
+fn the_example_plugin_is_valid() {
+    Source::parse(include_str!("../../../plugins/example.toml")).unwrap();
+}
+
+#[test]
+fn rejects_plain_http_and_bad_ids() {
+    let example = include_str!("../../../plugins/example.toml");
+    assert!(Source::parse(&example.replace("https://", "http://")).is_err());
+    assert!(Source::parse(&example.replace("id = \"example\"", "id = \"../x\"")).is_err());
+}
+
+#[test]
+fn a_plugin_cannot_replace_a_bundled_source() {
+    let dir = folder("dup");
+    let copy = include_str!("../../../plugins/example.toml").replace("id = \"example\"", "id = \"wallhaven\"");
+    std::fs::write(dir.join("copy.toml"), copy).unwrap();
+    let (sources, problems) = load_all(&dir);
+    assert_eq!(sources.len(), 2);
+    assert_eq!(problems.len(), 1);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn saves_images_with_credit_and_refuses_other_files() {
+    let dir = folder("save");
+    let wallpaper = Wallpaper {
+        id: "../../evil".into(),
+        source_id: "wallhaven".into(),
+        source_name: "Wallhaven".into(),
+        image_url: "https://example.com/a.png".into(),
+        ..Default::default()
+    };
+    let name = library::file_name(&wallpaper);
+    assert_eq!(name, "wallhaven-evil.png");
+    let path = dir.join(name);
+    assert!(library::save(&wallpaper, b"<html>no</html>", &path).is_err());
+    library::save(&wallpaper, b"\x89PNG....", &path).unwrap();
+    assert!(path.with_extension("credit.txt").exists());
+    std::fs::remove_dir_all(dir).unwrap();
+}

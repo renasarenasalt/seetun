@@ -1,0 +1,34 @@
+# Example plugin. Copy this file into the Seetun plugins folder, rename it and
+# change the values. Full guide: docs/PLUGINS.md
+#
+# Only add sites whose terms allow applications to use their images.
+
+id = "example"            # unique: lowercase letters, digits and dashes
+name = "Example"          # shown in the app
+description = "A template for new sources"
+enabled_by_default = false
+
+[search]
+url = "https://api.example.com/search"   # https only
+page_size = 24
+
+# Sent as query parameters. Available placeholders:
+#   {query} {page} {offset} {min_width} {min_height} {key}
+[search.params]
+q = "{query}"
+page = "{page}"
+
+[response]
+items = "/results"                 # JSON pointer to the list of results
+license = "Belongs to its owner"   # used when a result has no license
+
+# JSON pointers, relative to one result.
+[response.fields]
+id = "/id"
+preview = "/thumbnail"   # small image for the grid
+image = "/url"           # full size image
+page = "/page"           # web page used for credit
+width = "/width"         # optional
+height = "/height"       # optional
+# author = "/author"     # optional
+# license = "/license"   # optional

@@ -1,0 +1,36 @@
+# Wikimedia Commons: space, nature and calm images with clear licenses.
+# API documentation: https://www.mediawiki.org/wiki/API:Search
+id = "wikimedia-commons"
+name = "Wikimedia Commons"
+description = "Each image shows its license and author"
+enabled_by_default = false
+
+[search]
+url = "https://commons.wikimedia.org/w/api.php"
+page_size = 24
+
+[search.params]
+action = "query"
+format = "json"
+formatversion = "2"
+generator = "search"
+gsrsearch = "filemime:image/jpeg {query}"
+gsrnamespace = "6" # files
+gsrlimit = "24"
+gsroffset = "{offset}"
+prop = "imageinfo"
+iiprop = "url|size|extmetadata"
+iiurlwidth = "640"
+
+[response]
+items = "/query/pages"
+
+[response.fields]
+id = "/pageid"
+preview = "/imageinfo/0/thumburl"
+image = "/imageinfo/0/url"
+page = "/imageinfo/0/descriptionurl"
+width = "/imageinfo/0/width"
+height = "/imageinfo/0/height"
+author = "/imageinfo/0/extmetadata/Artist/value"
+license = "/imageinfo/0/extmetadata/LicenseShortName/value"

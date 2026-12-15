@@ -1,0 +1,31 @@
+// Small building blocks shared by the screens.
+import { Theme } from "theme.slint";
+
+// A round button with a thin border.
+export component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    // Filled with the accent color, for the main action or a selected option.
+    in property <bool> highlighted: false;
+    callback clicked;
+
+    height: 36px;
+    min-width: label.preferred-width + 32px;
+    horizontal-stretch: 0;
+    border-radius: self.height / 2;
+    border-width: 1px;
+    border-color: #ffffff24;
+    background: root.highlighted ? Theme.accent : touch.has-hover && root.enabled ? #ffffff18 : #060607;
+    opacity: root.enabled ? 1 : 0.4;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+
+    label := Text {
+        text: root.text;
+        color: root.highlighted ? Theme.background : Theme.text;
+    }
+    touch := TouchArea {
+        clicked => { if (root.enabled) { root.clicked(); } }
+    }
+}

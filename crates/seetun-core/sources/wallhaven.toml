@@ -1,0 +1,29 @@
+# Wallhaven: anime and game wallpapers.
+# API documentation: https://wallhaven.cc/help/api  (45 requests per minute)
+id = "wallhaven"
+name = "Wallhaven"
+description = "Anime and game wallpapers, safe content only"
+enabled_by_default = true
+
+[search]
+url = "https://wallhaven.cc/api/v1/search"
+page_size = 24
+
+[search.params]
+q = "{query}"
+page = "{page}"
+atleast = "{min_width}x{min_height}"
+categories = "110" # general and anime; "people" is left out
+purity = "100"     # safe for work only
+
+[response]
+items = "/data"
+license = "Belongs to its owner"
+
+[response.fields]
+id = "/id"
+preview = "/thumbs/large"
+image = "/path"
+page = "/url"
+width = "/dimension_x"
+height = "/dimension_y"

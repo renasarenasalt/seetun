@@ -1,0 +1,232 @@
+// The main window. All logic lives in src/main.rs; this file only draws.
+import { LineEdit, ComboBox, ScrollView, Switch } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Pill } from "widgets.slint";
+
+export { Theme }
+
+// One wallpaper in the grid.
+export struct Tile {
+    picture: image,
+    label: string,
+}
+
+// One wallpaper source in the sources panel.
+export struct SourceRow {
+    name: string,
+    description: string,
+    enabled: bool,
+}
+
+export component AppWindow inherits Window {
+    title: "Seetun";
+    preferred-width: 1180px;
+    preferred-height: 760px;
+    min-width: 720px;
+    min-height: 480px;
+    background: Theme.background;
+    default-font-size: 14px;
+
+    // Data filled in by Rust.
+    in property <[Tile]> tiles;
+    in property <[SourceRow]> sources;
+    in property <[string]> resolutions;
+    in property <[string]> monitors;
+    in property <string> status;
+    in property <bool> busy;
+    in property <bool> can-load-more;
+    in property <bool> preview-open;
+    in property <image> preview-picture;
+    in property <string> preview-credit;
+    in property <bool> can-set-wallpaper;
+    in-out property <string> resolution;
+    // 0 means all monitors, 1 is the first monitor, and so on.
+    in-out property <int> monitor-index: 0;
+    property <bool> sources-open: false;
+
+    // Actions handled by Rust.
+    callback search(string);
+    callback load-more();
+    callback open-preview(int);
+    callback close-preview();
+    callback download();
+    callback set-wallpaper();
+    callback open-page();
+    callback toggle-source(int, bool);
+    callback open-settings-folder();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+
+        // Top bar
+        HorizontalLayout {
+            spacing: 8px;
+            query := LineEdit {
+                placeholder-text: "Search, for example: naruto";
+                accepted(text) => { root.search(text); }
+            }
+            Pill {
+                text: "Search";
+                highlighted: true;
+                clicked => { root.search(query.text); }
+            }
+            ComboBox {
+                width: 190px;
+                model: root.resolutions;
+                current-value <=> root.resolution;
+                selected => { root.search(query.text); }
+            }
+            Pill {
+                text: "Sources";
+                highlighted: root.sources-open;
+                clicked => { root.sources-open = !root.sources-open; }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 12px;
+
+            // Grid of results
+            grid := Rectangle {
+                horizontal-stretch: 1;
+                border-radius: Theme.radius;
+                background: Theme.panel;
+                clip: true;
+
+                property <length> gap: 10px;
+                property <int> columns: max(1, floor((self.width - self.gap) / (Theme.tile-width + self.gap)));
+                property <length> cell-width: (self.width - self.gap * (self.columns + 1)) / self.columns;
+                property <length> cell-height: self.cell-width * 0.625;
+                property <int> rows: ceil(root.tiles.length / self.columns);
+
+                if root.tiles.length == 0: Text {
+                    text: root.busy ? "Searching..." : "Type something and press Enter";
+                    color: Theme.muted;
+                }
+                ScrollView {
+                    content-width: self.visible-width;
+                    content-height: grid.rows * (grid.cell-height + grid.gap) + grid.gap + 56px;
+
+                    for tile[i] in root.tiles: Rectangle {
+                        x: grid.gap + mod(i, grid.columns) * (grid.cell-width + grid.gap);
+                        y: grid.gap + floor(i / grid.columns) * (grid.cell-height + grid.gap);
+                        width: grid.cell-width;
+                        height: grid.cell-height;
+                        border-radius: Theme.radius;
+                        border-width: tile-touch.has-hover ? 2px : 0px;
+                        border-color: Theme.accent;
+                        background: #000000;
+                        clip: true;
+
+                        Image {
+                            width: 100%;
+                            height: 100%;
+                            source: tile.picture;
+                            image-fit: contain; // never stretch or crop a wallpaper
+                        }
+                        Text {
+                            x: 10px;
+                            y: parent.height - self.height - 8px;
+                            text: tile.label;
+                            color: #ffffff;
+                            font-size: 12px;
+                            stroke: #000000;
+                            stroke-width: 2px;
+                            stroke-style: outside;
+                            visible: tile-touch.has-hover;
+                        }
+                        tile-touch := TouchArea {
+                            clicked => { root.open-preview(i); }
+                        }
+                    }
+
+                    if root.can-load-more: Pill {
+                        x: (parent.width - self.width) / 2;
+                        y: grid.rows * (grid.cell-height + grid.gap) + grid.gap;
+                        width: 160px;
+                        text: root.busy ? "Loading..." : "Load more";
+                        enabled: !root.busy;
+                        clicked => { root.load-more(); }
+                    }
+                }
+            }
+
+            // Sources panel
+            if root.sources-open: Rectangle {
+                width: 280px;
+                border-radius: Theme.radius;
+                background: Theme.panel;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 12px;
+                    alignment: start;
+                    Text { text: "Sources"; color: Theme.text; font-size: 18px; }
+                    for source[i] in root.sources: VerticalLayout {
+                        spacing: 2px;
+                        Switch {
+                            text: source.name;
+                            checked: source.enabled;
+                            toggled => { root.toggle-source(i, self.checked); }
+                        }
+                        Text { text: source.description; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+                    }
+                    Pill {
+                        text: "Open settings folder";
+                        clicked => { root.open-settings-folder(); }
+                    }
+                    Text { text: "Made by renas\ngithub.com/renasarenasalt"; color: Theme.muted; font-size: 12px; }
+                }
+            }
+        }
+
+        Text {
+            text: root.status;
+            color: Theme.muted;
+            font-size: 12px;
+            overflow: elide;
+        }
+    }
+
+    // Preview, drawn on top of everything
+    if root.preview-open: Rectangle {
+        background: #000000f2;
+        TouchArea {} // blocks clicks on the grid below
+        VerticalLayout {
+            padding: 20px;
+            spacing: 12px;
+            Image {
+                vertical-stretch: 1;
+                min-height: 0px;
+                source: root.preview-picture;
+                image-fit: contain;
+            }
+            Text {
+                text: root.preview-credit;
+                color: Theme.muted;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 8px;
+                Pill { text: "Download"; highlighted: true; clicked => { root.download(); } }
+                if root.can-set-wallpaper: ComboBox {
+                    width: 210px;
+                    model: root.monitors;
+                    current-index <=> root.monitor-index;
+                }
+                if root.can-set-wallpaper: Pill { text: "Set wallpaper"; clicked => { root.set-wallpaper(); } }
+                Pill { text: "Source page"; clicked => { root.open-page(); } }
+                Pill { text: "Close"; clicked => { root.close-preview(); } }
+            }
+            Text {
+                text: root.status;
+                color: Theme.muted;
+                horizontal-alignment: center;
+                font-size: 12px;
+                overflow: elide;
+            }
+        }
+    }
+}
