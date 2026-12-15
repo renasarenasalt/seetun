@@ -31,9 +31,8 @@ Early work. Windows comes first; Linux and macOS are planned.
 
 | Part | State |
 | --- | --- |
-| Interface, library, favorites, ratings | Tested on Linux with sample data |
-| Search on Wallhaven and Wikimedia Commons | Written, not yet tried on the live sites |
-| Set wallpaper, slideshow folder, start with Windows, folder picker, self update | Written for Windows, not yet tried |
+| Interface, search, library, favorites, ratings | Working on Windows |
+| Set wallpaper, slideshow folder, start with Windows, self update | Written for Windows, still being tested |
 | Wallpapers.com and Wallpaper Abyss | Listed, not connected yet |
 | Added web pages | The link is saved; searching one needs a plugin |
 
