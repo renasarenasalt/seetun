@@ -22,7 +22,30 @@ Early work. Windows comes first; Linux and macOS are planned.
 | Color search, saved searches, offline mode | Planned |
 | Automatic updates | Planned |
 
-## Build
+## Install on Windows
+
+Open PowerShell (not as administrator) and run:
+
+```powershell
+irm https://raw.githubusercontent.com/renasarenasalt/seetun/main/install.ps1 | iex
+```
+
+The script downloads the latest release, checks it, installs it in
+`%LOCALAPPDATA%\Programs\Seetun`, adds that folder to your PATH and creates a
+Start Menu shortcut. Open Seetun from the Start Menu or type `seetun`.
+
+Run the same command again to update. You can read the script first:
+[install.ps1](install.ps1).
+
+The program is not code signed yet, so Windows may warn you the first time.
+
+To remove it (your downloads and settings are kept):
+
+```powershell
+irm https://raw.githubusercontent.com/renasarenasalt/seetun/main/uninstall.ps1 | iex
+```
+
+## Build from source
 
 1. Install Rust from <https://rustup.rs>. On Windows, accept the Visual Studio
    build tools when the installer asks.
