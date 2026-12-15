@@ -8,13 +8,33 @@ enabled_by_default = true
 [search]
 url = "https://wallhaven.cc/api/v1/search"
 page_size = 24
+# The only values Wallhaven accepts for its color filter.
+colors = [
+    "660000", "990000", "cc0000", "cc3333", "ea4c88", "993399", "663399", "333399", "0066cc", "0099cc",
+    "66cccc", "77cc33", "669900", "336600", "666600", "999900", "cccc33", "ffff00", "ffcc33", "ff9900",
+    "ff6600", "cc6633", "996633", "663300", "000000", "999999", "cccccc", "ffffff", "424153",
+]
 
 [search.params]
 q = "{query}"
+sorting = "favorites" # most popular first
+colors = "{color}"
 page = "{page}"
 atleast = "{min_width}x{min_height}"
 categories = "110" # general and anime; "people" is left out
 purity = "100"     # safe for work only
+
+[search.categories.anime]
+categories = "010"
+
+[search.categories.games]
+q = "{query} video games"
+
+[search.categories.minimalist]
+q = "{query} minimalism"
+
+[search.categories.all]
+categories = "111"
 
 [response]
 items = "/data"
@@ -22,7 +42,7 @@ license = "Belongs to its owner"
 
 [response.fields]
 id = "/id"
-preview = "/thumbs/large"
+preview = "/thumbs/original"
 image = "/path"
 page = "/url"
 width = "/dimension_x"

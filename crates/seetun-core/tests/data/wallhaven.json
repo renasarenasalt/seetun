@@ -1,8 +1,8 @@
 {"data":[
  {"id":"abc123","url":"https://wallhaven.cc/w/abc123","dimension_x":3840,"dimension_y":2160,
-  "path":"https://w.wallhaven.cc/full/ab/wallhaven-abc123.png","thumbs":{"large":"https://th.wallhaven.cc/lg/ab/abc123.jpg"}},
+  "path":"https://w.wallhaven.cc/full/ab/wallhaven-abc123.png","thumbs":{"large":"https://th.wallhaven.cc/lg/ab/abc123.jpg","original":"https://th.wallhaven.cc/lg/ab/abc123.jpg"}},
  {"id":"small1","url":"https://wallhaven.cc/w/small1","dimension_x":1280,"dimension_y":720,
-  "path":"https://w.wallhaven.cc/full/sm/small1.jpg","thumbs":{"large":"https://th.wallhaven.cc/lg/sm/small1.jpg"}},
+  "path":"https://w.wallhaven.cc/full/sm/small1.jpg","thumbs":{"large":"https://th.wallhaven.cc/lg/sm/small1.jpg","original":"https://th.wallhaven.cc/lg/sm/small1.jpg"}},
  {"id":"http01","url":"https://wallhaven.cc/w/http01","dimension_x":3840,"dimension_y":2160,
-  "path":"http://example.com/a.jpg","thumbs":{"large":"https://th.wallhaven.cc/lg/ht/http01.jpg"}}
+  "path":"http://example.com/a.jpg","thumbs":{"large":"https://th.wallhaven.cc/lg/ht/http01.jpg","original":"https://th.wallhaven.cc/lg/ht/http01.jpg"}}
 ],"meta":{"current_page":1,"last_page":1}}

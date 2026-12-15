@@ -1,0 +1,193 @@
+// Everything the screens show and every action they can ask for.
+// Rust fills the properties and implements the callbacks (see src/).
+
+// One wallpaper in the Discover gallery. Rust computes its place.
+export struct Tile {
+    picture: image,
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    opacity: float,
+    reachable: bool,
+    hex: string,
+    dot: color,
+    stars: int,
+    selected: bool,
+}
+
+// One file in the Library or in Favorites.
+export struct FileTile {
+    picture: image,
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    name: string,
+    hex: string,
+    dot: color,
+    stars: int,
+}
+
+export struct Folder { name: string, count: int, open: bool }
+export struct Choice { label: string, note: string, selected: bool }
+export struct Swatch { label: string, fill: color, selected: bool, removable: bool }
+
+export struct SourceRow {
+    id: string,
+    name: string,
+    description: string,
+    group: string,
+    enabled: bool,
+    available: bool,
+    url: string,
+}
+
+export struct Credit {
+    name: string,
+    source: string,
+    author: string,
+    license: string,
+    note: string,
+    url: string,
+}
+
+export global Ui {
+    // Which screen: 0 Discover, 1 Library, 2 Favorites, 3 Settings.
+    in-out property <int> view: 0;
+
+    // Sidebar
+    in property <int> category: 0;
+    in property <[string]> pins;
+    in property <string> query-shown;
+    in property <string> display-label;
+    in property <[Choice]> sorts;
+    in property <[Choice]> rating-filters;
+
+    // Header
+    in property <[Swatch]> swatches;
+    in property <bool> color-active;
+    in property <bool> wheel-open;
+    in property <color> picked: #307de8;
+    in property <string> picked-text;
+    in property <float> mark-x: 0.5;
+    in property <float> mark-y: 0.5;
+    in-out property <float> lightness: 0.5;
+    in property <string> pin-note;
+    in property <bool> sync-on;
+    in property <string> resolution-label;
+    in property <[Choice]> resolutions;
+    in property <color> accent: #f0eee9;
+    in property <int> logo: 0;
+
+    // Discover
+    in property <[Tile]> tiles;
+    in property <int> level: 1;
+    in property <bool> can-up;
+    in property <bool> can-down;
+    in property <bool> can-left;
+    in property <bool> can-right;
+    in property <bool> at-top: true;
+    in property <string> hello: "Welcome";
+    in property <string> quote;
+    in property <string> notice;
+
+    // Library and Favorites
+    in property <[FileTile]> files;
+    in property <[Folder]> folders;
+    in property <string> title;
+    in property <string> folder-path;
+    in property <string> hint;
+    in property <bool> manual-mode;
+    in property <length> grid-height;
+    in property <int> renaming: -1;
+
+    // Settings
+    in-out property <int> tab: 0;
+    in property <bool> shuffle;
+    in property <bool> startup;
+    in property <bool> offline;
+    in property <bool> auto-update;
+    in property <[SourceRow]> sources;
+    in property <[string]> pages;
+    in property <string> download-folder;
+    in property <string> version;
+    in property <bool> update-ready;
+
+    // Status line, preview, credit and file drop
+    in property <string> status;
+    in property <bool> preview-open;
+    in property <image> preview-picture;
+    in property <bool> credit-open;
+    in property <Credit> credit;
+    in property <bool> dropping;
+
+    // Actions
+    callback go(int);
+    callback pick-category(int);
+    callback open-pin(string);
+    callback remove-pin(string);
+    callback cycle-display();
+    callback pick-sort(int);
+    callback pick-rating(int);
+
+    callback search(string);
+    callback pin-search(string);
+    callback pick-swatch(int);
+    callback remove-swatch(int);
+    callback pick-hue(float, float);
+    callback pick-lightness(float);
+    callback pin-color();
+    callback close-wheel();
+    callback toggle-sync();
+    callback zoom(int);
+    callback pick-resolution(int);
+
+    callback gallery-size(length, length);
+    callback step(int, int);
+    callback pick-tile(int);
+    callback rate(int, int);
+    callback preview-tile(int);
+    callback download-tile(int);
+    callback credit-tile(int);
+    callback apply-tile(int);
+    callback copy-color(string);
+    callback save-hello(string, string);
+
+    callback open-folder(int);
+    callback new-folder();
+    callback grid-width(length);
+    callback preview-file(int);
+    callback credit-file(int);
+    callback apply-file(int);
+    callback rate-file(int, int);
+    callback start-rename(int);
+    callback finish-rename(string);
+    callback cancel-rename();
+    callback copy-file-color(string);
+    // Position of the pointer while a file is dragged, in window coordinates.
+    callback drag-file(int, length, length);
+    callback drop-file(int, length, length);
+    callback set-manual(bool);
+    callback apply-folder();
+    callback change-folder();
+    callback open-explorer();
+
+    callback set-shuffle(bool);
+    callback shuffle-now();
+    callback set-startup(bool);
+    callback set-offline(bool);
+    callback set-auto-update(bool);
+    callback toggle-source(string, bool);
+    callback open-link(string);
+    callback add-page(string);
+    callback remove-page(int);
+    callback open-plugins();
+    callback clear-cache();
+    callback pick-logo(int);
+    callback check-update();
+
+    callback close-preview();
+    callback preview-credit();
+    callback close-credit();
+}

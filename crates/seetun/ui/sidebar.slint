@@ -1,0 +1,194 @@
+// The left menu: icons only, opening with labels while the pointer is on it.
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Button } from "widgets.slint";
+import { Ui } from "state.slint";
+
+component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> shape;
+    in property <string> digit;
+    in property <string> count;
+    in property <bool> selected;
+    in property <bool> expanded;
+    in property <bool> removable;
+    callback clicked;
+    callback remove;
+
+    height: 44px;
+    background: touch.has-hover ? #ffffff0d : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    animate background { duration: 180ms; }
+
+    Rectangle {
+        x: 0px;
+        width: 3px;
+        background: root.selected ? Ui.accent : transparent;
+    }
+    Rectangle {
+        x: touch.has-hover ? 3px : 0px;
+        animate x { duration: 180ms; }
+        if root.shape != "": Icon {
+            x: 22px;
+            y: (parent.height - self.height) / 2;
+            shape: root.shape;
+            color: root.selected ? #ffffff : Theme.soft;
+        }
+        if root.digit != "": Text {
+            x: 22px;
+            height: parent.height;
+            text: root.digit == "●" ? root.digit : root.digit + "★";
+            color: root.selected ? #ffffff : Theme.soft;
+            font-weight: 700;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+        Text {
+            x: 56px;
+            width: 130px;
+            height: parent.height;
+            text: root.label;
+            color: root.selected ? #ffffff : Theme.soft;
+            vertical-alignment: center;
+            overflow: elide;
+            opacity: root.expanded ? 1 : 0;
+            animate opacity { duration: 200ms; }
+        }
+        if root.count != "": Text {
+            x: 188px;
+            width: 24px;
+            height: parent.height;
+            text: root.count;
+            color: Theme.muted;
+            font-size: 12px;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            opacity: root.expanded ? 1 : 0;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    if root.removable && root.expanded: Button {
+        x: 194px;
+        y: 10px;
+        width: 24px;
+        height: 24px;
+        label: "Remove " + root.label;
+        clicked => { root.remove(); }
+        Icon { x: 6px; y: 6px; size: 12px; shape: Icons.close; color: Theme.muted; }
+    }
+}
+
+component Heading inherits Text {
+    in property <bool> expanded;
+    x: 22px;
+    width: 180px;
+    height: 34px;
+    vertical-alignment: bottom;
+    font-family: Theme.title-font;
+    font-size: 12px;
+    color: Theme.muted;
+    opacity: self.expanded ? 1 : 0;
+    animate opacity { duration: 200ms; }
+}
+
+export component Sidebar inherits Rectangle {
+    in property <bool> pinned-open;
+    out property <bool> expanded: self.pinned-open || hover.has-hover;
+    width: self.expanded ? 228px : 68px;
+    clip: true;
+    animate width { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+    hover := TouchArea {
+        VerticalLayout {
+            padding-bottom: 8px;
+            Heading { text: "LIBRARY"; expanded: root.expanded; }
+            Rectangle { height: 6px; }
+            NavItem { label: "Discover"; shape: Icons.discover; selected: Ui.view == 0; expanded: root.expanded; clicked => { Ui.go(0); } }
+            NavItem { label: "Library"; shape: Icons.folder; selected: Ui.view == 1; expanded: root.expanded; clicked => { Ui.go(1); } }
+            NavItem { label: "Favorites"; shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }
+
+            Flickable {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    alignment: start;
+                    if Ui.view == 0: VerticalLayout {
+                        Heading { text: "CATEGORIES"; expanded: root.expanded; }
+                        Rectangle { height: 6px; }
+                        for entry[i] in [
+                            { label: "Anime", shape: Icons.anime },
+                            { label: "Games", shape: Icons.games },
+                            { label: "Minimalist", shape: Icons.minimalist },
+                            { label: "All", shape: Icons.all },
+                        ]: NavItem {
+                            label: entry.label;
+                            shape: entry.shape;
+                            selected: Ui.category == i;
+                            expanded: root.expanded;
+                            clicked => { Ui.pick-category(i); }
+                        }
+                        if Ui.pins.length > 0: Heading { text: "PINNED"; expanded: root.expanded; }
+                        if Ui.pins.length > 0: Rectangle { height: 6px; }
+                        for name in Ui.pins: NavItem {
+                            label: name;
+                            shape: Icons.pin;
+                            selected: Ui.query-shown == name;
+                            expanded: root.expanded;
+                            removable: true;
+                            clicked => { Ui.open-pin(name); }
+                            remove => { Ui.remove-pin(name); }
+                        }
+                    }
+                    if Ui.view == 1 || Ui.view == 2: VerticalLayout {
+                        Heading { text: "SORT BY"; expanded: root.expanded; }
+                        Rectangle { height: 4px; }
+                        for sort[i] in Ui.sorts: NavItem {
+                            height: 38px;
+                            label: sort.label;
+                            shape: i == 0 ? Icons.my-order : i == 1 ? Icons.by-name : i == 2 ? Icons.newest : Icons.by-stars;
+                            selected: sort.selected;
+                            expanded: root.expanded;
+                            clicked => { Ui.pick-sort(i); }
+                        }
+                        Heading { text: "STARS"; expanded: root.expanded; }
+                        Rectangle { height: 4px; }
+                        for filter[i] in Ui.rating-filters: NavItem {
+                            height: 32px;
+                            label: filter.label;
+                            digit: i == 0 ? "●" : 6 - i;
+                            count: filter.note;
+                            selected: filter.selected;
+                            expanded: root.expanded;
+                            clicked => { Ui.pick-rating(i); }
+                        }
+                    }
+                }
+            }
+
+            // Which screen "set as wallpaper" changes. Click to change it.
+            Rectangle {
+                height: 30px;
+                Text {
+                    x: 22px;
+                    width: 196px;
+                    height: parent.height;
+                    text: Ui.display-label;
+                    color: Theme.muted;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    opacity: root.expanded ? 1 : 0;
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Ui.cycle-display(); }
+                }
+            }
+            NavItem { label: "Settings"; shape: Icons.settings; selected: Ui.view == 3; expanded: root.expanded; clicked => { Ui.go(3); } }
+        }
+    }
+}

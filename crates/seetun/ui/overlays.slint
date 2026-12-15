@@ -1,0 +1,193 @@
+// Drawn over everything: color wheel, resolution list, preview, credit card
+// and the file drop notice.
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Button, IconButton, PillButton } from "widgets.slint";
+import { Ui } from "state.slint";
+
+export component ColorWheel inherits Rectangle {
+    width: 244px;
+    height: 132px;
+    border-radius: 22px;
+    border-top-left-radius: 66px;
+    border-bottom-left-radius: 66px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: #0a0a0cf7;
+    drop-shadow-blur: 30px;
+    drop-shadow-color: #00000080;
+    drop-shadow-offset-y: 14px;
+    TouchArea {}
+
+    wheel := Rectangle {
+        x: 10px;
+        y: 10px;
+        width: 112px;
+        height: 112px;
+        border-radius: 56px;
+        background: @conic-gradient(#f00 0deg, #ff0 60deg, #0f0 120deg, #0ff 180deg, #00f 240deg, #f0f 300deg, #f00 360deg);
+        Rectangle {
+            border-radius: 56px;
+            background: @radial-gradient(circle, #ffffff 0%, #ffffff00 70%);
+        }
+        TouchArea {
+            mouse-cursor: crosshair;
+            function pick() {
+                Ui.pick-hue(self.mouse-x / self.width * 2 - 1, self.mouse-y / self.height * 2 - 1);
+            }
+            pointer-event(event) => { if (event.kind == PointerEventKind.down) { self.pick(); } }
+            moved => { if (self.pressed) { self.pick(); } }
+        }
+        Rectangle {
+            x: Ui.mark-x * parent.width - 7px;
+            y: Ui.mark-y * parent.height - 7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 7px;
+            border-width: 2px;
+            border-color: #ffffff;
+            background: Ui.picked;
+        }
+    }
+    Text {
+        x: 134px; y: 16px; width: 100px;
+        text: Ui.picked-text;
+        color: Theme.text;
+        font-family: Theme.title-font;
+        font-weight: 600;
+        font-size: 13px;
+        horizontal-alignment: center;
+    }
+    // Brightness
+    Rectangle {
+        x: 134px; y: 48px; width: 100px; height: 20px;
+        Rectangle { y: 8px; height: 4px; border-radius: 2px; background: #ffffff33; }
+        Rectangle { y: 8px; height: 4px; width: (Ui.lightness - 0.12) / 0.76 * parent.width; border-radius: 2px; background: Ui.picked; }
+        Rectangle { x: (Ui.lightness - 0.12) / 0.76 * (parent.width - 12px); y: 4px; width: 12px; height: 12px; border-radius: 6px; background: #ffffff; }
+        TouchArea {
+            function pick() { Ui.pick-lightness(0.12 + clamp(self.mouse-x / self.width, 0, 1) * 0.76); }
+            pointer-event(event) => { if (event.kind == PointerEventKind.down) { self.pick(); } }
+            moved => { if (self.pressed) { self.pick(); } }
+        }
+    }
+    PillButton {
+        x: 140px; y: 82px; width: 88px; height: 32px; pad: 8px;
+        shape: Icons.pin;
+        text: Ui.pin-note;
+        clicked => { Ui.pin-color(); }
+    }
+}
+
+export component ResolutionMenu inherits Rectangle {
+    callback picked;
+    width: 210px;
+    height: list.preferred-height;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: #060607f2;
+    drop-shadow-blur: 30px;
+    drop-shadow-color: #00000080;
+    drop-shadow-offset-y: 14px;
+    TouchArea {}
+    list := VerticalLayout {
+        padding: 6px;
+        spacing: 2px;
+        for choice[i] in Ui.resolutions: Button {
+            height: 40px;
+            label: choice.label;
+            clicked => { Ui.pick-resolution(i); root.picked(); }
+            Text { x: 14px; height: parent.height; text: choice.label; color: choice.selected ? #ffffff : #b4b5b7; vertical-alignment: center; }
+            if choice.selected: Icon { x: parent.width - 28px; y: 13px; size: 14px; shape: Icons.check; color: #ffffff; }
+        }
+    }
+}
+
+export component Preview inherits Rectangle {
+    background: #000000;
+    TouchArea {}
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: Ui.preview-picture;
+        image-fit: contain;
+    }
+    IconButton { x: parent.width - 112px; y: 16px; size: 44px; border-radius: 6px; label: "Credit"; shape: Icons.copyright; clicked => { Ui.preview-credit(); } }
+    IconButton { x: parent.width - 60px; y: 16px; size: 44px; border-radius: 6px; label: "Close preview"; shape: Icons.close; clicked => { Ui.close-preview(); } }
+    // A bar where the taskbar would be.
+    Rectangle {
+        y: parent.height - 44px;
+        height: 44px;
+        background: #141415bf;
+        Text {
+            width: parent.width;
+            height: parent.height;
+            text: Ui.status == "" ? "Desktop preview with taskbar" : Ui.status;
+            color: Theme.soft;
+            font-size: 12px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component Line inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+    spacing: 16px;
+    Text { text: root.name; color: Theme.muted; font-size: 13px; }
+    Text { text: root.value; color: Theme.text; font-size: 13px; horizontal-alignment: right; horizontal-stretch: 1; overflow: elide; }
+}
+
+export component CreditCard inherits Rectangle {
+    background: #00000059;
+    TouchArea { clicked => { Ui.close-credit(); } }
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - self.height - 28px;
+        width: 340px;
+        height: body.preferred-height;
+        border-radius: 18px;
+        border-width: 1px;
+        border-color: #ffffff2e;
+        background: #0c0c0ef0;
+        TouchArea {}
+        body := VerticalLayout {
+            padding: 16px;
+            padding-left: 18px;
+            padding-right: 18px;
+            spacing: 8px;
+            Text { text: Ui.credit.name; color: Theme.text; font-family: Theme.title-font; font-weight: 700; font-size: 16px; overflow: elide; }
+            Line { name: "Source"; value: Ui.credit.source; }
+            Line { name: "Uploaded by"; value: Ui.credit.author; }
+            Line { name: "License"; value: Ui.credit.license; }
+            Text { text: Ui.credit.note; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                if Ui.credit.url != "": PillButton { text: "Open source site"; clicked => { Ui.open-link(Ui.credit.url); } }
+                PillButton { text: "Close"; clicked => { Ui.close-credit(); } }
+            }
+        }
+    }
+}
+
+export component DropNotice inherits Rectangle {
+    background: #040405d1;
+    Rectangle {
+        x: 14px; y: 14px;
+        width: parent.width - 28px;
+        height: parent.height - 28px;
+        border-radius: 14px;
+        border-width: 2px;
+        border-color: #ffffff73;
+        VerticalLayout {
+            alignment: center;
+            spacing: 14px;
+            HorizontalLayout { alignment: center; Icon { size: 44px; shape: Icons.download; color: #ffffff; } }
+            Text { text: "Drop images here"; color: #ffffff; font-family: Theme.title-font; font-weight: 700; font-size: 22px; horizontal-alignment: center; }
+            Text { text: "They move into your Downloads folder"; color: Theme.muted; horizontal-alignment: center; }
+        }
+    }
+}

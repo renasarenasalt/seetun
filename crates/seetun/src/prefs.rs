@@ -1,0 +1,91 @@
+//! Choices made inside the app, kept in `state.toml` next to `settings.toml`.
+//! The app writes this file; edit `settings.toml` to customize by hand.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+
+/// A pinned color: what it searches for and how its dot is drawn.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Pinned {
+    pub search: String,
+    pub dot: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Prefs {
+    pub hello: String,
+    pub quote: String,
+    pub pins: Vec<String>,
+    /// Stars by file name.
+    pub ratings: BTreeMap<String, u8>,
+    /// Order chosen by dragging, by folder name.
+    pub order: BTreeMap<String, Vec<String>>,
+    pub colors: Vec<Pinned>,
+    pub shuffle: bool,
+    pub startup: bool,
+    pub offline: bool,
+    pub auto_update: bool,
+    pub sync_color: bool,
+    pub manual_folder: bool,
+    pub logo: usize,
+    pub resolution: usize,
+    /// Screen changed by "set as wallpaper": 0 is all of them.
+    pub display: usize,
+    pub pages: Vec<String>,
+}
+
+impl Default for Prefs {
+    fn default() -> Self {
+        let colors = [
+            ("#8a2430", "#ff6b76"),
+            ("#8a4a1f", "#ff9a5c"),
+            ("#1f6b4a", "#4fe0a0"),
+            ("#1f5f7a", "#4cc3ff"),
+            ("#2d3f8a", "#8aa2ff"),
+            ("#5b2f86", "#b992ff"),
+        ];
+        Self {
+            hello: "Welcome".into(),
+            quote: String::new(),
+            pins: Vec::new(),
+            ratings: BTreeMap::new(),
+            order: BTreeMap::new(),
+            colors: colors
+                .iter()
+                .map(|(search, dot)| Pinned {
+                    search: search.to_string(),
+                    dot: dot.to_string(),
+                })
+                .collect(),
+            shuffle: false,
+            startup: false,
+            offline: false,
+            auto_update: true,
+            sync_color: false,
+            manual_folder: false,
+            logo: 0,
+            resolution: 0,
+            display: 1,
+            pages: Vec::new(),
+        }
+    }
+}
+
+impl Prefs {
+    /// A missing or unreadable file gives the defaults.
+    pub fn load(path: &Path) -> Self {
+        std::fs::read_to_string(path)
+            .ok()
+            .and_then(|text| toml::from_str(&text).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self, path: &Path) -> Result<()> {
+        std::fs::write(path, toml::to_string_pretty(self)?)?;
+        Ok(())
+    }
+}

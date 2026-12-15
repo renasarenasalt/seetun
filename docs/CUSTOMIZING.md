@@ -1,6 +1,6 @@
 # Customizing Seetun
 
-Everything lives in one folder. Open it from **Sources > Open settings folder**.
+Everything lives in one folder. To open its `plugins` folder, use **Settings > Sources > Install plugin**.
 
 | System | Folder |
 | --- | --- |
@@ -29,14 +29,14 @@ wikimedia-commons = false
 [keys]
 # my-source = "your-key"
 
+# Leave a value out to keep the design's own.
 [theme]
 background = "#0e0e10"   # window
-panel = "#161618"        # grid and side panel
+panel = "#161618"        # main panel
 text = "#f0eee9"
 muted = "#97999b"        # secondary text
-accent = "#f0eee9"       # main buttons and tile outline
-radius = 14.0            # corner roundness, 0 to 40
-tile_width = 280.0       # preferred tile width, 160 to 640
+accent = "#f0eee9"       # selected wallpaper and menu entry
+radius = 14.0            # corner roundness of wallpapers, up to 40
 ```
 
 If the file has a mistake, Seetun starts with the defaults, shows the error at
@@ -44,6 +44,9 @@ the bottom of the window and leaves your file as it is.
 
 ## Changing the look further
 
-The interface is in `crates/seetun/ui/`. `app.slint` is the window,
+Choices made inside the app (welcome text, ratings, pinned searches and colors)
+are kept in `state.toml` in the same folder.
+
+The interface is in `crates/seetun/ui/`, one file per part of the window.
 `widgets.slint` holds the buttons and `theme.slint` the shared values. The
 [Slint documentation](https://slint.dev/docs) explains the language.

@@ -1,0 +1,216 @@
+//! Where every wallpaper of the Discover screen goes. No interface code here,
+//! so the arithmetic can be tested.
+//!
+//! Results are cut into rows of [`ROW`]. Zoom level 0 shows one large
+//! wallpaper; levels 1 to 3 show more and more of them, every row stretched to
+//! fill the width while each wallpaper keeps its own shape.
+
+/// Wallpapers in one row.
+pub const ROW: usize = 9;
+/// Zoom levels go from 0 to this.
+pub const MAX_LEVEL: usize = 3;
+/// Shape assumed when a source does not say.
+pub const DEFAULT_RATIO: f32 = 16.0 / 9.0;
+
+/// Columns, rows and gap of levels 1 to 3.
+const LEVELS: [(usize, usize, f32); 3] = [(3, 2, 16.0), (5, 4, 10.0), (9, 9, 6.0)];
+/// Room left on the sides for the arrows.
+const MARGIN: f32 = 64.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Place {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    /// 1 inside the view, faded just outside it, 0 further away.
+    pub opacity: f32,
+}
+
+const PEEK: f32 = 0.28;
+
+pub fn rows(count: usize) -> usize {
+    count.div_ceil(ROW)
+}
+
+/// Keeps a position inside the results.
+pub fn clamp(row: usize, col: usize, count: usize) -> (usize, usize) {
+    if count == 0 {
+        return (0, 0);
+    }
+    let row = row.min(rows(count) - 1);
+    let in_row = (count - row * ROW).min(ROW);
+    (row, col.min(in_row - 1))
+}
+
+/// Places for all wallpapers, given their width divided by height.
+pub fn layout(ratios: &[f32], level: usize, row: usize, col: usize, width: f32, height: f32) -> Vec<Place> {
+    let count = ratios.len();
+    let (row, col) = clamp(row, col, count);
+    let ratio = |r: usize, c: usize| ratios.get(r * ROW + c).copied().unwrap_or(DEFAULT_RATIO);
+    let cell = |i: usize| (i / ROW, i % ROW);
+
+    if level == 0 {
+        let size = |r: usize, c: usize| {
+            let w = (0.72 * width).min(460.0 * ratio(r, c));
+            (w, w / ratio(r, c))
+        };
+        let here = size(row, col);
+        return (0..count)
+            .map(|i| {
+                let (r, c) = cell(i);
+                let (w, h) = size(r, c);
+                let dx = c as f32 - col as f32;
+                let dy = r as f32 - row as f32;
+                let distance = dx.abs() + dy.abs();
+                Place {
+                    x: (width - w) / 2.0 + dx * ((here.0 + w) / 2.0 + 16.0),
+                    y: (height - h) / 2.0 + dy * ((here.1 + h) / 2.0 + 16.0),
+                    w,
+                    h,
+                    opacity: if distance == 0.0 {
+                        1.0
+                    } else if distance == 1.0 {
+                        PEEK
+                    } else {
+                        0.0
+                    },
+                }
+            })
+            .collect();
+    }
+
+    let (cols, visible, gap) = LEVELS[level.min(MAX_LEVEL) - 1];
+    let total_rows = rows(count);
+    let first_col = col.saturating_sub((cols - 1) / 2).min(ROW - cols);
+    let first_row = row
+        .saturating_sub((visible - 1) / 2)
+        .min(total_rows.saturating_sub(visible));
+    // Every row is justified from the real shape of the wallpapers in view.
+    let heights: Vec<f32> = (0..total_rows)
+        .map(|r| {
+            let sum: f32 = (first_col..first_col + cols).map(|c| ratio(r, c)).sum();
+            ((width - 2.0 * MARGIN - (cols - 1) as f32 * gap) / sum).max(1.0)
+        })
+        .collect();
+    let shown_rows = visible.min(total_rows);
+    let total: f32 =
+        heights.iter().skip(first_row).take(shown_rows).sum::<f32>() + shown_rows.saturating_sub(1) as f32 * gap;
+    let top = (height - total) / 2.0;
+    // Position of row `r`, counted from the first row in view.
+    let row_y = |r: usize| {
+        let between: f32 = heights[r.min(first_row)..r.max(first_row)]
+            .iter()
+            .map(|h| h + gap)
+            .sum();
+        if r < first_row {
+            top - between
+        } else {
+            top + between
+        }
+    };
+
+    (0..count)
+        .map(|i| {
+            let (r, c) = cell(i);
+            let h = heights[r];
+            let between: f32 = (c.min(first_col)..c.max(first_col))
+                .map(|k| h * ratio(r, k) + gap)
+                .sum();
+            let inside = |v: usize, first: usize, len: usize| v >= first && v < first + len;
+            let near = |v: usize, first: usize, len: usize| v + 1 >= first && v <= first + len;
+            Place {
+                x: if c < first_col {
+                    MARGIN - between
+                } else {
+                    MARGIN + between
+                },
+                y: row_y(r),
+                w: h * ratio(r, c),
+                h,
+                opacity: if inside(c, first_col, cols) && inside(r, first_row, visible) {
+                    1.0
+                } else if near(c, first_col, cols) && near(r, first_row, visible) {
+                    PEEK
+                } else {
+                    0.0
+                },
+            }
+        })
+        .collect()
+}
+
+/// Rows of equal height for the library, each wallpaper keeping its width.
+/// `order` lists indexes into `ratios` in the order to show. Returns a place
+/// for every index (hidden ones stay empty) and the total height.
+pub fn shelf(ratios: &[f32], order: &[usize], width: f32) -> (Vec<Place>, f32) {
+    const GAP: f32 = 10.0;
+    // Width, in heights, that a full row holds.
+    let full = (width / 170.0).clamp(3.0, 9.0);
+    let mut lines: Vec<Vec<usize>> = Vec::new();
+    let mut used = 0.0;
+    for &i in order {
+        if lines.is_empty() || used + ratios[i] > full {
+            lines.push(Vec::new());
+            used = 0.0;
+        }
+        lines.last_mut().expect("just added").push(i);
+        used += ratios[i];
+    }
+    let mut places = vec![Place::default(); ratios.len()];
+    let mut y = 0.0;
+    for (n, line) in lines.iter().enumerate() {
+        let sum: f32 = line.iter().map(|&i| ratios[i]).sum();
+        // The last row is not stretched.
+        let sum = if n + 1 == lines.len() { sum.max(full) } else { sum };
+        let h = ((width - line.len().saturating_sub(1) as f32 * GAP) / sum).max(1.0);
+        let mut x = 0.0;
+        for &i in line {
+            let w = h * ratios[i];
+            places[i] = Place {
+                x,
+                y,
+                w,
+                h,
+                opacity: 1.0,
+            };
+            x += w + GAP;
+        }
+        y += h + GAP;
+    }
+    (places, (y - GAP).max(0.0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_first_rows_fill_the_width_and_keep_shapes() {
+        let ratios = vec![16.0 / 9.0; 30];
+        let places = layout(&ratios, 1, 0, 1, 1200.0, 740.0);
+        let first = places[0];
+        let third = places[2];
+        assert!((first.x - 64.0).abs() < 0.01);
+        assert!((third.x + third.w - (1200.0 - 64.0)).abs() < 0.01);
+        assert!((first.w / first.h - 16.0 / 9.0).abs() < 0.001);
+        assert_eq!(first.opacity, 1.0);
+        assert_eq!(places[3].opacity, PEEK); // next to the view
+        assert_eq!(places[5].opacity, 0.0);
+    }
+
+    #[test]
+    fn positions_stay_inside_the_results() {
+        assert_eq!(clamp(9, 9, 0), (0, 0));
+        assert_eq!(clamp(9, 9, 12), (1, 2));
+    }
+
+    #[test]
+    fn the_shelf_places_only_what_is_shown() {
+        let ratios = vec![1.5; 8];
+        let (places, height) = shelf(&ratios, &[3, 1, 0], 900.0);
+        assert_eq!(places[2], Place::default());
+        assert_eq!(places[3].x, 0.0);
+        assert!(height > 0.0);
+    }
+}

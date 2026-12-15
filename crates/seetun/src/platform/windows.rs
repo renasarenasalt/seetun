@@ -1,13 +1,18 @@
 //! Windows, using the IDesktopWallpaper interface, which works per monitor.
 
-use std::path::Path;
+use std::os::windows::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use windows::core::{HSTRING, PCWSTR, PWSTR};
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_ALL, COINIT_APARTMENTTHREADED,
 };
-use windows::Win32::UI::Shell::{DesktopWallpaper, IDesktopWallpaper};
+use windows::Win32::UI::Shell::{
+    DesktopWallpaper, FileOpenDialog, IDesktopWallpaper, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName,
+    SHCreateShellItemArrayFromShellItem, DSO_SHUFFLEIMAGES, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH,
+};
 
 use super::Monitor;
 
@@ -60,5 +65,63 @@ pub fn set_wallpaper(image: &Path, monitor: Option<&Monitor>) -> Result<()> {
         desktop
             .SetWallpaper(id, PCWSTR(path.as_ptr()))
             .context("Windows did not accept the wallpaper")
+    }
+}
+
+/// Makes Windows rotate through the images of a folder, every 30 minutes.
+pub fn set_slideshow(folder: &Path) -> Result<()> {
+    let desktop = desktop()?;
+    let path = HSTRING::from(folder.as_os_str());
+    // SAFETY: `path` outlives the calls that read it.
+    unsafe {
+        let item: IShellItem = SHCreateItemFromParsingName(&path, None)?;
+        let items = SHCreateShellItemArrayFromShellItem(&item)?;
+        desktop
+            .SetSlideshow(&items)
+            .context("Windows refused the slideshow folder")?;
+        desktop.SetSlideshowOptions(DSO_SHUFFLEIMAGES, 30 * 60 * 1000)?;
+    }
+    Ok(())
+}
+
+pub fn open_background_settings() -> Result<()> {
+    open::that_detached("ms-settings:personalization-background")?;
+    Ok(())
+}
+
+/// Adds or removes Seetun from the programs that start with the user's session.
+pub fn set_startup(on: bool) -> Result<()> {
+    const KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+    const NO_WINDOW: u32 = 0x0800_0000;
+    let mut command = Command::new("reg");
+    if on {
+        let program = std::env::current_exe()?;
+        let quoted = format!("\"{}\"", program.display());
+        command.args(["add", KEY, "/v", "Seetun", "/t", "REG_SZ", "/d", &quoted, "/f"]);
+    } else {
+        command.args(["delete", KEY, "/v", "Seetun", "/f"]);
+    }
+    let status = command.creation_flags(NO_WINDOW).status()?;
+    // Removing a value that is not there is not a problem.
+    if on && !status.success() {
+        bail!("Windows did not accept the startup entry");
+    }
+    Ok(())
+}
+
+/// Asks the user for a folder. `None` when the dialog is closed.
+pub fn pick_folder() -> Option<PathBuf> {
+    // SAFETY: COM calls on the interface thread, initialized by `desktop`.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_ALL).ok()?;
+        let options = dialog.GetOptions().ok()?;
+        dialog
+            .SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)
+            .ok()?;
+        dialog.Show(None).ok()?;
+        let item = dialog.GetResult().ok()?;
+        let path = take_string(item.GetDisplayName(SIGDN_FILESYSPATH).ok()?);
+        (!path.is_empty()).then(|| PathBuf::from(path))
     }
 }

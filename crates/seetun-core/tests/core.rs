@@ -7,6 +7,7 @@ fn query() -> Query {
         page: 1,
         min_width: 2560,
         min_height: 1440,
+        ..Query::default()
     }
 }
 
@@ -73,4 +74,22 @@ fn saves_images_with_credit_and_refuses_other_files() {
     library::save(&wallpaper, b"\x89PNG....", &path).unwrap();
     assert!(path.with_extension("credit.txt").exists());
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn categories_and_colors_become_parameters() {
+    let (sources, _) = load_all(std::path::Path::new("/nonexistent"));
+    let query = Query {
+        category: "minimalist".into(),
+        color: "#ff6b76".into(),
+        page: 1,
+        ..Query::default()
+    };
+    let params = sources[0].params(&query, "");
+    let value = |name: &str| params.iter().find(|(n, _)| n == name).map(|(_, v)| v.as_str());
+    assert_eq!(value("q"), Some("minimalism"));
+    assert_eq!(value("colors"), Some("ea4c88"));
+    // Without a color the parameter is left out.
+    let params = sources[0].params(&Query::default(), "");
+    assert!(params.iter().all(|(n, _)| n != "colors" && n != "q"));
 }

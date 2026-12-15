@@ -1,0 +1,205 @@
+// The gallery. Rows go from more to less popular; along a row are the
+// neighbors of a wallpaper. Rust computes where every wallpaper goes.
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Button, IconButton, Field, ColorChip, Stars } from "widgets.slint";
+import { Ui, Tile } from "state.slint";
+
+component Round inherits IconButton {
+    size: 44px;
+    icon-size: 18px;
+    base: Theme.field;
+    bordered: true;
+}
+
+component Action inherits IconButton {
+    size: 30px;
+    icon-size: 16px;
+    base: #060607d1;
+    bordered: true;
+}
+
+component Card inherits Rectangle {
+    in property <Tile> tile;
+    in property <int> index;
+    property <bool> bar: self.tile.selected && Ui.level < 3;
+    property <bool> one-row: self.width >= 250px;
+
+    border-radius: Theme.radius;
+    background: #1c1c20;
+    clip: true;
+    opacity: self.tile.opacity;
+    animate x, y, width, height { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    animate opacity { duration: 200ms; }
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.tile.picture;
+        image-fit: cover; // the card already has the shape of the wallpaper
+    }
+    TouchArea {
+        enabled: root.tile.reachable;
+        mouse-cursor: pointer;
+        clicked => { Ui.pick-tile(root.index); }
+    }
+    Rectangle {
+        border-radius: Theme.radius;
+        border-width: root.tile.selected ? 2px : 0px;
+        border-color: Ui.accent;
+    }
+    if root.tile.reachable && root.tile.hex != "": ColorChip {
+        x: Ui.level < 2 ? 10px : 5px;
+        y: self.x;
+        large: Ui.level < 2;
+        hex: root.tile.hex;
+        dot: root.tile.dot;
+        copy => { Ui.copy-color(self.hex); }
+    }
+    if root.bar: Rectangle {
+        height: root.one-row ? 30px : 64px;
+        y: parent.height - self.height - 8px;
+        Stars {
+            x: root.one-row ? (parent.width - 98px - 4 * 34px) / 2 : (parent.width - self.width) / 2;
+            y: root.one-row ? 1px : 0px;
+            value: root.tile.stars;
+            rate(n) => { Ui.rate(root.index, n); }
+        }
+        HorizontalLayout {
+            x: root.one-row ? (parent.width - 98px - 4 * 34px) / 2 + 102px : (parent.width - self.width) / 2;
+            y: root.one-row ? 0px : 33px;
+            width: 132px;
+            height: 30px;
+            spacing: 4px;
+            Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.preview-tile(root.index); } }
+            Action { label: "Download"; shape: Icons.download; clicked => { Ui.download-tile(root.index); } }
+            Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.credit-tile(root.index); } }
+            Action { label: "Set as wallpaper"; shape: Icons.monitor; clicked => { Ui.apply-tile(root.index); } }
+        }
+    }
+}
+
+export component Discover inherits Rectangle {
+    // Space covered by the open menu on the left.
+    in property <length> covered;
+    property <bool> editing;
+    property <length> wheel-x;
+    property <length> wheel-y;
+
+    init => { Ui.gallery-size(self.width, self.height); }
+    changed width => { Ui.gallery-size(self.width, self.height); }
+    changed height => { Ui.gallery-size(self.width, self.height); }
+
+    TouchArea {
+        scroll-event(event) => {
+            root.wheel-x += event.delta-x;
+            root.wheel-y += event.delta-y;
+            // One step for each notch of the wheel.
+            if (event.modifiers.control) {
+                if (abs(root.wheel-y / 1px) >= 40) { Ui.zoom(root.wheel-y > 0px ? -1 : 1); root.wheel-y = 0px; }
+            } else if (abs(root.wheel-x / 1px) >= 40) {
+                Ui.step(0, root.wheel-x > 0px ? -1 : 1);
+                root.wheel-x = 0px;
+            } else if (abs(root.wheel-y / 1px) >= 40) {
+                if (event.modifiers.shift) { Ui.step(0, root.wheel-y > 0px ? -1 : 1); }
+                else { Ui.step(root.wheel-y > 0px ? -1 : 1, 0); }
+                root.wheel-y = 0px;
+            }
+            accept
+        }
+    }
+
+    for tile[i] in Ui.tiles: Card {
+        tile: tile;
+        index: i;
+        x: tile.x;
+        y: tile.y;
+        width: tile.w;
+        height: tile.h;
+    }
+
+    if Ui.tiles.length == 0: Text {
+        text: Ui.notice;
+        color: Theme.muted;
+        width: parent.width - 48px;
+        x: 24px;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+
+    // Welcome message, editable with a click.
+    if Ui.at-top && Ui.level < 3: Rectangle {
+        x: root.covered + 12px;
+        y: 20px;
+        width: min(400px, root.width / 2 - 70px);
+        height: 90px;
+        if !root.editing: Button {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: 60px;
+            border-radius: 14px;
+            label: "Edit welcome message";
+            clicked => {
+                name.text = Ui.hello;
+                line.text = Ui.quote;
+                root.editing = true;
+            }
+            VerticalLayout {
+                padding: 6px;
+                padding-left: 12px;
+                spacing: 4px;
+                alignment: start;
+                Text {
+                    text: Ui.hello;
+                    color: #ffffff;
+                    font-family: Theme.title-font;
+                    font-weight: 700;
+                    font-size: 26px;
+                    overflow: elide;
+                }
+                Text {
+                    text: Ui.quote == "" ? "Click to add your own quote" : "“" + Ui.quote + "”";
+                    color: Ui.quote == "" ? #77787c : Theme.soft;
+                    font-size: 13px;
+                    overflow: elide;
+                }
+            }
+        }
+        name := Field {
+            x: 12px;
+            y: 6px;
+            width: parent.width - 12px;
+            height: 34px;
+            visible: root.editing;
+            placeholder: "Welcome";
+            accepted => { Ui.save-hello(name.text, line.text); root.editing = false; }
+            escaped => { root.editing = false; }
+        }
+        line := Field {
+            x: 12px;
+            y: 46px;
+            width: parent.width - 88px;
+            height: 34px;
+            visible: root.editing;
+            placeholder: "Write your quote";
+            accepted => { Ui.save-hello(name.text, line.text); root.editing = false; }
+            escaped => { root.editing = false; }
+        }
+        if root.editing: IconButton {
+            x: parent.width - 70px; y: 47px; size: 32px; label: "Save"; shape: Icons.check;
+            base: Theme.field; bordered: true;
+            clicked => { Ui.save-hello(name.text, line.text); root.editing = false; }
+        }
+        if root.editing: IconButton {
+            x: parent.width - 32px; y: 47px; size: 32px; label: "Cancel"; shape: Icons.close;
+            base: Theme.field; bordered: true;
+            clicked => { root.editing = false; }
+        }
+    }
+
+    if Ui.can-up: Round { x: root.width / 2 - 22px; y: 10px; label: "More popular"; shape: Icons.chevron-up; clicked => { Ui.step(-1, 0); } }
+    if Ui.can-down: Round { x: root.width / 2 - 22px; y: root.height - 54px; label: "Less popular"; shape: Icons.chevron-down; clicked => { Ui.step(1, 0); } }
+    if Ui.can-left: Round { x: root.covered + 8px; y: root.height / 2 - 22px; label: "Previous similar"; shape: Icons.chevron-left; clicked => { Ui.step(0, -1); } }
+    if Ui.can-right: Round { x: root.width - 52px; y: root.height / 2 - 22px; label: "Next similar"; shape: Icons.chevron-right; clicked => { Ui.step(0, 1); } }
+}

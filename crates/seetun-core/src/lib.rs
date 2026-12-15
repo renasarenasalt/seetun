@@ -3,11 +3,13 @@
 //! - [`source`]: wallpaper sources, described by small TOML plugin files
 //! - [`config`]: user settings
 //! - [`library`]: downloading wallpapers and keeping their credit information
+//! - [`local`]: the folders of wallpapers kept on disk
 //! - [`http`]: the single place where network requests are made
 
 pub mod config;
 pub mod http;
 pub mod library;
+pub mod local;
 pub mod source;
 
 pub use config::{Config, Theme};

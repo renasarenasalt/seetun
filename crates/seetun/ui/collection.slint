@@ -1,0 +1,257 @@
+// Library and Favorites: folders on the left, wallpapers in justified rows.
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Button, IconButton, PillButton, Field, ColorChip, Stars } from "widgets.slint";
+import { Ui, FileTile } from "state.slint";
+
+component Action inherits IconButton {
+    size: 30px;
+    icon-size: 16px;
+    base: #060607d1;
+    bordered: true;
+}
+
+component FileCard inherits Rectangle {
+    in property <FileTile> file;
+    in property <int> index;
+    property <bool> hovered: touch.has-hover || chip-hover.has-hover;
+    property <bool> one-row: self.width >= 270px;
+    property <bool> dragging;
+
+    border-radius: Theme.radius;
+    background: #1c1c20;
+    clip: true;
+    opacity: self.dragging ? 0.35 : 1;
+    accessible-role: image;
+    accessible-label: self.file.name;
+    animate x, y, width, height { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.file.picture;
+        image-fit: cover;
+    }
+    touch := TouchArea {
+        mouse-cursor: self.pressed ? grabbing : grab;
+        moved => {
+            if (abs((self.mouse-x - self.pressed-x) / 1px) + abs((self.mouse-y - self.pressed-y) / 1px) > 8) {
+                root.dragging = true;
+            }
+            if (root.dragging) {
+                Ui.drag-file(root.index, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.up && root.dragging) {
+                root.dragging = false;
+                Ui.drop-file(root.index, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        double-clicked => { Ui.preview-file(root.index); }
+
+        // Controls, shown while the pointer is on the card.
+        chip-hover := TouchArea {
+            x: 0px; y: 0px; width: 0px; height: 0px;
+        }
+        if root.hovered && Ui.renaming != root.index: Rectangle {
+            height: root.one-row ? 30px : 64px;
+            y: parent.height - self.height - 6px;
+            property <length> buttons: 4 * 34px;
+            Stars {
+                x: root.one-row ? (parent.width - 98px - parent.buttons) / 2 : (parent.width - self.width) / 2;
+                y: 1px;
+                value: root.file.stars;
+                rate(n) => { Ui.rate-file(root.index, n); }
+            }
+            HorizontalLayout {
+                x: root.one-row ? (parent.width - 98px - parent.buttons) / 2 + 102px : (parent.width - self.width) / 2;
+                y: root.one-row ? 0px : 33px;
+                width: 132px;
+                height: 30px;
+                spacing: 4px;
+                Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.preview-file(root.index); } }
+                Action { label: "Rename"; shape: Icons.edit; clicked => { Ui.start-rename(root.index); } }
+                Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.credit-file(root.index); } }
+                Action { label: "Set as wallpaper"; shape: Icons.monitor; clicked => { Ui.apply-file(root.index); } }
+            }
+        }
+    }
+    if root.file.hex != "": ColorChip {
+        x: root.width >= root.height ? 10px : 5px;
+        y: self.x;
+        hex: root.file.hex;
+        dot: root.file.dot;
+        copy => { Ui.copy-file-color(self.hex); }
+    }
+    if Ui.renaming == root.index: Rectangle {
+        background: #060607c7;
+        name := Field {
+            x: 8px;
+            y: (parent.height - self.height) / 2;
+            width: parent.width - 84px;
+            height: 32px;
+            text: root.file.name;
+            placeholder: "New name";
+            init => { self.focus-input(); }
+            accepted(text) => { Ui.finish-rename(text); }
+            escaped => { Ui.cancel-rename(); }
+        }
+        Action { x: parent.width - 72px; y: (parent.height - 30px) / 2; label: "Save name"; shape: Icons.check; clicked => { Ui.finish-rename(name.text); } }
+        Action { x: parent.width - 38px; y: (parent.height - 30px) / 2; label: "Cancel"; shape: Icons.close; clicked => { Ui.cancel-rename(); } }
+    }
+}
+
+export component Collection inherits Rectangle {
+    // True when the sidebar is open over the folder list.
+    in property <bool> menu-open;
+    property <length> pane: Ui.view == 1 ? 220px : 0px;
+    // Where the content starts, clear of the open menu.
+    property <length> left-edge: max(self.pane, self.menu-open ? 160px : 0px);
+    out property <length> folder-pane-left: self.menu-open ? 168px : 12px;
+
+    if Ui.view == 1: Rectangle {
+        x: 0px;
+        width: 220px;
+        Rectangle { x: parent.width - 1px; width: 1px; background: #ffffff1a; }
+        VerticalLayout {
+            padding-top: 14px;
+            padding-left: root.menu-open ? 168px : 12px;
+            padding-right: root.menu-open ? 6px : 12px;
+            spacing: 6px;
+            alignment: start;
+            Text {
+                height: 18px;
+                text: "FOLDERS";
+                font-family: Theme.title-font;
+                font-size: 12px;
+                color: Theme.muted;
+                opacity: root.menu-open ? 0 : 1;
+            }
+            for folder[i] in Ui.folders: Button {
+                height: 46px;
+                base: folder.open ? Theme.field : transparent;
+                bordered: folder.open;
+                label: folder.name;
+                clicked => { Ui.open-folder(i); }
+                Icon { x: root.menu-open ? 11px : 14px; y: 13px; shape: Icons.folder; color: #ffffff; }
+                if !root.menu-open: Text {
+                    x: 46px;
+                    width: parent.width - 84px;
+                    height: parent.height;
+                    text: folder.name;
+                    color: #ffffff;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                if !root.menu-open: Text {
+                    x: parent.width - 34px;
+                    width: 22px;
+                    height: parent.height;
+                    text: folder.count;
+                    color: Theme.muted;
+                    font-size: 12px;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                }
+            }
+            Button {
+                height: 44px;
+                label: "New folder";
+                clicked => { Ui.new-folder(); }
+                Icon { x: root.menu-open ? 11px : 14px; y: 12px; shape: Icons.plus; color: Theme.soft; }
+                if !root.menu-open: Text { x: 46px; height: parent.height; text: "New folder"; color: Theme.soft; vertical-alignment: center; }
+            }
+        }
+    }
+
+    content := Rectangle {
+        x: root.left-edge + 16px;
+        width: parent.width - self.x - 16px;
+        // The buttons go on their own line when they would cover the path.
+        property <bool> wide: self.width >= buttons.preferred-width + max(200px, path.preferred-width) + 16px;
+        property <length> head: self.wide ? 56px : 104px;
+
+        Text {
+            x: 0px;
+            y: 14px;
+            text: Ui.title;
+            font-family: Theme.title-font;
+            font-weight: 700;
+            font-size: 22px;
+            color: Theme.text;
+        }
+        path := Text {
+            x: 0px;
+            y: 43px;
+            width: content.wide ? content.width - buttons.preferred-width - 16px : content.width;
+            text: Ui.folder-path;
+            color: Theme.muted;
+            font-size: 11px;
+            overflow: elide;
+        }
+        buttons := HorizontalLayout {
+            x: content.wide ? content.width - self.width : 0px;
+            y: content.wide ? 12px : 62px;
+            width: self.preferred-width;
+            height: 40px;
+            spacing: 8px;
+            Rectangle {
+                width: modes.preferred-width;
+                border-radius: 20px;
+                border-width: 1px;
+                border-color: Theme.line;
+                background: Theme.field;
+                modes := HorizontalLayout {
+                    padding: 3px;
+                    PillButton {
+                        height: 34px; border-width: 0px; text: "Automatic";
+                        base: Ui.manual-mode ? transparent : #f0eee9;
+                        tint: Ui.manual-mode ? Theme.soft : #000000;
+                        clicked => { Ui.set-manual(false); }
+                    }
+                    PillButton {
+                        height: 34px; border-width: 0px; text: "Manual";
+                        base: Ui.manual-mode ? #f0eee9 : transparent;
+                        tint: Ui.manual-mode ? #000000 : Theme.soft;
+                        clicked => { Ui.set-manual(true); }
+                    }
+                }
+            }
+            PillButton {
+                height: 40px;
+                shape: Icons.monitor;
+                text: Ui.manual-mode ? "Open Windows background settings" : "Set as Windows wallpaper folder";
+                clicked => { Ui.apply-folder(); }
+            }
+            PillButton { height: 40px; text: "Change location"; clicked => { Ui.change-folder(); } }
+            PillButton { height: 40px; text: "Open in Explorer"; clicked => { Ui.open-explorer(); } }
+        }
+
+        scroll := Flickable {
+            y: content.head + 12px;
+            width: parent.width;
+            height: parent.height - self.y - 36px;
+            content-height: max(self.height, Ui.grid-height);
+            interactive: false;
+            init => { Ui.grid-width(self.width); }
+            changed width => { Ui.grid-width(self.width); }
+            for file[i] in Ui.files: FileCard {
+                file: file;
+                index: i;
+                x: file.x;
+                y: file.y;
+                width: file.w;
+                height: file.h;
+            }
+        }
+        Text {
+            y: parent.height - 28px;
+            width: parent.width;
+            text: Ui.status == "" ? Ui.hint : Ui.hint + "   " + Ui.status;
+            color: Theme.muted;
+            font-size: 12px;
+            overflow: elide;
+        }
+    }
+}

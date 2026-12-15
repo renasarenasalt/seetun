@@ -1,0 +1,766 @@
+//! Header, sidebar, settings, preview and credit card.
+
+use std::path::Path;
+use std::sync::Arc;
+use std::thread;
+
+use seetun_core::{library, local, Wallpaper};
+use slint::{Color, ComponentHandle, Image, ModelRc, SharedString, VecModel};
+
+use crate::{
+    discover, pictures, platform, say, settings, shelf, update, App, AppWindow, Choice, Credit, SourceRow, Swatch, Ui,
+};
+
+#[derive(Default)]
+pub struct State {
+    /// Color wheel position and brightness.
+    hue: f32,
+    saturation: f32,
+    lightness: f32,
+    /// Color in use when the wheel was opened.
+    before: String,
+    /// What the preview shows, to ignore images that arrive late.
+    preview: String,
+    /// Release waiting to be installed.
+    update: Option<String>,
+}
+
+const RESOLUTIONS: [(&str, u32, u32); 3] = [("1080p", 1920, 1080), ("Ultrawide", 3440, 1440), ("4K", 3840, 2160)];
+const MAX_COLORS: usize = 8;
+/// Sources named in the design that the app cannot search yet.
+const NOT_BUILT: [(&str, &str); 2] = [
+    ("Wallpapers.com", "Not connected yet"),
+    ("Wallpaper Abyss (Alphacoders)", "Not connected yet"),
+];
+/// Sites whose terms do not allow apps: the button opens them in the browser.
+const BROWSER_SITES: [(&str, &str, &str); 3] = [
+    (
+        "4K Wallpapers",
+        "Their terms don't allow apps · download there, then drag the file into Seetun",
+        "https://4kwallpapers.com/anime/",
+    ),
+    (
+        "HDQwalls",
+        "Their terms don't allow apps · download there, then drag the file into Seetun",
+        "https://hdqwalls.com/category/anime-wallpapers",
+    ),
+    (
+        "Pinterest",
+        "Doesn't allow automated access · pins are often reposts",
+        "https://www.pinterest.com/scarlxrd18/anime-wallpaper/",
+    ),
+];
+const LOGOS: [&str; 4] = [
+    "M12 2l10 10-10 10L2 12zM12 7l5 5-5 5-5-5z",
+    "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15.5 8.5C15 7.4 13.7 7 12 7c-2 0-3.3 1-3.3 2.4 0 3.4 6.8 1.7 6.8 5.1 0 1.5-1.4 2.5-3.5 2.5-1.8 0-3.1-.6-3.6-1.8",
+    "M3 4h18v13H3zM3 14l5-4 5 5 3-3 5 4M9 21h6",
+    "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5zM17 2l.9 2.1L20 5l-2.1.9L17 8l-.9-2.1L14 5l2.1-.9z",
+];
+
+/// The smallest image size to search for.
+pub(crate) fn wanted_size(app: &App) -> (u32, u32) {
+    let prefs = app.prefs.lock().unwrap();
+    match prefs.resolution.checked_sub(1).and_then(|i| RESOLUTIONS.get(i)) {
+        Some(&(_, width, height)) => (width, height),
+        None => app
+            .monitors
+            .get(prefs.display.saturating_sub(1))
+            .or(app.monitors.first())
+            .map_or((1920, 1080), |m| (m.width, m.height)),
+    }
+}
+
+fn show_resolutions(app: &App, window: &AppWindow) {
+    let auto = {
+        let display = app.prefs.lock().unwrap().display;
+        let height = app
+            .monitors
+            .get(display.saturating_sub(1))
+            .or(app.monitors.first())
+            .map_or(1080, |m| m.height);
+        format!("Auto ({height}p)")
+    };
+    let chosen = app.prefs.lock().unwrap().resolution;
+    let labels: Vec<String> = std::iter::once(auto)
+        .chain(RESOLUTIONS.iter().map(|r| r.0.to_string()))
+        .collect();
+    let ui = window.global::<Ui>();
+    ui.set_resolution_label(labels[chosen.min(labels.len() - 1)].as_str().into());
+    let choices: Vec<Choice> = labels
+        .iter()
+        .enumerate()
+        .map(|(i, label)| Choice {
+            label: label.as_str().into(),
+            note: SharedString::new(),
+            selected: i == chosen,
+        })
+        .collect();
+    ui.set_resolutions(ModelRc::new(VecModel::from(choices)));
+}
+
+fn show_display(app: &App, window: &AppWindow) {
+    let display = app.prefs.lock().unwrap().display.min(app.monitors.len());
+    let label = if app.monitors.is_empty() {
+        "All displays".to_string()
+    } else if display == 0 {
+        format!("All {} displays", app.monitors.len())
+    } else {
+        let m = &app.monitors[display - 1];
+        format!("Display {display}: {} × {}", m.width, m.height)
+    };
+    window.global::<Ui>().set_display_label(label.into());
+}
+
+fn show_swatches(app: &App, window: &AppWindow) {
+    let color = app.discover.lock().unwrap().color.clone();
+    let wheel = window.global::<Ui>().get_wheel_open();
+    let swatch = |label: &str, fill: Color, selected: bool, removable: bool| Swatch {
+        label: label.into(),
+        fill,
+        selected,
+        removable,
+    };
+    let mut list = vec![
+        swatch("Color wheel", Color::default(), wheel || color.is_empty(), false),
+        swatch("Black", Color::from_rgb_u8(0, 0, 0), color == "#000000", false),
+        swatch("White", Color::from_rgb_u8(255, 255, 255), color == "#ffffff", false),
+    ];
+    for pinned in &app.prefs.lock().unwrap().colors {
+        let dot = settings::color(&pinned.dot).unwrap_or_default();
+        list.push(swatch(&pinned.search, dot, color == pinned.search, true));
+    }
+    window.global::<Ui>().set_swatches(ModelRc::new(VecModel::from(list)));
+}
+
+fn hsl(hue: f32, saturation: f32, lightness: f32) -> [u8; 3] {
+    let a = saturation * lightness.min(1.0 - lightness);
+    [0.0, 8.0, 4.0].map(|n: f32| {
+        let k = (n + hue / 30.0) % 12.0;
+        ((lightness - a * (k - 3.0).min(9.0 - k).clamp(-1.0, 1.0)) * 255.0).round() as u8
+    })
+}
+
+/// Shows the wheel's current color and returns it as "#rrggbb".
+fn show_wheel(app: &App, window: &AppWindow) -> String {
+    let (hue, saturation, lightness) = {
+        let state = app.panel.lock().unwrap();
+        (state.hue, state.saturation, state.lightness)
+    };
+    let [r, g, b] = hsl(hue, saturation, lightness);
+    let text = format!("#{r:02x}{g:02x}{b:02x}");
+    let ui = window.global::<Ui>();
+    ui.set_picked(Color::from_rgb_u8(r, g, b));
+    ui.set_picked_text(text.to_uppercase().into());
+    ui.set_lightness(lightness);
+    ui.set_mark_x(0.5 + hue.to_radians().sin() * saturation / 2.0);
+    ui.set_mark_y(0.5 - hue.to_radians().cos() * saturation / 2.0);
+    let prefs = app.prefs.lock().unwrap();
+    let taken = prefs.colors.iter().any(|c| c.search == text) || text == "#000000" || text == "#ffffff";
+    ui.set_pin_note(
+        if taken {
+            "Pinned"
+        } else if prefs.colors.len() >= MAX_COLORS {
+            "Bar is full"
+        } else {
+            "Pin color"
+        }
+        .into(),
+    );
+    text
+}
+
+/// Filters the results by a color; an empty text removes the filter.
+fn use_color(app: &Arc<App>, window: &AppWindow, color: String) {
+    app.discover.lock().unwrap().color = color;
+    window
+        .global::<Ui>()
+        .set_color_active(!app.discover.lock().unwrap().color.is_empty());
+    show_swatches(app, window);
+    discover::restart(app, window);
+}
+
+/// Closing the wheel keeps a color only if it was pinned.
+fn close_wheel(app: &Arc<App>, window: &AppWindow) {
+    if !window.global::<Ui>().get_wheel_open() {
+        return;
+    }
+    window.global::<Ui>().set_wheel_open(false);
+    let color = app.discover.lock().unwrap().color.clone();
+    let kept = color.is_empty()
+        || color == "#000000"
+        || color == "#ffffff"
+        || app.prefs.lock().unwrap().colors.iter().any(|c| c.search == color);
+    if kept {
+        show_swatches(app, window);
+    } else {
+        let before = app.panel.lock().unwrap().before.clone();
+        use_color(app, window, before);
+    }
+}
+
+/// With color sync on, the accent follows the selected wallpaper.
+pub(crate) fn follow_color(app: &App, window: &AppWindow, selected: Option<&str>) {
+    let ui = window.global::<Ui>();
+    let plain = settings::accent(&app.config.lock().unwrap().theme).unwrap_or(Color::from_rgb_u8(240, 238, 233));
+    let synced = app.prefs.lock().unwrap().sync_color;
+    let accent = synced
+        .then(|| selected.and_then(pictures::cached))
+        .flatten()
+        .map_or(plain, |p| p.color.mix(&Color::from_rgb_u8(255, 255, 255), 0.55));
+    ui.set_accent(accent);
+}
+
+fn show_sources(app: &App, window: &AppWindow) {
+    let row = |id: &str, name: &str, about: &str, group: &str, enabled, available, url: &str| SourceRow {
+        id: id.into(),
+        name: name.into(),
+        description: about.into(),
+        group: group.into(),
+        enabled,
+        available,
+        url: url.into(),
+    };
+    let config = app.config.lock().unwrap();
+    let find = |id: &str| app.sources.iter().find(|s| s.id == id);
+    let mut rows = Vec::new();
+    let real = |id: &str, group: &str| {
+        find(id).map(|s| {
+            let about = format!("Built in · {}", s.description);
+            row(&s.id, &s.name, &about, group, config.is_enabled(s), true, "")
+        })
+    };
+    rows.extend(real("wallhaven", "ANIME AND GAMES"));
+    for (name, about) in NOT_BUILT {
+        rows.push(row("", name, about, "", false, false, ""));
+    }
+    rows.extend(real("wikimedia-commons", "CALM AND SPACE"));
+    for (i, (name, about, url)) in BROWSER_SITES.iter().enumerate() {
+        let group = if i == 0 { "OPENS IN YOUR BROWSER" } else { "" };
+        rows.push(row("", name, about, group, false, true, url));
+    }
+    let plugins = app
+        .sources
+        .iter()
+        .filter(|s| s.id != "wallhaven" && s.id != "wikimedia-commons");
+    for (i, s) in plugins.enumerate() {
+        let group = if i == 0 { "PLUGINS" } else { "" };
+        rows.push(row(
+            &s.id,
+            &s.name,
+            &s.description,
+            group,
+            config.is_enabled(s),
+            true,
+            "",
+        ));
+    }
+    window.global::<Ui>().set_sources(ModelRc::new(VecModel::from(rows)));
+}
+
+fn show_lists(app: &App, window: &AppWindow) {
+    let (pins, pages): (Vec<SharedString>, Vec<SharedString>) = {
+        let prefs = app.prefs.lock().unwrap();
+        (
+            prefs.pins.iter().map(Into::into).collect(),
+            prefs.pages.iter().map(Into::into).collect(),
+        )
+    };
+    let ui = window.global::<Ui>();
+    ui.set_pins(ModelRc::new(VecModel::from(pins)));
+    ui.set_pages(ModelRc::new(VecModel::from(pages)));
+}
+
+fn show_logo(app: &App, window: &AppWindow) {
+    let logo = app.prefs.lock().unwrap().logo.min(LOGOS.len() - 1);
+    window.global::<Ui>().set_logo(logo as i32);
+    let svg = format!(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24' fill='none' \
+         stroke='#f0eee9' stroke-width='1.9' stroke-linejoin='round'><path d='{}'/></svg>",
+        LOGOS[logo]
+    );
+    if let Ok(icon) = Image::load_from_svg_data(svg.as_bytes()) {
+        window.set_app_icon(icon);
+    }
+}
+
+pub(crate) fn set_wallpaper(app: &App, window: &AppWindow, path: &Path) {
+    let display = app.prefs.lock().unwrap().display;
+    let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i));
+    match platform::set_wallpaper(path, monitor) {
+        Ok(()) => say(window, format!("Wallpaper set: {}", path.display())),
+        Err(error) => say(window, format!("{error:#}")),
+    }
+}
+
+/// Shows `full` large; `small` is what is already loaded.
+pub(crate) fn preview(app: &Arc<App>, window: &AppWindow, small: &str, full: &str, _of: Option<Wallpaper>) {
+    let ui = window.global::<Ui>();
+    ui.set_preview_picture(pictures::cached(small).map(|p| p.image).unwrap_or_default());
+    app.panel.lock().unwrap().preview = full.to_string();
+    say(window, "Loading full image...");
+    ui.set_preview_open(true);
+    let (app, weak, full) = (app.clone(), window.as_weak(), full.to_string());
+    thread::spawn(move || {
+        let bytes = if full.starts_with("https://") {
+            app.http.get(&full, &[])
+        } else {
+            std::fs::read(&full).map_err(Into::into)
+        };
+        let pixels = bytes.and_then(|b| pictures::decode(&b));
+        let _ = weak.upgrade_in_event_loop(move |window| {
+            // The user may have closed this preview or opened another one.
+            if app.panel.lock().unwrap().preview != full {
+                return;
+            }
+            match pixels {
+                Ok(pixels) => {
+                    window.global::<Ui>().set_preview_picture(Image::from_rgba8(pixels));
+                    say(&window, "");
+                }
+                Err(error) => say(&window, format!("{error:#}")),
+            }
+        });
+    });
+}
+
+fn show_credit(window: &AppWindow, name: String, credit: local::Credit, note: &str) {
+    let or = |value: String, other: &str| if value.is_empty() { other.to_string() } else { value };
+    let ui = window.global::<Ui>();
+    ui.set_credit(Credit {
+        name: name.into(),
+        source: or(credit.source, "Added by you").into(),
+        author: or(credit.author, "Not known").into(),
+        license: or(credit.license, "Not known").into(),
+        note: note.into(),
+        url: if credit.page.starts_with("https://") {
+            credit.page.into()
+        } else {
+            SharedString::new()
+        },
+    });
+    ui.set_credit_open(true);
+}
+
+pub(crate) fn credit_for_result(window: &AppWindow, wallpaper: &Wallpaper) {
+    let credit = local::Credit {
+        source: wallpaper.source_name.clone(),
+        author: if wallpaper.author.is_empty() {
+            "Not stated".into()
+        } else {
+            wallpaper.author.clone()
+        },
+        license: wallpaper.license.clone(),
+        page: wallpaper.page_url.clone(),
+    };
+    let note = "These details are saved next to the file when you download it.";
+    show_credit(window, library::file_name(wallpaper), credit, note);
+}
+
+pub(crate) fn credit_for_file(window: &AppWindow, path: &Path) {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or_default()
+        .to_string();
+    let credit = local::credit(path);
+    let note = if credit.is_some() {
+        "From the credit file next to the image."
+    } else {
+        "Files you add carry no credit information."
+    };
+    show_credit(window, name, credit.unwrap_or_default(), note);
+}
+
+/// Looks for a newer version and, if allowed, installs it.
+fn check(app: &Arc<App>, window: &AppWindow, quiet: bool) {
+    let install = app.prefs.lock().unwrap().auto_update && cfg!(windows);
+    if !quiet {
+        say(window, "Checking for updates...");
+    }
+    let (app, weak) = (app.clone(), window.as_weak());
+    thread::spawn(move || {
+        let outcome = update::newer(&app.http).and_then(|tag| {
+            if let Some(tag) = tag.as_deref().filter(|_| install) {
+                update::install(&app.http, tag)?;
+            }
+            Ok(tag)
+        });
+        let _ = weak.upgrade_in_event_loop(move |window| {
+            let message = match outcome {
+                Ok(None) if quiet => return,
+                Ok(None) => "You have the latest version".to_string(),
+                Ok(Some(tag)) if install => {
+                    app.panel.lock().unwrap().update = Some(tag.clone());
+                    window.global::<Ui>().set_update_ready(true);
+                    format!("{tag} is installed. It starts the next time you open Seetun.")
+                }
+                Ok(Some(tag)) => format!("{tag} is available on GitHub"),
+                Err(_) if quiet => return,
+                Err(error) => format!("{error:#}"),
+            };
+            say(&window, message);
+        });
+    });
+}
+
+pub(crate) fn check_at_start(app: &Arc<App>, window: &AppWindow) {
+    let allowed = {
+        let prefs = app.prefs.lock().unwrap();
+        prefs.auto_update && !prefs.offline
+    };
+    if allowed {
+        check(app, window, true);
+    }
+}
+
+pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
+    let ui = window.global::<Ui>();
+    {
+        let prefs = app.prefs.lock().unwrap().clone();
+        ui.set_hello(prefs.hello.into());
+        ui.set_quote(prefs.quote.into());
+        ui.set_shuffle(prefs.shuffle);
+        ui.set_startup(prefs.startup);
+        ui.set_offline(prefs.offline);
+        ui.set_auto_update(prefs.auto_update);
+        ui.set_sync_on(prefs.sync_color);
+        ui.set_manual_mode(prefs.manual_folder);
+    }
+    ui.set_version(env!("CARGO_PKG_VERSION").into());
+    if let Ok(folder) = app.config.lock().unwrap().download_dir() {
+        ui.set_download_folder(folder.display().to_string().into());
+    }
+    app.panel.lock().unwrap().lightness = 0.55;
+    app.panel.lock().unwrap().saturation = 0.78;
+    app.panel.lock().unwrap().hue = 216.0;
+    show_resolutions(app, window);
+    show_display(app, window);
+    show_swatches(app, window);
+    show_wheel(app, window);
+    show_sources(app, window);
+    show_lists(app, window);
+    show_logo(app, window);
+    follow_color(app, window, None);
+
+    macro_rules! on {
+        ($setter:ident, |$app:ident, $window:ident $(, $arg:ident)*| $body:block) => {{
+            let (app, weak) = (app.clone(), window.as_weak());
+            ui.$setter(move |$($arg),*| {
+                let ($app, $window) = (&app, &weak.unwrap());
+                $body
+            });
+        }};
+    }
+
+    on!(on_go, |app, window, view| {
+        close_wheel(app, window);
+        window.global::<Ui>().set_view(view);
+        say(window, "");
+        match view {
+            0 => discover::render(app, window),
+            1 | 2 => shelf::refresh(app, window),
+            _ => {}
+        }
+    });
+
+    on!(on_cycle_display, |app, window| {
+        let count = app.monitors.len();
+        app.remember(window, |prefs| prefs.display = (prefs.display + 1) % (count + 1));
+        show_display(app, window);
+        show_resolutions(app, window);
+    });
+
+    on!(on_open_pin, |app, window, name| {
+        window.global::<Ui>().invoke_search(name);
+        let _ = app;
+    });
+
+    on!(on_remove_pin, |app, window, name| {
+        app.remember(window, |prefs| prefs.pins.retain(|p| *p != name.as_str()));
+        show_lists(app, window);
+    });
+
+    // Pinning twice removes the pin; five are kept.
+    on!(on_pin_search, |app, window, text| {
+        let text = text.trim().to_string();
+        if text.is_empty() {
+            return;
+        }
+        app.remember(window, |prefs| {
+            if prefs.pins.contains(&text) {
+                prefs.pins.retain(|p| *p != text);
+            } else {
+                prefs.pins.push(text);
+                let extra = prefs.pins.len().saturating_sub(5);
+                prefs.pins.drain(..extra);
+            }
+        });
+        show_lists(app, window);
+    });
+
+    on!(on_pick_swatch, |app, window, index| {
+        let current = app.discover.lock().unwrap().color.clone();
+        let color = match index {
+            0 => {
+                if window.global::<Ui>().get_wheel_open() {
+                    close_wheel(app, window);
+                } else {
+                    app.panel.lock().unwrap().before = current;
+                    window.global::<Ui>().set_wheel_open(true);
+                    show_wheel(app, window);
+                    show_swatches(app, window);
+                }
+                return;
+            }
+            1 => "#000000".to_string(),
+            2 => "#ffffff".to_string(),
+            n => match app.prefs.lock().unwrap().colors.get(n as usize - 3) {
+                Some(c) => c.search.clone(),
+                None => return,
+            },
+        };
+        // Picking the selected color again removes the filter.
+        let color = if color == current { String::new() } else { color };
+        use_color(app, window, color);
+    });
+
+    on!(on_remove_swatch, |app, window, index| {
+        let Some(n) = (index as usize).checked_sub(3) else {
+            return;
+        };
+        let removed = app.prefs.lock().unwrap().colors.get(n).map(|c| c.search.clone());
+        let Some(removed) = removed else {
+            return;
+        };
+        app.remember(window, |prefs| prefs.colors.retain(|c| c.search != removed));
+        show_wheel(app, window);
+        if app.discover.lock().unwrap().color == removed {
+            use_color(app, window, String::new());
+        } else {
+            show_swatches(app, window);
+        }
+    });
+
+    // Moving on the wheel only previews the color; the search runs on release
+    // of a choice, which keeps the sources from being flooded.
+    on!(on_pick_hue, |app, window, x, y| {
+        {
+            let mut state = app.panel.lock().unwrap();
+            state.hue = (x.atan2(-y).to_degrees() + 360.0) % 360.0;
+            state.saturation = x.hypot(y).min(1.0);
+        }
+        show_wheel(app, window);
+    });
+
+    on!(on_pick_lightness, |app, window, lightness| {
+        app.panel.lock().unwrap().lightness = lightness.clamp(0.12, 0.88);
+        show_wheel(app, window);
+    });
+
+    on!(on_pin_color, |app, window| {
+        let color = show_wheel(app, window);
+        app.remember(window, |prefs| {
+            let known = prefs.colors.iter().any(|c| c.search == color) || color == "#000000" || color == "#ffffff";
+            if !known && prefs.colors.len() < MAX_COLORS {
+                prefs.colors.push(crate::prefs::Pinned {
+                    search: color.clone(),
+                    dot: color.clone(),
+                });
+            }
+        });
+        show_wheel(app, window);
+        use_color(app, window, color);
+    });
+
+    on!(on_close_wheel, |app, window| {
+        close_wheel(app, window);
+    });
+
+    on!(on_toggle_sync, |app, window| {
+        app.remember(window, |prefs| prefs.sync_color = !prefs.sync_color);
+        window.global::<Ui>().set_sync_on(app.prefs.lock().unwrap().sync_color);
+        discover::render(app, window);
+    });
+
+    on!(on_pick_resolution, |app, window, index| {
+        app.remember(window, |prefs| prefs.resolution = index as usize);
+        show_resolutions(app, window);
+        discover::restart(app, window);
+    });
+
+    on!(on_copy_color, |app, window, hex| {
+        let _ = app;
+        copy(window, &hex);
+    });
+    on!(on_copy_file_color, |app, window, hex| {
+        let _ = app;
+        copy(window, &hex);
+    });
+
+    on!(on_save_hello, |app, window, hello, quote| {
+        let hello = if hello.trim().is_empty() {
+            "Welcome".to_string()
+        } else {
+            hello.trim().chars().take(40).collect()
+        };
+        let quote: String = quote.trim().chars().take(90).collect();
+        window.global::<Ui>().set_hello(hello.as_str().into());
+        window.global::<Ui>().set_quote(quote.as_str().into());
+        app.remember(window, |prefs| {
+            prefs.hello = hello;
+            prefs.quote = quote;
+        });
+    });
+
+    on!(on_set_shuffle, |app, window, on| {
+        app.remember(window, |prefs| prefs.shuffle = on);
+        window.global::<Ui>().set_shuffle(on);
+        discover::restart(app, window);
+    });
+    on!(on_shuffle_now, |app, window| {
+        app.remember(window, |prefs| prefs.shuffle = true);
+        window.global::<Ui>().set_shuffle(true);
+        discover::restart(app, window);
+        say(window, "Welcome screen shuffled");
+    });
+    on!(on_set_startup, |app, window, on| {
+        match platform::set_startup(on) {
+            Ok(()) => {
+                app.remember(window, |prefs| prefs.startup = on);
+                window.global::<Ui>().set_startup(on);
+            }
+            Err(error) => {
+                window.global::<Ui>().set_startup(!on);
+                window.global::<Ui>().set_startup(app.prefs.lock().unwrap().startup);
+                say(window, format!("{error:#}"));
+            }
+        }
+    });
+    on!(on_set_offline, |app, window, on| {
+        app.remember(window, |prefs| prefs.offline = on);
+        window.global::<Ui>().set_offline(on);
+        discover::restart(app, window);
+    });
+    on!(on_set_auto_update, |app, window, on| {
+        app.remember(window, |prefs| prefs.auto_update = on);
+        window.global::<Ui>().set_auto_update(on);
+    });
+
+    on!(on_toggle_source, |app, window, id, enabled| {
+        let id = id.to_string();
+        app.config.lock().unwrap().sources.insert(id.clone(), enabled);
+        if let Err(error) = settings::save_source_choice(&app.config_path, &id, enabled) {
+            say(window, format!("{error:#}"));
+        }
+        show_sources(app, window);
+        discover::restart(app, window);
+    });
+
+    on!(on_open_link, |app, window, url| {
+        let _ = (app, window);
+        if url.starts_with("https://") {
+            let _ = open::that_detached(url.as_str());
+        }
+    });
+
+    on!(on_add_page, |app, window, url| {
+        let url = url.trim().to_string();
+        let host = url
+            .strip_prefix("https://")
+            .and_then(|rest| rest.split(['/', '?', '#']).next())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        let refused = ["4kwallpapers.com", "hdqwalls.com"]
+            .iter()
+            .any(|d| host == *d || host.ends_with(&format!(".{d}")))
+            || host.split('.').any(|part| part == "pinterest");
+        let message = if !host.contains('.') {
+            "Enter a full address that starts with https://"
+        } else if refused {
+            "That site doesn't allow apps. Open it in your browser and drag the file in."
+        } else {
+            app.remember(window, |prefs| {
+                if !prefs.pages.contains(&url) {
+                    prefs.pages.push(url);
+                }
+            });
+            show_lists(app, window);
+            "Page saved. Searching it needs a plugin file for that site."
+        };
+        say(window, message);
+    });
+
+    on!(on_remove_page, |app, window, index| {
+        app.remember(window, |prefs| {
+            if (index as usize) < prefs.pages.len() {
+                prefs.pages.remove(index as usize);
+            }
+        });
+        show_lists(app, window);
+    });
+
+    on!(on_open_plugins, |app, window| {
+        let _ = open::that_detached(app.config_dir.join("plugins"));
+        say(window, "Put the plugin file in this folder, then restart Seetun");
+    });
+
+    on!(on_clear_cache, |app, window| {
+        match std::fs::remove_dir_all(&app.cache_dir) {
+            Ok(()) => say(window, "Cache cleared"),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => say(window, "The cache is already empty"),
+            Err(error) => say(window, error.to_string()),
+        }
+    });
+
+    on!(on_pick_logo, |app, window, logo| {
+        app.remember(window, |prefs| prefs.logo = logo as usize);
+        show_logo(app, window);
+    });
+
+    on!(on_check_update, |app, window| {
+        if app.panel.lock().unwrap().update.is_some() {
+            if let Ok(program) = std::env::current_exe() {
+                if std::process::Command::new(program).spawn().is_ok() {
+                    let _ = slint::quit_event_loop();
+                    return;
+                }
+            }
+        }
+        check(app, window, false);
+    });
+
+    on!(on_close_preview, |app, window| {
+        app.panel.lock().unwrap().preview.clear();
+        window.global::<Ui>().set_preview_open(false);
+        window.global::<Ui>().set_preview_picture(Image::default());
+        say(window, "");
+    });
+
+    on!(on_preview_credit, |app, window| {
+        let shown = app.panel.lock().unwrap().preview.clone();
+        let result = app
+            .discover
+            .lock()
+            .unwrap()
+            .results
+            .iter()
+            .find(|w| w.image_url == shown)
+            .cloned();
+        match result {
+            Some(wallpaper) => credit_for_result(window, &wallpaper),
+            None => credit_for_file(window, Path::new(&shown)),
+        }
+    });
+
+    on!(on_close_credit, |app, window| {
+        let _ = app;
+        window.global::<Ui>().set_credit_open(false);
+    });
+}
+
+fn copy(window: &AppWindow, hex: &str) {
+    match platform::copy_text(hex) {
+        Ok(()) => say(window, format!("Copied {hex}")),
+        Err(_) => say(window, format!("Could not copy {hex}")),
+    }
+}

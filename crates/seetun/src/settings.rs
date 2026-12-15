@@ -8,33 +8,41 @@ use slint::{Color, ComponentHandle};
 
 use crate::{AppWindow, Theme};
 
+/// Values that version 0.1.0 wrote on first run. They were never chosen by the
+/// user, so they must not override the current design.
+const OLD_DEFAULTS: [&str; 5] = ["#0e0e10", "#161618", "#f0eee9", "#97999b", "#f0eee9"];
+
 pub fn apply_theme(window: &AppWindow, theme: &ThemeSettings) {
     let target = window.global::<Theme>();
-    // A color that cannot be read keeps the built-in value.
-    if let Some(c) = color(&theme.background) {
+    let chosen = |value: &str, old: usize| (value != OLD_DEFAULTS[old]).then(|| color(value)).flatten();
+    if let Some(c) = chosen(&theme.background, 0) {
         target.set_background(c);
     }
-    if let Some(c) = color(&theme.panel) {
+    if let Some(c) = chosen(&theme.panel, 1) {
         target.set_panel(c);
     }
-    if let Some(c) = color(&theme.text) {
+    if let Some(c) = chosen(&theme.text, 2) {
         target.set_text(c);
     }
-    if let Some(c) = color(&theme.muted) {
+    if let Some(c) = chosen(&theme.muted, 3) {
         target.set_muted(c);
     }
-    if let Some(c) = color(&theme.accent) {
-        target.set_accent(c);
+    if theme.radius > 0.0 && theme.radius != 14.0 {
+        target.set_radius(theme.radius.min(40.0));
     }
-    target.set_radius(theme.radius.clamp(0.0, 40.0));
-    target.set_tile_width(theme.tile_width.clamp(160.0, 640.0));
+}
+
+/// The accent color the user wrote, if any.
+pub fn accent(theme: &ThemeSettings) -> Option<Color> {
+    (theme.accent != OLD_DEFAULTS[4])
+        .then(|| color(&theme.accent))
+        .flatten()
 }
 
 /// Reads "#rrggbb".
-fn color(text: &str) -> Option<Color> {
-    let hex = text.strip_prefix('#').filter(|h| h.len() == 6 && h.is_ascii())?;
-    let channel = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).ok();
-    Some(Color::from_rgb_u8(channel(0)?, channel(2)?, channel(4)?))
+pub fn color(text: &str) -> Option<Color> {
+    let [r, g, b] = seetun_core::source::rgb(text)?;
+    Some(Color::from_rgb_u8(r, g, b))
 }
 
 /// Changes one source in the file, keeping whatever else the user edited while
@@ -42,5 +50,11 @@ fn color(text: &str) -> Option<Color> {
 pub fn save_source_choice(path: &Path, id: &str, enabled: bool) -> Result<()> {
     let mut config = Config::load(path)?;
     config.sources.insert(id.to_string(), enabled);
+    config.save(path)
+}
+
+pub fn save_download_folder(path: &Path, folder: &str) -> Result<()> {
+    let mut config = Config::load(path)?;
+    config.download_dir = folder.to_string();
     config.save(path)
 }

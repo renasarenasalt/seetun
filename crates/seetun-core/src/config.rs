@@ -23,32 +23,18 @@ pub struct Config {
 }
 
 /// Colors and shapes of the interface. Colors are written as `#rrggbb`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// An empty value (or a radius of 0) keeps the design's own.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Theme {
     pub background: String,
     pub panel: String,
     pub text: String,
     pub muted: String,
+    /// Color of the selected wallpaper and menu entry.
     pub accent: String,
-    /// Corner radius of tiles and panels, in pixels.
+    /// Corner radius of wallpapers, in pixels.
     pub radius: f32,
-    /// Preferred width of a tile in the grid, in pixels.
-    pub tile_width: f32,
-}
-
-impl Default for Theme {
-    fn default() -> Self {
-        Self {
-            background: "#0e0e10".into(),
-            panel: "#161618".into(),
-            text: "#f0eee9".into(),
-            muted: "#97999b".into(),
-            accent: "#f0eee9".into(),
-            radius: 14.0,
-            tile_width: 280.0,
-        }
-    }
 }
 
 /// Folder that holds `settings.toml` and the `plugins` folder.

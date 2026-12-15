@@ -1,12 +1,18 @@
 // Colors and shapes used by the whole interface.
-// The values here are only placeholders: the app replaces them at startup with
-// the [theme] section of settings.toml (see docs/CUSTOMIZING.md).
+// The values here are the design's own; the [theme] section of settings.toml
+// replaces the ones a user wants to change (see docs/CUSTOMIZING.md).
 export global Theme {
-    in property <color> background: #0e0e10;
-    in property <color> panel: #161618;
-    in property <color> text: #f0eee9;
+    in property <color> background: #0a0a0b;
+    in property <color> panel: #141415;
+    in property <color> text: #d9d9d6;
     in property <color> muted: #97999b;
     in property <color> accent: #f0eee9;
-    in property <length> radius: 14px;
-    in property <length> tile-width: 280px;
+    in property <length> radius: 10px;
+    // Fixed tones of the design.
+    out property <color> soft: #c8c9c7;
+    out property <color> field: #060607;
+    out property <color> line: #ffffff24;
+    out property <color> line-soft: #ffffff1f;
+    out property <color> hover: #ffffff1a;
+    out property <string> title-font: "Chakra Petch";
 }

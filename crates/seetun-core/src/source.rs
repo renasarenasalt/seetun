@@ -14,7 +14,7 @@ use serde_json::Value;
 use crate::http::Http;
 
 /// What the user is looking for.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Query {
     pub text: String,
     /// Page number, starting at 1.
@@ -22,6 +22,10 @@ pub struct Query {
     /// Smallest image size wanted, usually the size of the monitor.
     pub min_width: u32,
     pub min_height: u32,
+    /// "anime", "games", "minimalist" or "all". Empty means no category.
+    pub category: String,
+    /// Color to filter by, as `#rrggbb`. Empty means any color.
+    pub color: String,
 }
 
 /// One search result.
@@ -67,9 +71,17 @@ pub struct Search {
     #[serde(default = "default_page_size")]
     pub page_size: u32,
     /// Query parameters. Values may use `{query}`, `{page}`, `{offset}`,
-    /// `{min_width}`, `{min_height}` and `{key}`.
+    /// `{min_width}`, `{min_height}`, `{color}` and `{key}`.
+    /// A parameter whose value ends up empty is not sent.
     #[serde(default)]
     pub params: BTreeMap<String, String>,
+    /// Parameters that replace the ones above while a category is selected.
+    #[serde(default)]
+    pub categories: BTreeMap<String, BTreeMap<String, String>>,
+    /// Colors the site can filter by, as `rrggbb`. `{color}` becomes the one
+    /// closest to what the user picked.
+    #[serde(default)]
+    pub colors: Vec<String>,
 }
 
 fn default_page_size() -> u32 {
@@ -143,12 +155,16 @@ impl Source {
     }
 
     /// Fills the placeholders in the query parameters.
-    fn params(&self, query: &Query, key: &str) -> Vec<(String, String)> {
+    pub fn params(&self, query: &Query, key: &str) -> Vec<(String, String)> {
         let offset = query.page.saturating_sub(1).saturating_mul(self.search.page_size);
-        self.search
-            .params
-            .iter()
-            .map(|(name, template)| {
+        let color = self.nearest_color(&query.color);
+        let mut templates = self.search.params.clone();
+        if let Some(overrides) = self.search.categories.get(&query.category) {
+            templates.extend(overrides.clone());
+        }
+        templates
+            .into_iter()
+            .filter_map(|(name, template)| {
                 // The search text is inserted last, so that text such as "{key}"
                 // typed in the search box is sent as is and never expanded.
                 let value = template
@@ -156,11 +172,31 @@ impl Source {
                     .replace("{offset}", &offset.to_string())
                     .replace("{min_width}", &query.min_width.to_string())
                     .replace("{min_height}", &query.min_height.to_string())
+                    .replace("{color}", &color)
                     .replace("{key}", key)
                     .replace("{query}", &query.text);
-                (name.clone(), value)
+                let value = value.trim().to_string();
+                (!value.is_empty()).then_some((name, value))
             })
             .collect()
+    }
+
+    /// The color of this source closest to `wanted`, or nothing.
+    fn nearest_color(&self, wanted: &str) -> String {
+        let Some(wanted) = rgb(wanted) else {
+            return String::new();
+        };
+        let distance = |c: &&String| {
+            rgb(c).map_or(u32::MAX, |c| {
+                c.iter().zip(wanted).map(|(a, b)| u32::from(a.abs_diff(b)).pow(2)).sum()
+            })
+        };
+        self.search
+            .colors
+            .iter()
+            .min_by_key(distance)
+            .cloned()
+            .unwrap_or_default()
     }
 
     /// Turns the JSON answer into wallpapers, skipping incomplete or too small ones.
@@ -208,6 +244,16 @@ impl Source {
             })
             .collect()
     }
+}
+
+/// Reads "#rrggbb" or "rrggbb".
+pub fn rgb(text: &str) -> Option<[u8; 3]> {
+    let hex = text.strip_prefix('#').unwrap_or(text);
+    if hex.len() != 6 || !hex.is_ascii() {
+        return None;
+    }
+    let channel = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).ok();
+    Some([channel(0)?, channel(2)?, channel(4)?])
 }
 
 /// Some sites return the author as a snippet of HTML. Keep only the text.

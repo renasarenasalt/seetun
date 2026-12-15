@@ -20,6 +20,8 @@ applications to search and download their images.
 | `search.url` | yes | API address, `https` only |
 | `search.page_size` | no | Results per page, used for `{offset}`; default 24 |
 | `search.params` | no | Query parameters sent with the request |
+| `search.categories` | no | Parameters that replace `params` for `anime`, `games`, `minimalist` or `all` |
+| `search.colors` | no | Colors the site can filter by, as `rrggbb` |
 | `response.items` | yes | JSON pointer to the list of results |
 | `response.license` | no | License shown when a result has none |
 | `response.fields.id` | yes | Unique id of a result |
@@ -39,7 +41,25 @@ Use these inside `search.params` values:
 | `{page}` | Page number, starting at 1 |
 | `{offset}` | `(page - 1) * page_size` |
 | `{min_width}`, `{min_height}` | The wanted image size |
+| `{color}` | The listed color closest to the chosen one |
 | `{key}` | The user's API key from `settings.toml`, under this plugin's id |
+
+A parameter whose value ends up empty is not sent.
+
+## Categories and colors
+
+```toml
+[search]
+url = "https://example.com/api/search"
+colors = ["000000", "cc0000", "0066cc"]
+
+[search.params]
+q = "{query}"
+color = "{color}"
+
+[search.categories.games]
+q = "{query} video games"
+```
 
 ## JSON pointers
 

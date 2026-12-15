@@ -1,0 +1,143 @@
+// The top bar: menu pin, search, color filter, zoom and resolution.
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Button, IconButton, Field } from "widgets.slint";
+import { Ui } from "state.slint";
+
+component Group inherits Rectangle {
+    height: 40px;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: Theme.field;
+}
+
+export component Header inherits Rectangle {
+    in-out property <bool> menu-pinned;
+    out property <bool> resolution-open;
+    height: 56px;
+
+    IconButton {
+        x: 12px;
+        y: 6px;
+        size: 44px;
+        icon-size: 22px;
+        label: root.menu-pinned ? "Unpin menu" : "Keep menu open";
+        shape: Ui.logo == 1 ? Icons.monogram : Ui.logo == 2 ? Icons.horizon : Ui.logo == 3 ? Icons.moon : Icons.prism;
+        tint: Ui.accent;
+        clicked => { root.menu-pinned = !root.menu-pinned; }
+    }
+
+    search := Group {
+        x: 66px;
+        y: 8px;
+        width: min(380px, max(160px, tools.x - self.x - 10px));
+        Icon { x: 16px; y: 10px; shape: Icons.search; color: Theme.text; }
+        query := Field {
+            x: 34px;
+            y: 2px;
+            width: parent.width - 80px;
+            border-width: 0px;
+            background: transparent;
+            placeholder: "Search";
+            text: Ui.query-shown;
+            accepted(text) => { Ui.search(text); }
+        }
+        IconButton {
+            x: parent.width - 42px;
+            y: 2px;
+            label: "Pin this search";
+            shape: Icons.pin;
+            icon-size: 16px;
+            tint: Theme.muted;
+            clicked => { Ui.pin-search(query.text); }
+        }
+    }
+
+    tools := HorizontalLayout {
+        x: parent.width - self.width - 12px;
+        y: 8px;
+        width: self.preferred-width;
+        height: 40px;
+        spacing: 10px;
+        visible: Ui.view == 0;
+
+        Group {
+            width: swatches.preferred-width;
+            swatches := HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                for swatch[i] in Ui.swatches: Button {
+                    width: 28px;
+                    height: 36px;
+                    label: swatch.label;
+                    clicked => { Ui.pick-swatch(i); }
+                    // Ring around the selected color.
+                    Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 10px;
+                        border-width: swatch.selected ? 1px : 0px;
+                        border-color: #ffffff;
+                    }
+                    Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 14px;
+                        height: 14px;
+                        border-radius: 7px;
+                        border-width: 1px;
+                        border-color: i == 0 ? transparent : #ffffff59;
+                        background: i == 0 ? @conic-gradient(#ff6b76 0deg, #ff9a5c 72deg, #4fe0a0 144deg, #4cc3ff 216deg, #b992ff 288deg, #ff6b76 360deg) : swatch.fill;
+                    }
+                    if swatch.removable && Ui.wheel-open: Button {
+                        x: 16px;
+                        y: 3px;
+                        width: 13px;
+                        height: 13px;
+                        base: #ffffff;
+                        label: "Remove " + swatch.label;
+                        clicked => { Ui.remove-swatch(i); }
+                        Icon { x: 3px; y: 3px; size: 7px; shape: Icons.close; color: #000000; }
+                    }
+                }
+            }
+        }
+
+        Group {
+            width: 128px;
+            IconButton {
+                x: 4px; y: 2px; size: 36px; width: 40px;
+                label: "Sync app color with wallpaper";
+                shape: Icons.drop;
+                tint: Ui.sync-on ? Ui.accent : Theme.soft;
+                clicked => { Ui.toggle-sync(); }
+            }
+            IconButton { x: 44px; y: 2px; width: 40px; label: "Zoom out"; shape: Icons.minus; tint: Theme.soft; clicked => { Ui.zoom(1); } }
+            IconButton { x: 84px; y: 2px; width: 40px; label: "Zoom in"; shape: Icons.plus; tint: Theme.soft; clicked => { Ui.zoom(-1); } }
+        }
+
+        Button {
+            base: Theme.field;
+            bordered: true;
+            height: 40px;
+            label: "Resolution";
+            width: resolution.preferred-width;
+            clicked => { root.resolution-open = !root.resolution-open; }
+            resolution := HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 10px;
+                Text { text: Ui.resolution-label; color: #ffffff; vertical-alignment: center; }
+                VerticalLayout {
+                    alignment: center;
+                    Icon { size: 14px; shape: root.resolution-open ? Icons.chevron-up : Icons.chevron-down; color: #ffffff; }
+                }
+            }
+        }
+    }
+
+    public function close-menus() { root.resolution-open = false; }
+}
