@@ -1,5 +1,6 @@
 //! The Discover screen: searching the sources and moving through the gallery.
 
+use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -106,19 +107,45 @@ pub(crate) fn restart(app: &Arc<App>, window: &AppWindow) {
     fetch(app, window, if level >= 2 { 3 } else { 2 });
 }
 
-/// Sources limit how often they can be asked (Wallhaven: 45 a minute). Every
-/// request waits here until enough time has passed since the one before.
-fn wait_turn() {
-    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
-    const GAP: Duration = Duration::from_millis(1500);
-    let mut last = LAST.lock().unwrap();
-    if let Some(at) = *last {
-        let ready = at + GAP;
-        if let Some(left) = ready.checked_duration_since(Instant::now()) {
-            thread::sleep(left);
-        }
+/// Wallhaven allows 45 requests a minute; this stays a little under.
+const PER_MINUTE: usize = 40;
+/// Time between requests while the gallery is zoomed in, and zoomed out
+/// (where several pages are asked for at once).
+const GAP_CLOSE: Duration = Duration::from_millis(500);
+const GAP_FAR: Duration = Duration::from_millis(1500);
+
+/// How long the next request has to wait: `gap` after the last one, and never
+/// more than [`PER_MINUTE`] in the last minute.
+fn delay(history: &VecDeque<Instant>, now: Instant, gap: Duration) -> Duration {
+    let after_last = history
+        .back()
+        .map_or(Duration::ZERO, |&at| (at + gap).saturating_duration_since(now));
+    let minute = Duration::from_secs(60);
+    let under_limit = if history.len() >= PER_MINUTE {
+        (history[history.len() - PER_MINUTE] + minute).saturating_duration_since(now)
+    } else {
+        Duration::ZERO
+    };
+    after_last.max(under_limit)
+}
+
+/// Sources limit how often they can be asked. Every request waits here until
+/// it is its turn.
+fn wait_turn(gap: Duration) {
+    static HISTORY: Mutex<VecDeque<Instant>> = Mutex::new(VecDeque::new());
+    let mut history = HISTORY.lock().unwrap();
+    let wait = delay(&history, Instant::now(), gap);
+    if !wait.is_zero() {
+        thread::sleep(wait);
     }
-    *last = Some(Instant::now());
+    let now = Instant::now();
+    history.push_back(now);
+    while history
+        .front()
+        .is_some_and(|&at| now.duration_since(at) > Duration::from_secs(60))
+    {
+        history.pop_front();
+    }
 }
 
 /// Asks every enabled source for the next pages.
@@ -154,6 +181,12 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
         (queries, wanted, amoled)
     };
     let shuffled = app.prefs.lock().unwrap().shuffle;
+    // Zoomed in, the next pages are needed soon and only a few are asked for.
+    let gap = if app.discover.lock().unwrap().level <= 1 {
+        GAP_CLOSE
+    } else {
+        GAP_FAR
+    };
     let (app, weak) = (app.clone(), window.as_weak());
     thread::spawn(move || {
         let (chosen, keys): (Vec<&Source>, _) = {
@@ -180,7 +213,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
                                 let key = keys.get(&source.id).map(String::as_str);
                                 let mut tries = 0;
                                 loop {
-                                    wait_turn();
+                                    wait_turn(gap);
                                     match source.search(&app_ref.http, query, key) {
                                         Ok(mut results) => found.append(&mut results),
                                         // "Too many requests": wait and ask again.
@@ -616,4 +649,33 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             panel::credit_for_result(window, &wallpaper);
         }
     });
+}
+
+#[cfg(test)]
+mod pacing_tests {
+    use super::*;
+
+    #[test]
+    fn requests_keep_their_gap_and_stay_under_the_minute_limit() {
+        let start = Instant::now();
+        let mut history = VecDeque::new();
+        // Nothing asked yet: no wait.
+        assert_eq!(delay(&history, start, GAP_FAR), Duration::ZERO);
+        history.push_back(start);
+        // Zoomed in the gap is short, zoomed out it is long.
+        assert_eq!(delay(&history, start, GAP_CLOSE), GAP_CLOSE);
+        assert_eq!(delay(&history, start, GAP_FAR), GAP_FAR);
+        assert_eq!(delay(&history, start + GAP_CLOSE, GAP_CLOSE), Duration::ZERO);
+        // A full minute of fast requests makes the next one wait for the oldest to expire.
+        let mut busy: VecDeque<Instant> = (0..PER_MINUTE as u64)
+            .map(|n| start + Duration::from_millis(500 * n))
+            .collect();
+        let now = start + Duration::from_millis(500 * PER_MINUTE as u64);
+        assert_eq!(
+            delay(&busy, now, GAP_CLOSE),
+            Duration::from_secs(60) - Duration::from_millis(500 * PER_MINUTE as u64)
+        );
+        busy.pop_front();
+        assert_eq!(delay(&busy, now, GAP_CLOSE), Duration::ZERO);
+    }
 }
