@@ -17,7 +17,6 @@ Made by [renas](https://github.com/renasarenasalt).
 ## Features
 
 - Justified gallery that keeps every wallpaper's aspect ratio, with four zoom levels
-- Four ways to browse: stack, vertical, feed (up to three columns) and list
 - Anime, games, minimalist and all categories, free text search, color filters and an AMOLED switch
 - Automatic monitor detection, with a manual choice of size and screen
 - Preview, download with a credit file, and set as wallpaper

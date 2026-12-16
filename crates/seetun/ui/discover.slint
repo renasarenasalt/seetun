@@ -24,24 +24,15 @@ component Card inherits Rectangle {
     in property <int> index;
     // The pointer is on this card. Then only this card has the bar.
     property <bool> over: touch.has-hover && self.width >= 150px;
-    property <bool> list: Ui.mode == 3;
-    // One wallpaper fills the view: the stack at its closest, or the vertical one.
-    property <bool> closest: Ui.mode == 1 || (Ui.mode == 0 && Ui.level == 0);
-    property <bool> focused: Ui.mode >= 2 ? false : (self.tile.selected || (self.closest && self.tile.opacity > 0.99));
+    property <bool> focused: self.tile.selected || (Ui.level == 0 && self.tile.opacity > 0.99);
     // Zoomed out, the wallpaper under the pointer is the only one with the bar:
-    // the selected one gets it only while the pointer is elsewhere. In the feed
-    // and the list only the one under the pointer has it.
-    property <bool> bar: self.tile.reachable && (self.over || (self.focused && (self.closest ? (Ui.hovered < 0 || Ui.hovered == self.index) : !Ui.pointer-in)));
-    // Width over height of the picture; the list shows it at its own shape.
-    property <float> ratio: self.tile.picture.height > 0 ? self.tile.picture.width / self.tile.picture.height : 1.78;
-    property <length> thumb: min(self.height * self.ratio, 220px);
-    // Zoomed far out, or in the list, the small color chip is used.
-    property <bool> small: Ui.mode == 3 || (Ui.mode == 0 && Ui.level >= 2);
+    // the selected one gets it only while the pointer is elsewhere.
+    property <bool> bar: self.tile.reachable && (self.over || (self.focused && (Ui.level == 0 ? (Ui.hovered < 0 || Ui.hovered == self.index) : !Ui.pointer-in)));
     changed over => {
         if (self.over) { Ui.hovered = self.index; }
         else if (Ui.hovered == self.index) { Ui.hovered = -1; }
     }
-    property <bool> one-row: self.list || self.width >= 300px;
+    property <bool> one-row: self.width >= 300px;
     // Width of the stars and of the four buttons, gaps included.
     property <length> stars: 124px;
     property <length> buttons: 4 * 36px + 3 * 6px;
@@ -55,7 +46,7 @@ component Card inherits Rectangle {
     property <length> press-x;
     property <length> press-y;
     property <bool> dragged;
-    property <length> left: self.list ? self.width - self.bar-width - 16px : max(8px, (self.width - self.bar-width) / 2);
+    property <length> left: max(8px, (self.width - self.bar-width) / 2);
 
     border-radius: Theme.radius;
     background: #1c1c20;
@@ -65,34 +56,10 @@ component Card inherits Rectangle {
     animate x, y, width, height { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
 
     Image {
-        x: 0px;
-        y: 0px;
-        width: root.list ? root.thumb : parent.width;
+        width: 100%;
         height: 100%;
         source: root.tile.picture;
         image-fit: cover; // the card already has the shape of the wallpaper
-    }
-    // The list says what each wallpaper is.
-    if root.list: VerticalLayout {
-        x: root.thumb + 18px;
-        y: 0px;
-        width: max(10px, root.width - root.thumb - 36px - (root.bar ? root.bar-width + 16px : 0px));
-        height: parent.height;
-        alignment: center;
-        spacing: 4px;
-        Text {
-            text: root.tile.title;
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 16px;
-            overflow: elide;
-        }
-        Text {
-            text: root.tile.meta;
-            color: Theme.muted;
-            font-size: 13px;
-            overflow: elide;
-        }
     }
     touch := TouchArea {
         enabled: root.tile.reachable;
@@ -111,11 +78,7 @@ component Card inherits Rectangle {
         }
         moved => {
             if (abs((root.ax - root.press-x) / 1px) + abs((root.ay - root.press-y) / 1px) > 8) { root.dragged = true; }
-            if (root.dragged && Ui.mode >= 2) {
-                // Feed and list follow the pointer.
-                Ui.scroll-by(root.anchor-y - root.ay);
-                root.anchor-y = root.ay;
-            } else if (root.dragged) {
+            if (root.dragged) {
                 if (abs((root.ax - root.anchor-x) / 1px) >= clamp(root.width / 1px, 70, 240)) {
                     Ui.step(0, root.ax > root.anchor-x ? -1 : 1);
                     root.anchor-x = root.ax;
@@ -131,7 +94,7 @@ component Card inherits Rectangle {
         // Built only for the selected card: hundreds of idle cards must stay cheap.
         if root.bar: Rectangle {
             height: root.one-row ? 36px : 78px;
-            y: root.list ? (parent.height - self.height) / 2 : parent.height - self.height - 10px;
+            y: parent.height - self.height - 10px;
             Stars {
                 large: true;
                 x: root.left + (root.one-row ? 0px : (root.buttons - self.width) / 2);
@@ -160,11 +123,11 @@ component Card inherits Rectangle {
         border-color: Ui.accent;
     }
     if root.tile.reachable && root.tile.hex != "": ColorChip {
-        x: root.small ? 5px : 10px;
+        x: Ui.level < 2 ? 10px : 5px;
         y: self.x;
-        large: !root.small;
-        flat: root.small;
-        compact: Ui.mode == 3 || (Ui.mode == 0 && Ui.level >= 3);
+        large: Ui.level < 2;
+        flat: Ui.level >= 2;
+        compact: Ui.level >= 3;
         hex: root.tile.hex;
         dot: root.tile.dot;
         copy => { Ui.copy-color(self.hex); }
@@ -198,11 +161,6 @@ export component Discover inherits Rectangle {
             }
         }
         moved => {
-            if (Ui.mode >= 2) {
-                Ui.scroll-by(self.anchor-y - self.mouse-y);
-                self.anchor-y = self.mouse-y;
-                return;
-            }
             if (abs((self.mouse-x - self.anchor-x) / 1px) >= 200) {
                 Ui.step(0, self.mouse-x > self.anchor-x ? -1 : 1);
                 self.anchor-x = self.mouse-x;
@@ -213,11 +171,6 @@ export component Discover inherits Rectangle {
             }
         }
         scroll-event(event) => {
-            if (Ui.mode >= 2 && !event.modifiers.control) {
-                // Feed and list scroll with the wheel, as far as it turns.
-                Ui.scroll-by(-event.delta-y);
-                return accept;
-            }
             root.wheel-x += event.delta-x;
             root.wheel-y += event.delta-y;
             // One step for each notch of the wheel.
@@ -258,10 +211,9 @@ export component Discover inherits Rectangle {
     }
 
     // Welcome message, editable with a click.
-    if Ui.at-top && (Ui.mode != 0 || Ui.level < 3): Rectangle {
+    if Ui.at-top && Ui.level < 3: Rectangle {
         x: root.covered + 12px;
-        y: 20px - Ui.scroll-y;
-        animate y { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        y: 20px;
         width: min(400px, root.width / 2 - 70px);
         height: 90px;
         if !root.editing: Button {
@@ -326,33 +278,6 @@ export component Discover inherits Rectangle {
             x: parent.width - 32px; y: 47px; size: 32px; label: "Cancel"; shape: Icons.close;
             base: Theme.field; bordered: true;
             clicked => { root.editing = false; }
-        }
-    }
-
-    // How the wallpapers are laid out: stack, vertical, feed and list.
-    Rectangle {
-        x: root.width - self.width - 14px;
-        y: 12px;
-        width: 4 * 36px + 12px;
-        height: 40px;
-        border-radius: 20px;
-        border-width: 1px;
-        border-color: Theme.line;
-        background: Theme.field.with-alpha(0.92);
-        for shape[i] in [Icons.view-stack, Icons.view-vertical, Icons.view-feed, Icons.view-list]: Rectangle {
-            x: 6px + i * 36px;
-            y: 2px;
-            width: 36px;
-            height: 36px;
-            border-radius: 18px;
-            background: Ui.mode == i ? Ui.accent.with-alpha(0.22) : transparent;
-            IconButton {
-                size: 36px;
-                label: i == 0 ? "Stack" : i == 1 ? "Vertical" : i == 2 ? "Feed" : "List";
-                shape: shape;
-                tint: Ui.mode == i ? Ui.accent : Theme.soft;
-                clicked => { Ui.set-mode(i); }
-            }
         }
     }
 
