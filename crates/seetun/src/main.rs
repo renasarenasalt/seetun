@@ -238,12 +238,40 @@ fn frame(window: &AppWindow) {
             }
         }
     });
-    ui.on_window_close(move || {
+    ui.on_window_close({
+        let weak = weak.clone();
+        move || {
+            if let Some(window) = weak.upgrade() {
+                let _ = window.hide();
+            }
+        }
+    });
+    round_corners(&weak);
+}
+
+/// A window without the system frame is a plain rectangle. Windows 11 rounds
+/// the corners of a frameless window, and gives it a shadow, only when asked.
+/// The window exists once the program is running, so this waits a moment.
+#[cfg(windows)]
+fn round_corners(weak: &slint::Weak<AppWindow>) {
+    use slint::winit_030::{
+        winit::platform::windows::{CornerPreference, WindowExtWindows},
+        WinitWindowAccessor,
+    };
+
+    let weak = weak.clone();
+    slint::Timer::single_shot(std::time::Duration::from_millis(150), move || {
         if let Some(window) = weak.upgrade() {
-            let _ = window.hide();
+            window.window().with_winit_window(|w| {
+                w.set_undecorated_shadow(true);
+                w.set_corner_preference(CornerPreference::Round);
+            });
         }
     });
 }
+
+#[cfg(not(windows))]
+fn round_corners(_: &slint::Weak<AppWindow>) {}
 
 /// Images dragged from the file manager onto the window go into Downloads.
 fn drop_files(window: &AppWindow, app: &Arc<App>) {
