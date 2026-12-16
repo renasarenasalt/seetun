@@ -17,9 +17,8 @@ component FileCard inherits Rectangle {
     property <bool> hovered: touch.has-hover || chip-hover.has-hover;
     property <bool> one-row: self.width >= 270px;
     property <bool> dragging;
-    property <length> cursor: self.width / 2;
     property <length> bar-width: self.one-row ? 98px + 4px + 132px : 132px;
-    property <length> bar-left: max(6px, min(self.width - self.bar-width - 6px, self.cursor - self.bar-width / 2));
+    property <length> bar-left: max(6px, (self.width - self.bar-width) / 2);
 
     border-radius: Theme.radius;
     background: #1c1c20;
@@ -46,7 +45,6 @@ component FileCard inherits Rectangle {
             }
         }
         pointer-event(event) => {
-            if (event.kind == PointerEventKind.move && !root.dragging) { root.cursor = self.mouse-x; }
             if (event.kind == PointerEventKind.up && root.dragging) {
                 root.dragging = false;
                 Ui.drop-file(root.index, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);

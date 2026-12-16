@@ -36,8 +36,6 @@ component Card inherits Rectangle {
     // Width of the stars and of the four buttons, gaps included.
     property <length> stars: 124px;
     property <length> buttons: 4 * 36px + 3 * 6px;
-    // Where the pointer last was along the card: the bar follows it.
-    property <length> cursor: self.width / 2;
     property <length> bar-width: self.one-row ? self.stars + 6px + self.buttons : self.buttons;
     // Dragging the gallery with the mouse: one step each time the pointer has
     // moved about one wallpaper. Measured on the window, as the cards move.
@@ -48,7 +46,7 @@ component Card inherits Rectangle {
     property <length> press-x;
     property <length> press-y;
     property <bool> dragged;
-    property <length> left: max(8px, min(self.width - self.bar-width - 8px, self.cursor - self.bar-width / 2));
+    property <length> left: max(8px, (self.width - self.bar-width) / 2);
 
     border-radius: Theme.radius;
     background: #1c1c20;
@@ -70,7 +68,6 @@ component Card inherits Rectangle {
             if (!root.dragged) { Ui.pick-tile(root.index); }
         }
         pointer-event(event) => {
-            if (event.kind == PointerEventKind.move) { root.cursor = self.mouse-x; }
             if (event.kind == PointerEventKind.down) {
                 root.anchor-x = root.ax;
                 root.anchor-y = root.ay;
@@ -93,7 +90,7 @@ component Card inherits Rectangle {
             }
         }
 
-        // The bar follows the pointer along the photo.
+        // The bar stays centered along the bottom of the photo.
         // Built only for the selected card: hundreds of idle cards must stay cheap.
         if root.bar: Rectangle {
             height: root.one-row ? 36px : 78px;
