@@ -28,6 +28,8 @@ pub struct Place {
 }
 
 const PEEK: f32 = 0.28;
+/// Space kept above and below the rows in view.
+const EDGE: f32 = 8.0;
 
 /// Rows in view at a zoom level.
 pub fn visible_rows(level: usize) -> usize {
@@ -91,9 +93,6 @@ pub fn layout(ratios: &[f32], level: usize, row: usize, col: usize, width: f32, 
     let (cols, visible, gap) = LEVELS[level.min(MAX_LEVEL) - 1];
     let total_rows = rows(count);
     let first_col = col.saturating_sub((cols - 1) / 2).min(ROW - cols);
-    let first_row = row
-        .saturating_sub((visible - 1) / 2)
-        .min(total_rows.saturating_sub(visible));
     // Every row is justified from the real shape of the wallpapers in view.
     let heights: Vec<f32> = (0..total_rows)
         .map(|r| {
@@ -101,10 +100,19 @@ pub fn layout(ratios: &[f32], level: usize, row: usize, col: usize, width: f32, 
             ((width - 2.0 * MARGIN - (cols - 1) as f32 * gap) / sum).max(1.0)
         })
         .collect();
-    let shown_rows = visible.min(total_rows);
-    let total: f32 =
-        heights.iter().skip(first_row).take(shown_rows).sum::<f32>() + shown_rows.saturating_sub(1) as f32 * gap;
-    let top = (height - total) / 2.0;
+    // Tall wallpapers make rows taller than the window allows: show only as
+    // many rows as really fit, keeping the chosen one in view and nothing cut.
+    let room = (height - 2.0 * EDGE).max(1.0);
+    let mut visible = visible.min(total_rows);
+    let (first_row, total) = loop {
+        let first = row.saturating_sub((visible - 1) / 2).min(total_rows - visible);
+        let used: f32 = heights[first..first + visible].iter().sum::<f32>() + (visible - 1) as f32 * gap;
+        if used <= room || visible == 1 {
+            break (first, used);
+        }
+        visible -= 1;
+    };
+    let top = ((height - total) / 2.0).max(EDGE.min(height / 2.0));
     // Position of row `r`, counted from the first row in view.
     let row_y = |r: usize| {
         let between: f32 = heights[r.min(first_row)..r.max(first_row)]
@@ -205,6 +213,21 @@ mod tests {
         assert_eq!(first.opacity, 1.0);
         assert_eq!(places[3].opacity, PEEK); // next to the view
         assert_eq!(places[5].opacity, 0.0);
+    }
+
+    #[test]
+    fn far_zoom_with_tall_wallpapers_never_cuts_the_rows_in_view() {
+        let ratios = vec![0.7; 90];
+        for row in [0, 4, 9] {
+            let places = layout(&ratios, 3, row, 4, 1200.0, 740.0);
+            let shown: Vec<_> = places.iter().filter(|p| p.opacity == 1.0).collect();
+            assert!(!shown.is_empty());
+            for p in &shown {
+                assert!(p.y >= 0.0 && p.y + p.h <= 740.0, "row {row}: {p:?}");
+            }
+            let me = places[row * ROW + 4];
+            assert_eq!(me.opacity, 1.0, "the chosen one stays in view");
+        }
     }
 
     #[test]
