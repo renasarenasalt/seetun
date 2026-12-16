@@ -35,6 +35,8 @@ pub struct Prefs {
     #[serde(rename = "mark")]
     pub logo: usize,
     pub resolution: usize,
+    /// How Discover lays the results out: 0 stack, 1 vertical, 2 feed, 3 list.
+    pub view: usize,
     /// Screen changed by "set as wallpaper": 0 is all of them.
     pub display: usize,
     pub pages: Vec<String>,
@@ -71,6 +73,7 @@ impl Default for Prefs {
             manual_folder: false,
             logo: 0,
             resolution: 0,
+            view: 0,
             display: 1,
             pages: Vec::new(),
         }

@@ -159,6 +159,159 @@ pub fn layout(ratios: &[f32], level: usize, row: usize, col: usize, width: f32, 
         .collect()
 }
 
+/// The four ways to lay the results out.
+pub const STACK: usize = 0;
+pub const VERTICAL: usize = 1;
+pub const FEED: usize = 2;
+pub const LIST: usize = 3;
+pub const MODES: usize = 4;
+
+/// Most columns of the feed.
+pub const MAX_COLUMNS: usize = 3;
+const FLOW_SIDE: f32 = 40.0;
+const FLOW_GAP: f32 = 14.0;
+/// Room above the first wallpaper of a feed or list, for the welcome message.
+const FLOW_TOP: f32 = 112.0;
+const FLOW_TAIL: f32 = 60.0;
+/// Pictures this far outside the view are still placed, not drawn.
+const OVERSCAN: f32 = 80.0;
+/// Height of a row of the list, and the space between rows.
+pub const LIST_ROW: f32 = 92.0;
+const LIST_GAP: f32 = 10.0;
+const LIST_SIDE: f32 = 24.0;
+
+/// Wallpapers that scroll: the places, the scroll position kept inside the
+/// content, the height of the content and the first wallpaper in view.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Flow {
+    pub places: Vec<Place>,
+    pub scroll: f32,
+    pub content: f32,
+    pub top: usize,
+}
+
+/// Turns raw boxes (`x, y, w, h` on the whole content) into a [`Flow`] for a
+/// view `height` tall. `focus` asks to scroll that wallpaper near the top.
+fn flow(raw: &[(f32, f32, f32, f32)], content: f32, scroll: f32, focus: Option<usize>, height: f32) -> Flow {
+    let wanted = focus.and_then(|i| raw.get(i)).map_or(scroll, |b| b.1 - 90.0);
+    let scroll = wanted.clamp(0.0, (content - height).max(0.0));
+    let places = raw
+        .iter()
+        .map(|&(x, y, w, h)| {
+            let y = y - scroll;
+            let shown = y + h > -OVERSCAN && y < height + OVERSCAN;
+            Place {
+                x,
+                y,
+                w,
+                h,
+                opacity: if shown { 1.0 } else { 0.0 },
+            }
+        })
+        .collect();
+    // The highest wallpaper that still shows below the top edge.
+    let top = raw
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| b.1 + b.3 > scroll + 10.0)
+        .min_by(|a, b| a.1 .1.total_cmp(&b.1 .1))
+        .map_or(0, |(i, _)| i);
+    Flow {
+        places,
+        scroll,
+        content,
+        top,
+    }
+}
+
+/// A feed like Pinterest: up to [`MAX_COLUMNS`] columns, each wallpaper keeps
+/// its shape and goes under the shortest column.
+pub fn feed(ratios: &[f32], columns: usize, scroll: f32, focus: Option<usize>, width: f32, height: f32) -> Flow {
+    let columns = columns.clamp(1, MAX_COLUMNS);
+    let size = ((width - 2.0 * FLOW_SIDE - (columns - 1) as f32 * FLOW_GAP) / columns as f32).max(40.0);
+    let mut bottoms = vec![FLOW_TOP; columns];
+    let raw: Vec<_> = ratios
+        .iter()
+        .map(|ratio| {
+            let column = (0..columns)
+                .min_by(|&a, &b| bottoms[a].total_cmp(&bottoms[b]))
+                .unwrap_or(0);
+            let h = size / ratio;
+            let at = (FLOW_SIDE + column as f32 * (size + FLOW_GAP), bottoms[column], size, h);
+            bottoms[column] += h + FLOW_GAP;
+            at
+        })
+        .collect();
+    let content = if raw.is_empty() {
+        0.0
+    } else {
+        bottoms.iter().copied().fold(0.0, f32::max) - FLOW_GAP + FLOW_TAIL
+    };
+    flow(&raw, content, scroll, focus, height)
+}
+
+/// One wallpaper per row, full width, with room for its details.
+pub fn list(count: usize, scroll: f32, focus: Option<usize>, width: f32, height: f32) -> Flow {
+    let raw: Vec<_> = (0..count)
+        .map(|i| {
+            (
+                LIST_SIDE,
+                FLOW_TOP + i as f32 * (LIST_ROW + LIST_GAP),
+                (width - 2.0 * LIST_SIDE).max(100.0),
+                LIST_ROW,
+            )
+        })
+        .collect();
+    let content = if count == 0 {
+        0.0
+    } else {
+        FLOW_TOP + count as f32 * (LIST_ROW + LIST_GAP) - LIST_GAP + FLOW_TAIL
+    };
+    flow(&raw, content, scroll, focus, height)
+}
+
+/// One wallpaper in the middle, the one before it above and the next one
+/// below. `index` is the position in the whole list of results.
+pub fn vertical(ratios: &[f32], index: usize, width: f32, height: f32) -> Vec<Place> {
+    let count = ratios.len();
+    if count == 0 {
+        return Vec::new();
+    }
+    let index = index.min(count - 1);
+    let size = |i: usize| {
+        let w = (0.62 * height * ratios[i]).min(0.72 * width);
+        (w, w / ratios[i])
+    };
+    let (_, here) = size(index);
+    let middle = height / 2.0;
+    let gap = 16.0;
+    let mut places = vec![Place::default(); count];
+    for (i, place) in places.iter_mut().enumerate() {
+        let (w, h) = size(i);
+        place.x = (width - w) / 2.0;
+        place.w = w;
+        place.h = h;
+        place.opacity = match i.abs_diff(index) {
+            0 => 1.0,
+            1 => PEEK,
+            _ => 0.0,
+        };
+    }
+    places[index].y = middle - here / 2.0;
+    // Away from the middle, each one sits a gap beyond the one before it.
+    let mut edge = middle + here / 2.0;
+    for place in places.iter_mut().skip(index + 1) {
+        place.y = edge + gap;
+        edge = place.y + place.h;
+    }
+    let mut edge = middle - here / 2.0;
+    for place in places.iter_mut().take(index).rev() {
+        place.y = edge - gap - place.h;
+        edge = place.y;
+    }
+    places
+}
+
 /// Rows of equal height for the library, each wallpaper keeping its width.
 /// `order` lists indexes into `ratios` in the order to show. Returns a place
 /// for every index (hidden ones stay empty) and the total height.
@@ -231,6 +384,50 @@ mod tests {
             let me = places[row * ROW + 4];
             assert_eq!(me.opacity, 1.0, "the chosen one stays in view");
         }
+    }
+
+    #[test]
+    fn the_feed_fills_the_shortest_column_and_scrolls_inside_its_content() {
+        let ratios = vec![1.0, 0.5, 2.0, 1.0, 1.0, 1.0];
+        let flow = feed(&ratios, 3, 99999.0, None, 1200.0, 700.0);
+        // Three columns of equal width, none wider than the window.
+        let widths: Vec<f32> = flow.places.iter().map(|p| p.w).collect();
+        assert!(widths.iter().all(|w| (w - widths[0]).abs() < 0.01));
+        let columns: std::collections::BTreeSet<i32> = flow.places.iter().map(|p| p.x as i32).collect();
+        assert_eq!(columns.len(), 3);
+        // The fourth goes under the shortest column (the third one, 2:1).
+        assert_eq!(flow.places[3].x, flow.places[2].x);
+        // Scrolling far stops at the end of the content.
+        assert!((flow.scroll - (flow.content - 700.0).max(0.0)).abs() < 0.01);
+        // Hidden ones are not drawn.
+        let far = feed(&vec![1.0; 60], 2, 0.0, None, 1200.0, 700.0);
+        assert_eq!(far.places[0].opacity, 1.0);
+        assert_eq!(far.places[59].opacity, 0.0);
+        // One column when asked for more than the maximum is still three at most.
+        assert_eq!(
+            feed(&ratios, 9, 0.0, None, 1200.0, 700.0).places[2].x as i32,
+            flow.places[2].x as i32
+        );
+    }
+
+    #[test]
+    fn focusing_scrolls_a_wallpaper_near_the_top() {
+        let flow = list(40, 0.0, Some(20), 1000.0, 700.0);
+        assert!((flow.places[20].y - 90.0).abs() < 0.01);
+        assert_eq!(flow.top, 19);
+    }
+
+    #[test]
+    fn the_vertical_stack_keeps_the_chosen_one_in_the_middle() {
+        let ratios = vec![16.0 / 9.0, 0.7, 1.5, 2.0];
+        let places = vertical(&ratios, 1, 1200.0, 700.0);
+        let me = places[1];
+        assert!((me.y + me.h / 2.0 - 350.0).abs() < 0.01);
+        assert_eq!(me.opacity, 1.0);
+        assert!(places[0].y + places[0].h < me.y);
+        assert!(places[2].y > me.y + me.h);
+        assert_eq!(places[2].opacity, PEEK);
+        assert_eq!(places[3].opacity, 0.0);
     }
 
     #[test]
