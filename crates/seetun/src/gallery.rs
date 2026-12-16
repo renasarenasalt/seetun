@@ -90,6 +90,9 @@ pub fn layout(ratios: &[f32], level: usize, row: usize, col: usize, width: f32, 
             .collect();
     }
 
+    if count == 0 {
+        return Vec::new();
+    }
     let (cols, visible, gap) = LEVELS[level.min(MAX_LEVEL) - 1];
     let total_rows = rows(count);
     let first_col = col.saturating_sub((cols - 1) / 2).min(ROW - cols);
@@ -227,6 +230,13 @@ mod tests {
             }
             let me = places[row * ROW + 4];
             assert_eq!(me.opacity, 1.0, "the chosen one stays in view");
+        }
+    }
+
+    #[test]
+    fn no_results_means_no_places_at_any_zoom() {
+        for level in 0..=MAX_LEVEL {
+            assert!(layout(&[], level, 0, 1, 1200.0, 740.0).is_empty());
         }
     }
 
