@@ -35,6 +35,16 @@ jobs:
           if (-not (Get-Command seetun -ErrorAction SilentlyContinue)) { throw 'not on PATH' }
           Get-Content uninstall.ps1 -Raw | Invoke-Expression
           if (Test-Path "$env:LOCALAPPDATA\Programs\Seetun") { throw 'not removed' }
+      # Starts the built program and checks that it is still running after a
+      # few seconds: a crash on startup would otherwise go unnoticed.
+      - name: Start the program
+        shell: powershell
+        run: |
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'smoke'
+          $process = Start-Process -FilePath (Resolve-Path target/release/seetun.exe) -PassThru
+          Start-Sleep -Seconds 15
+          if ($process.HasExited) { throw "The program closed by itself, exit code $($process.ExitCode)" }
+          Stop-Process -Id $process.Id -Force
       - uses: actions/upload-artifact@v4
         with:
           name: seetun-windows

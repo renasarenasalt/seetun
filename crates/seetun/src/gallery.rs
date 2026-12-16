@@ -438,6 +438,23 @@ mod tests {
     }
 
     #[test]
+    fn every_zoom_survives_any_selection_size_and_window() {
+        let shapes = [1.78, 0.56, 2.4, 1.0, 0.3, 4.0, 1.5];
+        for count in 0..=40 {
+            let ratios: Vec<f32> = (0..count).map(|i| shapes[i % shapes.len()]).collect();
+            for level in 0..=MAX_LEVEL {
+                for (row, col) in [(0, 0), (0, 1), (2, 4), (5, 8), (9, 3), (99, 99)] {
+                    for (width, height) in [(1200.0, 740.0), (300.0, 200.0), (1900.0, 1000.0), (50.0, 20.0)] {
+                        let places = layout(&ratios, level, row, col, width, height);
+                        assert_eq!(places.len(), count);
+                        assert!(places.iter().all(|p| p.x.is_finite() && p.y.is_finite() && p.h > 0.0));
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn positions_stay_inside_the_results() {
         assert_eq!(clamp(9, 9, 0), (0, 0));
         assert_eq!(clamp(9, 9, 12), (1, 2));
