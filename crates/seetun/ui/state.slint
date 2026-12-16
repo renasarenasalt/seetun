@@ -14,6 +14,9 @@ export struct Tile {
     dot: color,
     stars: int,
     selected: bool,
+    // Shown in the list: size, and where it comes from.
+    title: string,
+    meta: string,
 }
 
 // One file in the Library or in Favorites.
@@ -84,6 +87,10 @@ export global Ui {
     // Discover
     in property <[Tile]> tiles;
     in property <int> level: 1;
+    // 0 stack, 1 vertical, 2 feed, 3 list.
+    in-out property <int> mode: 0;
+    // How far the feed or list is scrolled.
+    in property <length> scroll-y;
     // Card under the pointer in Discover, or -1.
     in-out property <int> hovered: -1;
     // The pointer is somewhere over the gallery, gaps between wallpapers included.
@@ -157,6 +164,8 @@ export global Ui {
     callback toggle-sync();
     callback toggle-amoled();
     callback zoom(int);
+    callback set-mode(int);
+    callback scroll-by(length);
     callback pick-resolution(int);
 
     callback gallery-size(length, length);

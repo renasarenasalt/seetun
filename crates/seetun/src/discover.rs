@@ -19,6 +19,16 @@ pub struct State {
     pub row: usize,
     pub col: usize,
     pub level: usize,
+    /// Layout of the results: see `gallery::STACK` and the others.
+    pub mode: usize,
+    /// Feed and list: how far they are scrolled, the height of their content,
+    /// the first wallpaper in view and one to bring into view on the next draw.
+    pub scroll: f32,
+    content: f32,
+    top: usize,
+    focus: Option<usize>,
+    /// Columns of the feed.
+    pub columns: usize,
     /// Size of the gallery on screen.
     size: (f32, f32),
     pub category: usize,
@@ -39,6 +49,12 @@ impl Default for State {
             row: 0,
             col: 1,
             level: 1,
+            mode: gallery::STACK,
+            scroll: 0.0,
+            content: 0.0,
+            top: 0,
+            focus: None,
+            columns: gallery::MAX_COLUMNS,
             size: (1200.0, 740.0),
             category: 3, // All
             color: String::new(),
@@ -70,6 +86,9 @@ fn shuffle(list: &mut [Wallpaper]) {
 
 /// The welcome screen.
 pub(crate) fn start(app: &Arc<App>, window: &AppWindow) {
+    let mode = app.prefs.lock().unwrap().view.min(gallery::MODES - 1);
+    app.discover.lock().unwrap().mode = mode;
+    window.global::<Ui>().set_mode(mode as i32);
     window
         .global::<Ui>()
         .set_tiles(ModelRc::new(VecModel::<Tile>::default()));
@@ -88,6 +107,8 @@ pub(crate) fn restart(app: &Arc<App>, window: &AppWindow) {
         state.results.clear();
         state.row = 0;
         state.col = 1;
+        state.scroll = 0.0;
+        state.focus = None;
         state.loading = false;
         state.exhausted = offline;
         // Start on a different page when shuffling an empty search.
@@ -103,7 +124,8 @@ pub(crate) fn restart(app: &Arc<App>, window: &AppWindow) {
     window.global::<Ui>().set_notice(notice.into());
     render(app, window);
     let level = app.discover.lock().unwrap().level;
-    fetch(app, window, if level >= 2 { 3 } else { 2 });
+    let mode = app.discover.lock().unwrap().mode;
+    fetch(app, window, if level >= 2 || mode >= gallery::FEED { 3 } else { 2 });
 }
 
 /// Sources limit how often they can be asked (Wallhaven: 45 a minute). Every
@@ -377,9 +399,28 @@ pub(crate) fn render(app: &App, window: &AppWindow) {
     let ratings = app.prefs.lock().unwrap().ratings.clone();
     let ui = window.global::<Ui>();
     let (tiles, moves, selected) = {
-        let state = app.discover.lock().unwrap();
+        let mut state = app.discover.lock().unwrap();
         let ratios: Vec<f32> = state.results.iter().map(shape).collect();
-        let places = gallery::layout(&ratios, state.level, state.row, state.col, state.size.0, state.size.1);
+        let (width, height) = state.size;
+        let count = state.results.len();
+        let chosen = state.row * ROW + state.col;
+        let mode = state.mode;
+        let places = match mode {
+            gallery::VERTICAL => gallery::vertical(&ratios, chosen, width, height),
+            gallery::FEED | gallery::LIST => {
+                let focus = state.focus.take();
+                let flow = if mode == gallery::FEED {
+                    gallery::feed(&ratios, state.columns, state.scroll, focus, width, height)
+                } else {
+                    gallery::list(count, state.scroll, focus, width, height)
+                };
+                state.scroll = flow.scroll;
+                state.content = flow.content;
+                state.top = flow.top;
+                flow.places
+            }
+            _ => gallery::layout(&ratios, state.level, state.row, state.col, width, height),
+        };
         let tiles: Vec<Tile> = state
             .results
             .iter()
@@ -387,6 +428,16 @@ pub(crate) fn render(app: &App, window: &AppWindow) {
             .enumerate()
             .map(|(i, (wallpaper, place))| {
                 let picture = pictures::cached(&wallpaper.preview_url);
+                let size = if wallpaper.width > 0 && wallpaper.height > 0 {
+                    format!("{} \u{d7} {}", wallpaper.width, wallpaper.height)
+                } else {
+                    "Size unknown".to_string()
+                };
+                let meta = if wallpaper.author.is_empty() {
+                    wallpaper.source_name.clone()
+                } else {
+                    format!("{} \u{b7} {}", wallpaper.source_name, wallpaper.author)
+                };
                 Tile {
                     picture: picture.as_ref().map(|p| p.image.clone()).unwrap_or_default(),
                     x: place.x,
@@ -398,32 +449,39 @@ pub(crate) fn render(app: &App, window: &AppWindow) {
                     hex: picture.as_ref().map(|p| p.hex.as_str().into()).unwrap_or_default(),
                     dot: picture.as_ref().map(|p| p.color).unwrap_or_default(),
                     stars: ratings.get(&library::file_name(wallpaper)).copied().unwrap_or(0).into(),
-                    selected: i == state.row * ROW + state.col && state.level > 0,
+                    selected: i == chosen && mode == gallery::STACK && state.level > 0,
+                    title: size.into(),
+                    meta: meta.into(),
                 }
             })
             .collect();
-        let count = state.results.len();
         let in_row = count.saturating_sub(state.row * ROW).min(ROW);
-        let moves = (
-            state.row > 0,
-            state.row + 1 < gallery::rows(count),
-            state.col > 0,
-            state.col + 1 < in_row,
-            state.row == 0,
-            state.level as i32,
-        );
-        let selected = state
-            .results
-            .get(state.row * ROW + state.col)
-            .map(|w| w.preview_url.clone());
+        let moves = match mode {
+            gallery::VERTICAL => (chosen > 0, chosen + 1 < count, false, false, chosen == 0),
+            gallery::FEED | gallery::LIST => (false, false, false, false, state.scroll < 110.0),
+            _ => (
+                state.row > 0,
+                state.row + 1 < gallery::rows(count),
+                state.col > 0,
+                state.col + 1 < in_row,
+                state.row == 0,
+            ),
+        };
+        let moves = (moves, state.level as i32, mode as i32, state.scroll);
+        let selected = (mode < gallery::FEED)
+            .then(|| state.results.get(chosen).map(|w| w.preview_url.clone()))
+            .flatten();
         (tiles, moves, selected)
     };
-    ui.set_can_up(moves.0);
-    ui.set_can_down(moves.1);
-    ui.set_can_left(moves.2);
-    ui.set_can_right(moves.3);
-    ui.set_at_top(moves.4);
-    ui.set_level(moves.5);
+    let (arrows, level, mode, scroll) = moves;
+    ui.set_can_up(arrows.0);
+    ui.set_can_down(arrows.1);
+    ui.set_can_left(arrows.2);
+    ui.set_can_right(arrows.3);
+    ui.set_at_top(arrows.4);
+    ui.set_level(level);
+    ui.set_mode(mode);
+    ui.set_scroll_y(scroll);
     panel::follow_color(app, window, selected.as_deref());
 
     let current = ui.get_tiles();
@@ -448,15 +506,32 @@ pub(crate) fn render(app: &App, window: &AppWindow) {
 fn more_if_needed(app: &Arc<App>, window: &AppWindow) {
     let (near_end, pages) = {
         let state = app.discover.lock().unwrap();
-        let visible = gallery::visible_rows(state.level);
-        (
-            state.row + visible + 2 >= gallery::rows(state.results.len()),
-            state.level.max(1) as u32,
-        )
+        match state.mode {
+            gallery::STACK => {
+                let visible = gallery::visible_rows(state.level);
+                (
+                    state.row + visible + 2 >= gallery::rows(state.results.len()),
+                    state.level.max(1) as u32,
+                )
+            }
+            gallery::VERTICAL => (state.row + 3 >= gallery::rows(state.results.len()), 2),
+            // Feed and list: less than three screens left to scroll.
+            _ => (state.scroll + 3.0 * state.size.1 >= state.content, 2),
+        }
     };
     if near_end {
         fetch(app, window, pages);
     }
+}
+
+/// Scrolls the feed or the list.
+fn scroll_by(app: &Arc<App>, window: &AppWindow, by: f32) {
+    {
+        let mut state = app.discover.lock().unwrap();
+        state.scroll = (state.scroll + by).max(0.0);
+    }
+    render(app, window);
+    more_if_needed(app, window);
 }
 
 /// Moves the selection, asking for more results when the end gets close.
@@ -531,21 +606,88 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
 
     on!(on_step, |app, window, rows, cols| {
-        let (row, col) = {
-            let state = app.discover.lock().unwrap();
-            (
-                state.row.saturating_add_signed(rows as isize),
-                state.col.saturating_add_signed(cols as isize),
-            )
-        };
-        go_to(app, window, row, col);
+        let mode = app.discover.lock().unwrap().mode;
+        match mode {
+            gallery::FEED | gallery::LIST => {
+                let by = if mode == gallery::FEED {
+                    280.0
+                } else {
+                    gallery::LIST_ROW * 2.0
+                };
+                scroll_by(app, window, rows as f32 * by);
+            }
+            gallery::VERTICAL => {
+                // One line of wallpapers: next and previous, whichever way it is asked.
+                let (row, col) = {
+                    let state = app.discover.lock().unwrap();
+                    let at = (state.row * ROW + state.col).saturating_add_signed((rows + cols) as isize);
+                    (at / ROW, at % ROW)
+                };
+                go_to(app, window, row, col);
+            }
+            _ => {
+                let (row, col) = {
+                    let state = app.discover.lock().unwrap();
+                    (
+                        state.row.saturating_add_signed(rows as isize),
+                        state.col.saturating_add_signed(cols as isize),
+                    )
+                };
+                go_to(app, window, row, col);
+            }
+        }
+    });
+
+    on!(on_scroll_by, |app, window, by| {
+        scroll_by(app, window, by);
     });
 
     on!(on_zoom, |app, window, by| {
         {
             let mut state = app.discover.lock().unwrap();
-            state.level = state.level.saturating_add_signed(by as isize).min(gallery::MAX_LEVEL);
+            match state.mode {
+                // Zooming out puts more columns side by side.
+                gallery::FEED => {
+                    state.columns = state
+                        .columns
+                        .saturating_add_signed(by as isize)
+                        .clamp(1, gallery::MAX_COLUMNS);
+                }
+                gallery::STACK => {
+                    state.level = state.level.saturating_add_signed(by as isize).min(gallery::MAX_LEVEL);
+                }
+                _ => {}
+            }
         }
+        render(app, window);
+        more_if_needed(app, window);
+    });
+
+    on!(on_set_mode, |app, window, mode| {
+        let mode = (mode as usize).min(gallery::MODES - 1);
+        {
+            let mut state = app.discover.lock().unwrap();
+            let before = state.mode;
+            if before == mode {
+                return;
+            }
+            let scrolls = |m: usize| m >= gallery::FEED;
+            if scrolls(before) && !scrolls(mode) {
+                // Back to a view with a selection: the wallpaper at the top.
+                let top = state.top.min(state.results.len().saturating_sub(1));
+                state.row = top / ROW;
+                state.col = top % ROW;
+            }
+            if scrolls(mode) {
+                // Scroll to the selected wallpaper.
+                state.focus = Some(state.row * ROW + state.col);
+            }
+            if mode == gallery::STACK && state.level == 0 {
+                state.level = 1;
+            }
+            state.mode = mode;
+        }
+        app.remember(window, |prefs| prefs.view = mode);
         render(app, window);
         more_if_needed(app, window);
     });
@@ -554,15 +696,35 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_pick_tile, |app, window, index| {
         let index = index as usize;
         let (row, col) = (index / ROW, index % ROW);
-        {
+        let preview = {
             let mut state = app.discover.lock().unwrap();
-            if (state.row, state.col) == (row, col) {
-                state.level = 0;
-            } else if state.level > 1 {
-                state.level = 1;
+            match state.mode {
+                gallery::STACK => {
+                    if (state.row, state.col) == (row, col) {
+                        state.level = 0;
+                    } else if state.level > 1 {
+                        state.level = 1;
+                    }
+                    false
+                }
+                gallery::VERTICAL => (state.row, state.col) == (row, col),
+                // Nothing to select here: a click opens the picture.
+                _ => true,
             }
+        };
+        if preview {
+            if let Some(wallpaper) = result(app, index as i32) {
+                panel::preview(
+                    app,
+                    window,
+                    &wallpaper.preview_url,
+                    &wallpaper.image_url,
+                    Some(wallpaper.clone()),
+                );
+            }
+        } else {
+            go_to(app, window, row, col);
         }
-        go_to(app, window, row, col);
     });
 
     on!(on_rate, |app, window, index, stars| {
