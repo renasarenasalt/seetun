@@ -199,6 +199,43 @@ export component Header inherits Rectangle {
         }
     }
 
+    // Library and Favorites: apply the folder, change where it lives, show it in the file manager.
+    files-tools := HorizontalLayout {
+        x: parent.width - self.width - (Ui.custom-frame ? 150px : 18px) + (1 - self.shown) * (self.width + 24px);
+        y: 8px;
+        width: self.preferred-width;
+        height: 40px;
+        spacing: 10px;
+        property <float> shown: (Ui.view == 1 || Ui.view == 2) ? 1 : 0;
+        animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        visible: self.shown > 0.01;
+
+        Group {
+            width: 128px;
+            IconButton {
+                x: 4px; y: 2px; width: 40px; size: 36px;
+                label: Ui.slideshow && !Ui.manual-mode ? "Set as " + Ui.os-name + " wallpaper folder" : Ui.settings-label;
+                shape: Icons.monitor;
+                tint: Theme.soft;
+                clicked => { Ui.apply-folder(); }
+            }
+            IconButton {
+                x: 44px; y: 2px; width: 40px; size: 36px;
+                label: "Change location";
+                shape: Icons.folder;
+                tint: Theme.soft;
+                clicked => { Ui.change-folder(); }
+            }
+            IconButton {
+                x: 84px; y: 2px; width: 40px; size: 36px;
+                label: "Open in " + Ui.files-app;
+                shape: Icons.external;
+                tint: Theme.soft;
+                clicked => { Ui.open-explorer(); }
+            }
+        }
+    }
+
     public function close-menus() { root.resolution-open = false; }
 
     // Minimize, maximize and close, where a title bar has them.

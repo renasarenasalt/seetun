@@ -305,14 +305,6 @@ export component Collection inherits Rectangle {
                     }
                 }
             }
-            PillButton {
-                height: 40px;
-                shape: Icons.monitor;
-                text: Ui.slideshow && !Ui.manual-mode ? "Set as " + Ui.os-name + " wallpaper folder" : Ui.settings-label;
-                clicked => { Ui.apply-folder(); }
-            }
-            PillButton { height: 40px; text: "Change location"; clicked => { Ui.change-folder(); } }
-            PillButton { height: 40px; text: "Open in " + Ui.files-app; clicked => { Ui.open-explorer(); } }
         }
 
         scroll := Flickable {

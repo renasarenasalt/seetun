@@ -61,8 +61,33 @@ pub fn set_wallpaper(image: &Path, _monitor: Option<&Monitor>) -> Result<()> {
     Ok(())
 }
 
-pub fn set_slideshow(_folder: &Path) -> Result<()> {
-    bail!("slideshows are not available on macOS: Seetun sets one wallpaper at a time")
+/// Uses a folder as the desktop picture folder, changing every half hour in
+/// random order. The path travels as an argument, never inside the script text.
+pub fn set_slideshow(folder: &Path) -> Result<()> {
+    let path = folder.to_str().context("the folder name is not valid text")?;
+    run(
+        "osascript",
+        &[
+            "-e",
+            "on run argv",
+            "-e",
+            "tell application \"System Events\" to tell every desktop",
+            "-e",
+            "set pictures folder to (POSIX file (item 1 of argv) as alias)",
+            "-e",
+            "set picture rotation to 1",
+            "-e",
+            "set change interval to 1800",
+            "-e",
+            "set random order to true",
+            "-e",
+            "end tell",
+            "-e",
+            "end run",
+            path,
+        ],
+    )?;
+    Ok(())
 }
 
 pub fn open_background_settings() -> Result<()> {

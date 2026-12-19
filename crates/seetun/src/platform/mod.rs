@@ -69,7 +69,7 @@ pub const NAMES: Names = Names {
     os: "macOS",
     files: "Finder",
     startup: "Open at login",
-    slideshow: false,
+    slideshow: true,
     settings: "Open Wallpaper settings",
     settings_hint: "Choose Add Folder, then pick this folder",
 };
