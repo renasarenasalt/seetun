@@ -34,6 +34,12 @@ use crate::prefs::Prefs;
 
 slint::include_modules!();
 
+/// The window of this system: macOS has glass and a native menu bar.
+#[cfg(target_os = "macos")]
+pub(crate) type AppWindow = MacWindow;
+#[cfg(not(target_os = "macos"))]
+pub(crate) type AppWindow = DesktopWindow;
+
 /// Data shared between the window and the background threads.
 ///
 /// Never keep one of the locks while changing the window: a change can call
@@ -117,6 +123,7 @@ fn main() -> Result<()> {
         // Native traffic lights over the top bar, so the bar leaves room for them.
         window.global::<Ui>().set_custom_frame(false);
         window.global::<Ui>().set_inset(72.0);
+        window.global::<Ui>().set_glass(true);
     }
     settings::apply_theme(&window, &config.theme);
 
@@ -150,6 +157,7 @@ fn main() -> Result<()> {
     }
     discover::start(&app, &window);
     panel::check_at_start(&app, &window);
+    finish_mac_window(&window)?;
     window.run()?;
     Ok(())
 }
@@ -189,6 +197,33 @@ fn keep_memory_low(window: &AppWindow) {
     );
     // The timer must keep running as long as the program does.
     std::mem::forget(timer);
+}
+
+/// macOS: once the window exists, glass goes behind it and the traffic lights
+/// are centered on the top bar.
+#[cfg(target_os = "macos")]
+fn finish_mac_window(window: &AppWindow) -> Result<()> {
+    use crate::platform::macos_window;
+
+    // The height of the top bar in the interface.
+    const BAR: f64 = 56.0;
+    window.show()?;
+    if !macos_window::glass(window.window()) {
+        window.global::<Ui>().set_glass(false);
+    }
+    let weak = window.as_weak();
+    window.global::<Ui>().on_lights(move || {
+        if let Some(window) = weak.upgrade() {
+            macos_window::lights(window.window(), BAR);
+        }
+    });
+    macos_window::lights(window.window(), BAR);
+    Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
+fn finish_mac_window(_: &AppWindow) -> Result<()> {
+    Ok(())
 }
 
 /// macOS: the title bar is transparent and the content runs under it, so the

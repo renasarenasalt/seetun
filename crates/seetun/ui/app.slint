@@ -14,21 +14,12 @@ import { ColorWheel, ResolutionMenu, Preview, CreditCard, DropNotice } from "ove
 
 export { Theme, Ui }
 
-export component AppWindow inherits Window {
-    in property <image> app-icon;
-
-    title: "Seetun";
-    no-frame: Ui.custom-frame;
-    icon: root.app-icon;
-    preferred-width: 1280px;
-    preferred-height: 800px;
-    min-width: 1000px;
-    min-height: 640px;
-    background: Theme.background;
-    default-font-family: "Inter";
-    default-font-size: 14px;
+// Everything inside the window, shared by the window of each system.
+component Body inherits Rectangle {
     forward-focus: keys;
 
+    // On macOS the glass shows through; a little of the dark base keeps the text readable.
+    Rectangle { background: Ui.glass ? Theme.background.with-alpha(0.5) : transparent; }
     // Soft light from the top, as in the design.
     Rectangle { background: @linear-gradient(180deg, #ffffff14 0%, #ffffff03 14%, #ffffff00 100%); }
     Rectangle { width: parent.width; height: 260px; background: @radial-gradient(circle, #8a8b8f14 0%, #8a8b8f00 100%); }
@@ -151,4 +142,98 @@ export component AppWindow inherits Window {
         TouchArea { x: 0px; y: parent.height - 8px; width: 8px; height: 8px; mouse-cursor: MouseCursor.nesw-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(7); } } }
         TouchArea { x: parent.width - 8px; y: parent.height - 8px; width: 8px; height: 8px; mouse-cursor: MouseCursor.nwse-resize; pointer-event(e) => { if (e.kind == PointerEventKind.down) { Ui.window-resize(6); } } }
     }
+}
+
+// Windows and Linux.
+export component DesktopWindow inherits Window {
+    in property <image> app-icon;
+
+    title: "Seetun";
+    no-frame: Ui.custom-frame;
+    icon: root.app-icon;
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 1000px;
+    min-height: 640px;
+    background: Theme.background;
+    default-font-family: "Inter";
+    default-font-size: 14px;
+    forward-focus: body;
+
+    body := Body { }
+}
+
+// macOS: glass behind the window and a native menu bar.
+export component MacWindow inherits Window {
+    in property <image> app-icon;
+
+    title: "Seetun";
+    no-frame: false;
+    icon: root.app-icon;
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 1000px;
+    min-height: 640px;
+    background: Ui.glass ? transparent : Theme.background;
+    default-font-family: "Inter";
+    default-font-size: 14px;
+    forward-focus: body;
+
+    changed width => { Ui.lights(); }
+    changed height => { Ui.lights(); }
+
+    MenuBar {
+        Menu {
+            title: "Seetun";
+            MenuItem { role: MenuItemRole.about; title: "About Seetun"; activated => { Ui.open-link("https://github.com/renasarenasalt/seetun"); } }
+            MenuItem { role: MenuItemRole.preferences; title: "Settings..."; activated => { Ui.go(3); } }
+            MenuItem { role: MenuItemRole.quit; title: "Quit Seetun"; activated => { Ui.window-close(); } }
+        }
+        Menu {
+            title: "File";
+            MenuItem { title: "Open Library in Finder"; shortcut: @keys(Control + O); activated => { Ui.open-explorer(); } }
+            MenuItem { title: "Change Library Location..."; activated => { Ui.change-folder(); } }
+            MenuSeparator { }
+            MenuItem { title: "Check for Updates..."; activated => { Ui.check-update(); } }
+            MenuSeparator { }
+            MenuItem { title: "Close Window"; shortcut: @keys(Control + W); activated => { Ui.window-close(); } }
+        }
+        Menu {
+            title: "View";
+            MenuItem { title: "Discover"; shortcut: @keys(Control + "1"); activated => { Ui.go(0); } }
+            MenuItem { title: "Library"; shortcut: @keys(Control + "2"); activated => { Ui.go(1); } }
+            MenuItem { title: "Favorites"; shortcut: @keys(Control + "3"); activated => { Ui.go(2); } }
+            MenuSeparator { }
+            MenuItem { title: "As Stack"; activated => { Ui.set-mode(0); } }
+            MenuItem { title: "As Vertical"; activated => { Ui.set-mode(1); } }
+            MenuItem { title: "As Feed"; activated => { Ui.set-mode(2); } }
+            MenuItem { title: "As List"; activated => { Ui.set-mode(3); } }
+            MenuSeparator { }
+            MenuItem { title: "Smaller Wallpapers"; shortcut: @keys(Control + "-"); activated => { Ui.zoom(1); } }
+            MenuItem { title: "Larger Wallpapers"; shortcut: @keys(Control + "+"); activated => { Ui.zoom(-1); } }
+        }
+        Menu {
+            title: "Wallpaper";
+            MenuItem { title: "Shuffle Now"; shortcut: @keys(Control + R); activated => { Ui.shuffle-now(); } }
+        }
+        Menu {
+            title: "Window";
+            MenuItem { title: "Minimize"; shortcut: @keys(Control + M); activated => { Ui.window-minimize(); } }
+            MenuItem { title: "Zoom"; activated => { Ui.window-maximize(); } }
+        }
+        Menu {
+            title: "Help";
+            MenuItem { title: "Seetun on GitHub"; activated => { Ui.open-link("https://github.com/renasarenasalt/seetun"); } }
+            MenuItem { title: "Report a Problem"; activated => { Ui.open-link("https://github.com/renasarenasalt/seetun/issues"); } }
+        }
+    }
+
+    // Keeps the traffic lights on the top bar when macOS moves them back.
+    Timer {
+        interval: 500ms;
+        running: Ui.glass;
+        triggered => { Ui.lights(); }
+    }
+
+    body := Body { }
 }
