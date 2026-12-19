@@ -155,6 +155,16 @@ export global Ui {
     // Windows and Linux: the window has no frame of its own and the top bar acts
     // as the title bar. macOS keeps its traffic lights and leaves room for them.
     in property <bool> custom-frame: true;
+    // macOS: Liquid Glass shows through the window.
+    in property <bool> glass;
+    // Names the interface uses for the system it runs on.
+    in property <string> os-name: "Windows";
+    in property <string> files-app: "Explorer";
+    in property <string> startup-title: "Start with Windows";
+    in property <string> settings-label: "Open Windows background settings";
+    in property <bool> slideshow: true;
+    // The window changed size: macOS puts the traffic lights back on the top bar.
+    callback lights();
     in property <length> inset: 0px;
     in property <bool> maximized;
     callback window-drag();

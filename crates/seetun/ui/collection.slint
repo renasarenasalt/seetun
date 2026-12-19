@@ -283,7 +283,7 @@ export component Collection inherits Rectangle {
             width: self.preferred-width;
             height: 40px;
             spacing: 8px;
-            Rectangle {
+            if Ui.slideshow: Rectangle {
                 width: modes.preferred-width;
                 border-radius: 20px;
                 border-width: 1px;
@@ -308,11 +308,11 @@ export component Collection inherits Rectangle {
             PillButton {
                 height: 40px;
                 shape: Icons.monitor;
-                text: Ui.manual-mode ? "Open Windows background settings" : "Set as Windows wallpaper folder";
+                text: Ui.slideshow && !Ui.manual-mode ? "Set as " + Ui.os-name + " wallpaper folder" : Ui.settings-label;
                 clicked => { Ui.apply-folder(); }
             }
             PillButton { height: 40px; text: "Change location"; clicked => { Ui.change-folder(); } }
-            PillButton { height: 40px; text: "Open in Explorer"; clicked => { Ui.open-explorer(); } }
+            PillButton { height: 40px; text: "Open in " + Ui.files-app; clicked => { Ui.open-explorer(); } }
         }
 
         scroll := Flickable {

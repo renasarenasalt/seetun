@@ -22,6 +22,8 @@ pub use self::linux::{
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
+pub mod macos_window;
+#[cfg(target_os = "macos")]
 pub use self::macos::{
     already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
     trim_memory,
@@ -36,6 +38,50 @@ pub use unsupported::{
 };
 
 use anyhow::Result;
+
+/// How the interface names things on this system.
+pub struct Names {
+    /// The system, as in "Set as Windows wallpaper folder".
+    pub os: &'static str,
+    /// The file manager.
+    pub files: &'static str,
+    /// Settings title for opening the app at login.
+    pub startup: &'static str,
+    /// Whether a folder can be set as the wallpaper slideshow by Seetun.
+    pub slideshow: bool,
+    /// The button that opens the system's wallpaper settings.
+    pub settings: &'static str,
+    /// What to do there to use the Library folder.
+    pub settings_hint: &'static str,
+}
+
+#[cfg(windows)]
+pub const NAMES: Names = Names {
+    os: "Windows",
+    files: "Explorer",
+    startup: "Start with Windows",
+    slideshow: true,
+    settings: "Open Windows background settings",
+    settings_hint: "Choose Slideshow, then browse to this folder",
+};
+#[cfg(target_os = "macos")]
+pub const NAMES: Names = Names {
+    os: "macOS",
+    files: "Finder",
+    startup: "Open at login",
+    slideshow: false,
+    settings: "Open Wallpaper settings",
+    settings_hint: "Choose Add Folder, then pick this folder",
+};
+#[cfg(not(any(windows, target_os = "macos")))]
+pub const NAMES: Names = Names {
+    os: "Linux",
+    files: "the file manager",
+    startup: "Open at login",
+    slideshow: false,
+    settings: "Open background settings",
+    settings_hint: "Pick this folder as the wallpaper source",
+};
 
 /// Puts text on the clipboard.
 pub fn copy_text(text: &str) -> Result<()> {

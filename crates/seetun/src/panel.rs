@@ -477,6 +477,11 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         ui.set_manual_mode(prefs.manual_folder);
     }
     ui.set_version(env!("CARGO_PKG_VERSION").into());
+    ui.set_os_name(platform::NAMES.os.into());
+    ui.set_files_app(platform::NAMES.files.into());
+    ui.set_startup_title(platform::NAMES.startup.into());
+    ui.set_slideshow(platform::NAMES.slideshow);
+    ui.set_settings_label(platform::NAMES.settings.into());
     show_changelog(app, window);
     if let Ok(folder) = app.config.lock().unwrap().download_dir() {
         ui.set_download_folder(folder.display().to_string().into());

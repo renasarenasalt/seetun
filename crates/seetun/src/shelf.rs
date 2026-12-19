@@ -591,9 +591,9 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
 
     on!(on_apply_folder, |app, window| {
-        if app.prefs.lock().unwrap().manual_folder {
+        if app.prefs.lock().unwrap().manual_folder || !platform::NAMES.slideshow {
             match platform::open_background_settings() {
-                Ok(()) => say(window, "Choose Slideshow, then browse to this folder"),
+                Ok(()) => say(window, platform::NAMES.settings_hint),
                 Err(error) => say(window, format!("{error:#}")),
             }
             return;

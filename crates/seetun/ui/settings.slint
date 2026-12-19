@@ -96,9 +96,9 @@ export component Settings inherits Flickable {
                 Centered { Toggle { label: "Shuffle wallpapers on open"; checked: Ui.shuffle; toggled(on) => { Ui.set-shuffle(on); } } }
             }
             Row {
-                title: "Start with Windows";
+                title: Ui.startup-title;
                 about: "Open Seetun when you sign in";
-                Centered { Toggle { label: "Start with Windows"; checked: Ui.startup; toggled(on) => { Ui.set-startup(on); } } }
+                Centered { Toggle { label: Ui.startup-title; checked: Ui.startup; toggled(on) => { Ui.set-startup(on); } } }
             }
             Row {
                 title: "Offline mode";
