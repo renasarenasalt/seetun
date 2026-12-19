@@ -23,45 +23,62 @@ Made by [renas](https://github.com/renasarenasalt).
 - Preview, download with a credit file, and set as wallpaper
 - Library with folders, drag and drop, renaming, favorites and star ratings
 - Sources can be switched on and off, and new ones added with a plugin file
-- Offline mode, shuffle, start with Windows and automatic updates
+- Offline mode, shuffle, start with the system and automatic updates
 
 The wallpapers in these screenshots belong to their authors.
 
 ## Status
 
-Early work. Windows comes first; Linux and macOS are planned.
+Early work. Windows is the most tested. Linux and macOS arrived in 0.4.0 and are built and checked automatically, but have had little testing on real machines.
 
 ![Library](docs/images/library.png)
 
 | Part | State |
 | --- | --- |
-| Interface, search, library, favorites, ratings | Working on Windows |
-| Set wallpaper, slideshow folder, start with Windows, self update | Written for Windows, still being tested |
+| Interface, search, library, favorites, ratings | Working on Windows, Linux and macOS |
+| Set wallpaper, start with the system | Windows, Linux (GNOME, KDE, XFCE, Cinnamon, MATE, `feh`, `swww`) and macOS |
+| Slideshow folder | Windows only |
+| Self update | Windows and Linux. On macOS, install the new disk image |
 | Wallpapers.com and Wallpaper Abyss | Listed, not connected yet |
 | Added web pages | The link is saved; searching one needs a plugin |
 
-## Install on Windows
+## Install
 
-Open PowerShell (not as administrator) and run:
+### Windows
+
+Download `seetun-setup.exe` from the [latest release](https://github.com/renasarenasalt/seetun/releases/latest) and run it. It installs for your user only, adds a Start Menu entry and an uninstaller (Settings, Apps). Your downloads and settings are kept when you remove it.
+
+Or from PowerShell (not as administrator):
 
 ```powershell
 irm https://raw.githubusercontent.com/renasarenasalt/seetun/main/install.ps1 | iex
 ```
 
-The script downloads the latest release, checks it, installs it in
-`%LOCALAPPDATA%\Programs\Seetun`, adds that folder to your PATH and creates a
-Start Menu shortcut. Open Seetun from the Start Menu or type `seetun`.
-
-Run the same command again to update. You can read the script first:
-[install.ps1](install.ps1).
-
-The program is not code signed yet, so Windows may warn you the first time.
-
-To remove it (your downloads and settings are kept):
+To remove what the script installed:
 
 ```powershell
 irm https://raw.githubusercontent.com/renasarenasalt/seetun/main/uninstall.ps1 | iex
 ```
+
+The program is not code signed yet, so Windows may warn you the first time.
+
+### Linux (x86_64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/renasarenasalt/seetun/main/install.sh | sh
+```
+
+Installs `~/.local/bin/seetun` with a menu entry and icon. Setting the wallpaper uses the tools of your desktop (`gsettings`, `plasma-apply-wallpaperimage`, `xfconf-query`) or `feh` / `swww` on a window manager. Folder picking uses `zenity` or `kdialog`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/renasarenasalt/seetun/main/uninstall.sh | sh
+```
+
+### macOS (Apple silicon)
+
+Download `Seetun-macos-arm64.dmg` from the latest release and drag Seetun to Applications, or run the same `install.sh` line as on Linux. The app is not notarized yet: the first time, open it with right click, Open. `uninstall.sh` removes it.
+
+Read any script before running it: [install.ps1](install.ps1), [install.sh](install.sh), [uninstall.sh](uninstall.sh).
 
 ## Build from source
 

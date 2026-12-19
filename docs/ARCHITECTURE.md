@@ -20,7 +20,8 @@ crates/
     src/prefs.rs      choices made inside the app (state.toml)
     src/settings.rs   theme and source choices (settings.toml)
     src/update.rs     automatic updates
-    src/platform/     operating system specific code
+    src/platform/     operating system specific code (windows, linux, macos)
+    src/changelog.rs  reads CHANGELOG.md for the update card and Settings
 plugins/example.toml  template for new sources
 ```
 
@@ -40,7 +41,8 @@ The window thread never does network or file downloads.
 | Add a source | a new TOML file, see [PLUGINS.md](PLUGINS.md) |
 | Change the layout | the matching file in `crates/seetun/ui/` |
 | Add a setting | `crates/seetun-core/src/config.rs` |
-| Support Linux or macOS wallpapers | a new module in `crates/seetun/src/platform/` |
+| Support another system or desktop | `crates/seetun/src/platform/` has `windows.rs`, `linux.rs` and `macos.rs`; add a module with the same functions |
+| Change what the update card and Settings, Changelog show | `CHANGELOG.md` (one `## version - date` block per release; a test requires the current version to be listed) |
 
 ## Before sending a change
 

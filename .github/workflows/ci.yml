@@ -1,5 +1,5 @@
-# Checks every change and builds the Windows program.
-# The .exe is attached to each run, under "Artifacts".
+# Checks every change on Windows, Linux and macOS.
+# The programs are attached to each run, under "Artifacts".
 name: CI
 
 on:
@@ -45,7 +45,97 @@ jobs:
           Start-Sleep -Seconds 15
           if ($process.HasExited) { throw "The program closed by itself, exit code $($process.ExitCode)" }
           Stop-Process -Id $process.Id -Force
+      # Builds the setup program and runs it silently, then removes it.
+      - name: Test the Windows installer
+        shell: powershell
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc /DAppVersion=0.0.0 installer\seetun.iss
+          if ($LASTEXITCODE -ne 0) { throw 'the setup program did not build' }
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'setup'
+          New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
+          $dir = Join-Path $env:RUNNER_TEMP 'seetun-setup-target'
+          Start-Process target\installer\seetun-setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir" -Wait
+          if (-not (Test-Path "$dir\seetun.exe")) { throw 'not installed' }
+          if (-not (Test-Path "$dir\unins000.exe")) { throw 'no uninstaller' }
+          Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path "$dir\seetun.exe") { throw 'not removed' }
       - uses: actions/upload-artifact@v4
         with:
           name: seetun-windows
-          path: target/release/seetun.exe
+          path: |
+            target/release/seetun.exe
+            target/installer/seetun-setup.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-xcb-dev libwayland-dev xvfb libgl1-mesa-dri libegl1 xdotool
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo build --release
+      # install.sh and uninstall.sh, with the download replaced by local files.
+      - name: Test the installer
+        run: |
+          mkdir -p "$RUNNER_TEMP/rel" "$RUNNER_TEMP/home"
+          cp target/release/seetun "$RUNNER_TEMP/rel/seetun-linux-x86_64"
+          cp crates/seetun/assets/icon.png "$RUNNER_TEMP/rel/seetun-icon.png"
+          (cd "$RUNNER_TEMP/rel" && sha256sum seetun-linux-x86_64 | sed 's/seetun-linux-x86_64/seetun/' > seetun-linux-x86_64.sha256)
+          HOME="$RUNNER_TEMP/home" SEETUN_RELEASE_URL="file://$RUNNER_TEMP/rel" sh install.sh
+          test -x "$RUNNER_TEMP/home/.local/bin/seetun"
+          test -f "$RUNNER_TEMP/home/.local/share/applications/seetun.desktop"
+          HOME="$RUNNER_TEMP/home" sh uninstall.sh
+          test ! -e "$RUNNER_TEMP/home/.local/bin/seetun"
+      # Starts the program on a virtual screen and checks it keeps running.
+      - name: Start the program
+        run: |
+          export HOME="$RUNNER_TEMP/smoke"; mkdir -p "$HOME"
+          xvfb-run -a sh -c 'target/release/seetun & pid=$!; sleep 15; kill -0 $pid || { echo "The program closed by itself"; exit 1; }; kill $pid'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seetun-linux
+          path: target/release/seetun
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo build --release
+      - name: Build the app and the disk image
+        run: packaging/macos/make-app.sh 0.0.0
+      - name: Test the installer
+        run: |
+          mkdir -p "$RUNNER_TEMP/rel" "$RUNNER_TEMP/home"
+          cp target/macos/Seetun-macos-arm64.dmg "$RUNNER_TEMP/rel/"
+          (cd "$RUNNER_TEMP/rel" && shasum -a 256 Seetun-macos-arm64.dmg | sed 's/Seetun-macos-arm64.dmg/Seetun.dmg/' > Seetun-macos-arm64.dmg.sha256)
+          HOME="$RUNNER_TEMP/home" SEETUN_RELEASE_URL="file://$RUNNER_TEMP/rel" sh install.sh
+          test -x "$RUNNER_TEMP/home/Applications/Seetun.app/Contents/MacOS/seetun"
+          HOME="$RUNNER_TEMP/home" sh uninstall.sh
+          test ! -e "$RUNNER_TEMP/home/Applications/Seetun.app"
+      - name: Start the program
+        run: |
+          export HOME="$RUNNER_TEMP/smoke"; mkdir -p "$HOME"
+          target/release/seetun & pid=$!
+          sleep 15
+          kill -0 $pid || { echo "The program closed by itself"; exit 1; }
+          kill $pid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seetun-macos
+          path: target/macos/Seetun-macos-arm64.dmg
