@@ -157,6 +157,9 @@ export global Ui {
     in property <bool> custom-frame: true;
     // macOS: Liquid Glass shows through the window.
     in property <bool> glass;
+    // 0 clear, 1 balanced, 2 frosted.
+    in property <int> glass-level: 1;
+    callback set-glass-level(int);
     // Names the interface uses for the system it runs on.
     in property <string> os-name: "Windows";
     in property <string> files-app: "Explorer";

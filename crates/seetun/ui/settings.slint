@@ -172,7 +172,24 @@ export component Settings inherits Flickable {
             }
         }
 
-        if Ui.tab == 3: Box {
+        if Ui.tab == 3: VerticalLayout {
+            spacing: 8px;
+            if Ui.glass: Row {
+                title: "Window glass";
+                about: "How much of what is behind the window shows through";
+                Centered {
+                    HorizontalLayout {
+                        spacing: 6px;
+                        for name[i] in ["Clear", "Balanced", "Frosted"]: PillButton {
+                            text: name;
+                            base: Ui.glass-level == i ? #f0eee9 : Theme.field;
+                            tint: Ui.glass-level == i ? #000000 : Theme.soft;
+                            clicked => { Ui.set-glass-level(i); }
+                        }
+                    }
+                }
+            }
+        Box {
             VerticalLayout {
                 padding: 14px;
                 spacing: 10px;
@@ -208,7 +225,7 @@ export component Settings inherits Flickable {
                 }
             }
         }
-
+        }
         if Ui.tab == 4: VerticalLayout {
             spacing: 8px;
             Box {
