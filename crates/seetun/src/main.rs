@@ -208,9 +208,32 @@ fn finish_mac_window(window: &AppWindow) -> Result<()> {
     // The height of the top bar in the interface.
     const BAR: f64 = 56.0;
     window.show()?;
-    if !macos_window::glass(window.window()) {
-        window.global::<Ui>().set_glass(false);
-    }
+    // The native window only exists once the event loop runs, so the glass is
+    // tried again until it takes. Only after a few seconds of failing does the
+    // interface fall back to an opaque background.
+    let weak = window.as_weak();
+    let tries = std::cell::Cell::new(0u32);
+    let timer = std::rc::Rc::new(slint::Timer::default());
+    let handle = timer.clone();
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(150),
+        move || {
+            let Some(window) = weak.upgrade() else {
+                handle.stop();
+                return;
+            };
+            tries.set(tries.get() + 1);
+            if macos_window::glass(window.window()) {
+                macos_window::lights(window.window(), BAR);
+                handle.stop();
+            } else if tries.get() > 20 {
+                window.global::<Ui>().set_glass(false);
+                handle.stop();
+            }
+        },
+    );
+    std::mem::forget(timer);
     let weak = window.as_weak();
     window.global::<Ui>().on_lights(move || {
         if let Some(window) = weak.upgrade() {
