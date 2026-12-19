@@ -4054,7 +4054,7 @@ dependencies = [
 
 [[package]]
 name = "seetun"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "anyhow",
  "arboard",
@@ -4078,7 +4078,7 @@ dependencies = [
 
 [[package]]
 name = "seetun-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "anyhow",
  "directories",

@@ -2,6 +2,13 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
+## 0.4.1 - 2026-12-19
+- macOS: the window uses Liquid Glass (Clear, Balanced or Frosted, in Settings, Appearance).
+- macOS: the top bar is the title bar, with the traffic lights centered on it, and the native menu bar next to the Apple menu.
+- Library and Favorites: apply the folder, change its location and open it in the file manager from icons at the top right.
+- macOS: a Library folder can be used as the wallpaper folder, changing every half hour.
+- Names follow the system: Finder, Open at login and Wallpaper settings on macOS instead of the Windows ones.
+
 ## 0.4.0 - 2026-12-19
 - New logo: the "e" of Seetun as an eye. New app icon, in-app mark and banner.
 - The mark in the top bar blinks while Seetun looks for new pages.
