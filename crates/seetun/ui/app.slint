@@ -19,7 +19,7 @@ component Body inherits Rectangle {
     forward-focus: keys;
 
     // On macOS the glass shows through; a little of the dark base keeps the text readable.
-    Rectangle { background: Ui.glass ? Theme.background.with-alpha(0.5) : transparent; }
+    Rectangle { background: Ui.glass ? Theme.background.with-alpha(Ui.glass-level == 0 ? 0.18 : Ui.glass-level == 1 ? 0.5 : 0.8) : transparent; }
     // Soft light from the top, as in the design.
     Rectangle { background: @linear-gradient(180deg, #ffffff14 0%, #ffffff03 14%, #ffffff00 100%); }
     Rectangle { width: parent.width; height: 260px; background: @radial-gradient(circle, #8a8b8f14 0%, #8a8b8f00 100%); }

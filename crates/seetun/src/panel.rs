@@ -477,6 +477,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         ui.set_manual_mode(prefs.manual_folder);
     }
     ui.set_version(env!("CARGO_PKG_VERSION").into());
+    ui.set_glass_level(app.prefs.lock().unwrap().glass.min(2) as i32);
     ui.set_os_name(platform::NAMES.os.into());
     ui.set_files_app(platform::NAMES.files.into());
     ui.set_startup_title(platform::NAMES.startup.into());
@@ -696,6 +697,11 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         app.remember(window, |prefs| prefs.shuffle = on);
         window.global::<Ui>().set_shuffle(on);
         discover::restart(app, window);
+    });
+    on!(on_set_glass_level, |app, window, level| {
+        let level = level.clamp(0, 2);
+        app.remember(window, |prefs| prefs.glass = level as usize);
+        window.global::<Ui>().set_glass_level(level);
     });
     on!(on_shuffle_now, |app, window| {
         app.remember(window, |prefs| prefs.shuffle = true);

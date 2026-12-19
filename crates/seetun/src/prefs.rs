@@ -50,6 +50,8 @@ pub struct Prefs {
     /// The first-start welcome was shown. Files from older versions count as shown.
     #[serde(default = "yes")]
     pub welcomed: bool,
+    /// macOS: how much glass shows through. 0 clear, 1 balanced, 2 frosted.
+    pub glass: usize,
 }
 
 impl Default for Prefs {
@@ -88,6 +90,7 @@ impl Default for Prefs {
             pages: Vec::new(),
             seen_version: String::new(),
             welcomed: true,
+            glass: 1,
         }
     }
 }
