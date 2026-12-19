@@ -13,9 +13,10 @@ cp target/release/seetun "$app/Contents/MacOS/seetun"
 # actool turns it into Assets.car for current macOS and an .icns for older ones.
 # Without Xcode 26 the tools are missing, so a plain .icns is made instead.
 icon_name="AppIcon"
+xcodebuild -version >&2 || true
 if xcrun actool packaging/macos/Seetun.icon --compile "$out/actool" --platform macosx \
     --minimum-deployment-target 12.0 --app-icon Seetun --target-device mac \
-    --output-partial-info-plist "$out/partial.plist" >/dev/null 2>&1 \
+    --output-partial-info-plist "$out/partial.plist" \
     && [ -f "$out/actool/Assets.car" ]; then
     cp "$out/actool/Assets.car" "$app/Contents/Resources/"
     [ -f "$out/actool/Seetun.icns" ] && cp "$out/actool/Seetun.icns" "$app/Contents/Resources/Seetun.icns"
