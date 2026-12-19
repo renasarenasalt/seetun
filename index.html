@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seetun: open source wallpaper manager for anime and game fans</title>
+<meta name="description" content="Seetun is a free, open source wallpaper manager for anime and game fans. Search several sources, preview without cropping and set wallpapers on any monitor.">
+<meta name="keywords" content="wallpaper manager, anime wallpapers, game wallpapers, wallpaper changer, open source, Rust, Windows, Linux, macOS, multi monitor wallpaper, ultrawide wallpapers">
+<meta name="author" content="renas">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://renasarenasalt.github.io/seetun/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Seetun">
+<meta property="og:title" content="Seetun: anime and game wallpapers, one click away">
+<meta property="og:description" content="A free, open source wallpaper manager written in Rust. Search several sources, see wallpapers uncropped and set them on the monitor you choose.">
+<meta property="og:url" content="https://renasarenasalt.github.io/seetun/">
+<meta property="og:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Seetun wallpaper manager: anime and gaming wallpapers, one click away.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Seetun: anime and game wallpapers, one click away">
+<meta name="twitter:description" content="Free, open source wallpaper manager for Windows, Linux and macOS.">
+<meta name="twitter:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
+
+<link rel="preload" href="assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Seetun",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Windows, Linux, macOS",
+  "description": "Free and open source wallpaper manager for anime and game fans, written in Rust. Searches several wallpaper sources and sets the wallpaper on the monitor you choose.",
+  "inLanguage": "en",
+  "softwareVersion": "0.4.1",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "url": "https://renasarenasalt.github.io/seetun/",
+  "downloadUrl": "https://github.com/renasarenasalt/seetun/releases/latest",
+  "codeRepository": "https://github.com/renasarenasalt/seetun",
+  "author": {"@type": "Person", "name": "renas", "url": "https://github.com/renasarenasalt"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 19.500h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.500 11.500 0 0 0-3.640 22.410c.580.110.790-.250.790-.560v-2c-3.200.700-3.880-1.360-3.880-1.360-.520-1.330-1.280-1.690-1.280-1.690-1.040-.710.080-.700.080-.700 1.150.080 1.760 1.180 1.760 1.180 1.030 1.760 2.700 1.250 3.360.960.100-.750.400-1.250.730-1.540-2.560-.290-5.240-1.280-5.240-5.690 0-1.260.450-2.290 1.180-3.090-.120-.290-.510-1.460.110-3.050 0 0 .970-.310 3.170 1.180a11 11 0 0 1 5.780 0c2.200-1.490 3.170-1.180 3.170-1.180.630 1.590.230 2.760.110 3.050.740.800 1.180 1.830 1.180 3.090 0 4.420-2.690 5.390-5.260 5.670.410.360.780 1.060.780 2.140v3.170c0 .310.210.670.800.560A11.500 11.500 0 0 0 12 .5z"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Seetun, home"><span class="mark" aria-hidden="true"></span>seetun</a>
+    <nav aria-label="Main">
+      <a class="hide-m" href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a class="hide-m" href="#status">Status</a>
+      <a class="hide-m" href="https://github.com/renasarenasalt/seetun">GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+
+<!-- ───────── Hero ───────── -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <img class="appicon" src="assets/img/icon-256.png" width="104" height="104" alt="Seetun app icon: a green rounded square with an eye">
+      <p class="wordmark" role="img" aria-label="seetun">seetun</p>
+      <h1>Anime and game wallpapers, one click away.</h1>
+      <p class="lead">Seetun searches several wallpaper sources, shows every result without stretching or cropping it, and sets the one you pick on the monitor you choose. Free and open source.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Download the latest release</a>
+        <a class="btn btn-ghost" href="https://github.com/renasarenasalt/seetun"><svg aria-hidden="true"><use href="#gh"/></svg>View on GitHub</a>
+      </div>
+      <p class="fine">For Windows, Linux and macOS (Apple silicon). Windows is the most tested.</p>
+    </div>
+    <div class="tilt-wrap">
+      <div class="tilt"><img src="assets/img/library.webp" width="1300" height="852" alt="Seetun's Library: a Downloads folder full of anime and game wallpapers, a folder list on the left and rating filters in the side menu" fetchpriority="high"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── How it works ───────── -->
+<section class="sec panelbg" id="how">
+  <div class="wrap">
+    <h2>Search, look, set.</h2>
+    <p class="intro">Three steps from an idea to a new desktop.</p>
+    <ol class="flow">
+      <li>
+        <h3>Search</h3>
+        <p>Type a search and press Enter. Seetun asks every source you have switched on at once, by category, text or color.</p>
+      </li>
+      <li>
+        <h3>Look</h3>
+        <p>Results keep their real aspect ratio. In automatic mode you only see images at least as large as your monitor.</p>
+      </li>
+      <li>
+        <h3>Set</h3>
+        <p>Point at a wallpaper to rate, preview, download or set it. Pick which screen gets it from the side menu.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────── Features ───────── -->
+<section class="sec" id="features">
+  <div class="wrap">
+    <h2 class="wide">Made for people who change their desktop often</h2>
+    <p class="intro">These are real screenshots of Seetun. The wallpapers in them belong to their authors.</p>
+
+    <article class="feature">
+      <div class="text">
+        <h3>Discover without the crop</h3>
+        <p>A justified gallery that respects every wallpaper's shape, from phone portraits to ultrawide panoramas.</p>
+        <ul class="ticks">
+          <li><strong>Categories:</strong> anime, games, minimalist or all of them, plus free text search.</li>
+          <li><strong>Color filters</strong> to find a wallpaper that matches your setup, and an AMOLED switch for true black.</li>
+          <li><strong>Four zoom levels</strong> that cope with any number of results and any window size.</li>
+          <li><strong>Automatic monitor detection,</strong> with a manual choice of size and screen.</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <div class="win"><img src="assets/img/main.webp" width="1300" height="860" alt="Seetun's Discover view in Stack mode, with the search bar, a row of color filters, the Ultrawide size selector and a wide anime wallpaper" loading="lazy"></div>
+        <figcaption>Discover in Stack mode: search, color filters and monitor size sit in one bar.</figcaption>
+      </figure>
+    </article>
+
+    <article class="feature flip">
+      <div class="text">
+        <h3>A library that is really yours</h3>
+        <p>Everything you download lands in a folder you can organize, rate and even use as your wallpaper folder.</p>
+        <ul class="ticks">
+          <li><strong>Folders</strong> with drag and drop, renaming and your own images.</li>
+          <li><strong>Favorites and star ratings,</strong> with filters from one to five stars.</li>
+          <li><strong>Credit file</strong> saved next to every download, so you always know where it came from.</li>
+          <li><strong>Wallpaper folder:</strong> apply a library folder, change its location and open it in your file manager from the top right.</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <div class="win"><img src="assets/img/library-crop.webp" width="1150" height="640" alt="Seetun's Library: the folder list, Automatic and Manual order, and buttons to set the folder as the wallpaper folder, change its location and open it" loading="lazy"></div>
+        <figcaption>The Library with folders, order controls and rating filters.</figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<!-- ───────── Four ways to browse ───────── -->
+<section class="sec panelbg" id="modes">
+  <div class="wrap">
+    <h2>Four ways to browse</h2>
+    <p class="intro">Switch from the top right of Discover. Seetun remembers your choice.</p>
+    <div class="modes">
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="34" y="8" width="92" height="56" rx="7" fill="currentColor"/><rect x="-6" y="14" width="34" height="44" rx="6" fill="currentColor" opacity=".35"/><rect x="132" y="14" width="34" height="44" rx="6" fill="currentColor" opacity=".35"/><rect x="22" y="72" width="116" height="30" rx="7" fill="currentColor" opacity=".22"/></svg>
+        <h3>Stack</h3>
+        <p>One big wallpaper at a time, with the next ones peeking in.</p>
+      </div>
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="14" y="4" width="132" height="28" rx="6" fill="currentColor"/><rect x="14" y="36" width="132" height="28" rx="6" fill="currentColor" opacity=".6"/><rect x="14" y="68" width="132" height="28" rx="6" fill="currentColor" opacity=".3"/></svg>
+        <h3>Vertical</h3>
+        <p>Wide wallpapers in one column, made for scrolling.</p>
+      </div>
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="8" y="4" width="42" height="52" rx="5" fill="currentColor"/><rect x="8" y="60" width="42" height="36" rx="5" fill="currentColor" opacity=".5"/><rect x="59" y="4" width="42" height="34" rx="5" fill="currentColor" opacity=".6"/><rect x="59" y="42" width="42" height="54" rx="5" fill="currentColor"/><rect x="110" y="4" width="42" height="44" rx="5" fill="currentColor" opacity=".8"/><rect x="110" y="52" width="42" height="44" rx="5" fill="currentColor" opacity=".4"/></svg>
+        <h3>Feed</h3>
+        <p>Up to three columns, like a social feed of wallpapers.</p>
+      </div>
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="10" y="6" width="44" height="26" rx="5" fill="currentColor"/><rect x="62" y="11" width="88" height="5" rx="2.500" fill="currentColor" opacity=".7"/><rect x="62" y="22" width="56" height="5" rx="2.500" fill="currentColor" opacity=".4"/><rect x="10" y="38" width="44" height="26" rx="5" fill="currentColor" opacity=".7"/><rect x="62" y="43" width="88" height="5" rx="2.500" fill="currentColor" opacity=".7"/><rect x="62" y="54" width="48" height="5" rx="2.500" fill="currentColor" opacity=".4"/><rect x="10" y="70" width="44" height="26" rx="5" fill="currentColor" opacity=".4"/><rect x="62" y="75" width="88" height="5" rx="2.500" fill="currentColor" opacity=".7"/><rect x="62" y="86" width="60" height="5" rx="2.500" fill="currentColor" opacity=".4"/></svg>
+        <h3>List</h3>
+        <p>Compact rows with the source and details of each wallpaper.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── More ───────── -->
+<section class="sec" id="more">
+  <div class="wrap">
+    <h2>Small things that add up</h2>
+    <ul class="ticks two">
+      <li><strong>Sources you control.</strong> Switch each one on or off, and add a new source with a plugin file.</li>
+      <li><strong>Offline mode</strong> for when you only want to browse what you already have.</li>
+      <li><strong>Shuffle</strong> and <strong>start with the system</strong>, so your desktop stays fresh without opening the app.</li>
+      <li><strong>Automatic updates</strong> and a short note of what changed after each one.</li>
+      <li><strong>A welcome on first start</strong> that explains what Seetun is for, with searches to try.</li>
+      <li><strong>Easy to bend.</strong> Change its colors, add API keys or write your own source plugin.</li>
+    </ul>
+    <p class="after">Built in Rust with the <a href="https://slint.dev">Slint</a> interface toolkit. Read more: <a href="https://github.com/renasarenasalt/seetun/blob/main/docs/CUSTOMIZING.md">Customizing</a>, <a href="https://github.com/renasarenasalt/seetun/blob/main/docs/PLUGINS.md">Plugins</a> and <a href="https://github.com/renasarenasalt/seetun/blob/main/docs/ARCHITECTURE.md">Architecture</a>.</p>
+  </div>
+</section>
+
+<!-- ───────── Sources and copyright ───────── -->
+<section class="sec panelbg" id="sources">
+  <div class="wrap trust">
+    <div>
+      <h2>Seetun does not host a single image</h2>
+      <p class="intro">Wallpapers belong to their authors. Seetun only helps you find them, and keeps the credit with every file.</p>
+    </div>
+    <ul class="rules">
+      <li><strong>Source and link on every wallpaper</strong><span>Each result shows where it comes from and links to its page.</span></li>
+      <li><strong>Public APIs only</strong><span>Seetun does not scrape sites whose terms forbid automated access.</span></li>
+      <li><strong>A credit file with each download</strong><span>Saved as <code>.credit.txt</code> next to the image in <code>Pictures/Seetun/Downloads</code>.</span></li>
+      <li><strong>Use them as the source allows</strong><span>Normally for personal use only. Check the license of each one.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────── Status ───────── -->
+<section class="sec" id="status">
+  <div class="wrap">
+    <h2>What works where</h2>
+    <p class="intro">Seetun is early work. Windows is the most tested. Linux and macOS arrived in 0.4.0 and are built and checked automatically, but have had little testing on real machines.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">Part</th><th scope="col">State</th></tr></thead>
+        <tbody>
+          <tr><td>Interface, search, library, favorites, ratings</td><td><span class="tag">Working</span> on Windows, Linux and macOS</td></tr>
+          <tr><td>Set wallpaper, start with the system</td><td>Windows, Linux (GNOME, KDE, XFCE, Cinnamon, MATE, <code>feh</code>, <code>swww</code>) and macOS</td></tr>
+          <tr><td>Wallpaper folder that changes on a timer</td><td>Windows, and macOS since 0.4.1</td></tr>
+          <tr><td>Self update</td><td>Windows and Linux. On macOS, install the new disk image</td></tr>
+          <tr><td>Wallpapers.com and Wallpaper Abyss</td><td><span class="tag warn">Listed</span> not connected yet</td></tr>
+          <tr><td>Added web pages</td><td>The link is saved. Searching one needs a plugin</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Install ───────── -->
+<section class="sec panelbg" id="install">
+  <div class="wrap">
+    <h2>Install Seetun</h2>
+    <p class="intro">Grab the file for your system from the latest release, or use the one-line installer.</p>
+    <div class="os-grid">
+      <div class="os">
+        <h3>Windows</h3>
+        <p class="file">seetun-setup.exe</p>
+        <ul>
+          <li>Installs for your user only, adds a Start Menu entry and an uninstaller. Your downloads and settings are kept if you remove it.</li>
+          <li>The program is not code signed yet, so Windows may warn you the first time.</li>
+        </ul>
+        <pre><code>irm https://raw.githubusercontent.com/renasarenasalt/seetun/main/install.ps1 | iex</code></pre>
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Download for Windows</a>
+      </div>
+      <div class="os">
+        <h3>Linux</h3>
+        <p class="file">x86_64</p>
+        <ul>
+          <li>Installs <code>~/.local/bin/seetun</code> with a menu entry and icon.</li>
+          <li>Setting the wallpaper uses your desktop's tools, or <code>feh</code> and <code>swww</code> on a window manager. Folder picking uses <code>zenity</code> or <code>kdialog</code>.</li>
+        </ul>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/renasarenasalt/seetun/main/install.sh | sh</code></pre>
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Download for Linux</a>
+      </div>
+      <div class="os">
+        <h3>macOS</h3>
+        <p class="file">Seetun-macos-arm64.dmg (Apple silicon)</p>
+        <ul>
+          <li>Open the disk image and drag Seetun to Applications, or run the same install line as on Linux.</li>
+          <li>The app is not notarized yet: the first time, open it with right click, then Open.</li>
+          <li>From 0.4.1 the window uses Liquid Glass, with Clear, Balanced or Frosted in Settings.</li>
+        </ul>
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Download for macOS</a>
+      </div>
+    </div>
+    <p class="after">Read any script before you run it: <a href="https://github.com/renasarenasalt/seetun/blob/main/install.ps1">install.ps1</a>, <a href="https://github.com/renasarenasalt/seetun/blob/main/install.sh">install.sh</a> and <a href="https://github.com/renasarenasalt/seetun/blob/main/uninstall.sh">uninstall.sh</a>. To build from source you only need Rust: <code>cargo run --release</code>.</p>
+  </div>
+</section>
+
+<!-- ───────── What's new ───────── -->
+<section class="sec" id="new">
+  <div class="wrap">
+    <h2>What's new</h2>
+    <p class="intro">The latest changes, straight from the changelog.</p>
+    <div class="news">
+      <div class="rel">
+        <h3>0.4.1 <time datetime="2026-12-19">December 19, 2026</time></h3>
+        <ul>
+          <li>macOS: the window uses Liquid Glass, with Clear, Balanced or Frosted in Settings.</li>
+          <li>macOS: the top bar is the title bar, with the traffic lights centered on it.</li>
+          <li>Library and Favorites: apply the folder, change its location and open it in the file manager from icons at the top right.</li>
+          <li>macOS: a Library folder can be the wallpaper folder, changing every half hour.</li>
+        </ul>
+      </div>
+      <div class="rel">
+        <h3>0.4.0 <time datetime="2026-12-19">December 19, 2026</time></h3>
+        <ul>
+          <li>New logo: the "e" of Seetun as an eye, with a new app icon, in-app mark and banner.</li>
+          <li>Seetun now runs on macOS and Linux, with the same Discover, Library and Favorites.</li>
+          <li>Installers and uninstallers for Windows, macOS and Linux.</li>
+          <li>A short welcome on first start, and a changelog shown once after each update.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="after"><a href="https://github.com/renasarenasalt/seetun/blob/main/CHANGELOG.md">Read the full changelog</a></p>
+  </div>
+</section>
+
+<!-- ───────── Closing ───────── -->
+<section class="sec closing" id="download" style="padding-top:0">
+  <div class="wrap">
+    <div class="box">
+      <h2>Give your desktop a new look.</h2>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Download Seetun</a>
+        <a class="btn btn-ghost" href="https://github.com/renasarenasalt/seetun"><svg aria-hidden="true"><use href="#gh"/></svg>Source on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>seetun</a>
+      <p>An open source wallpaper manager for anime and game fans, written in Rust. Made by <a href="https://github.com/renasarenasalt">renas</a>.</p>
+      <div class="apps">
+        <a href="https://github.com/renasarenasalt/cardomen" aria-label="Cardomen, reference board for artists"><img src="assets/img/app-cardomen.png" width="44" height="44" alt=""></a>
+        <a href="https://ko-fi.com/renasarenas" aria-label="Support on Ko-fi"><img src="assets/img/app-kofi.png" width="44" height="44" alt=""></a>
+      </div>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <ul>
+        <li><a href="https://github.com/renasarenasalt/seetun">Repository</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/releases/latest">Latest release</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/issues">Report a problem</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/blob/main/CHANGELOG.md">Changelog</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>More by the author</h4>
+      <ul>
+        <li><a href="https://renasarenasalt.github.io/cardomen/">Cardomen, a reference board for artists</a></li>
+        <li><a href="https://ko-fi.com/renasarenas">Support on Ko-fi</a></li>
+      </ul>
+    </div>
+    <p class="legal">Seetun does not own or host any image. Wallpapers belong to their authors and are shown with their source. Released under the <a href="https://github.com/renasarenasalt/seetun/blob/main/LICENSE">GPL-3.0-or-later</a> license. The interface uses <a href="https://slint.dev">Slint</a> under its GPL option. Fonts: Chakra Petch, Inter and Poppins under the SIL Open Font License.</p>
+  </div>
+</footer>
+</body>
+</html>
