@@ -55,9 +55,19 @@ export struct Credit {
     url: string,
 }
 
+// One version of the changelog.
+export struct Entry { version: string, date: string, items: [string] }
+
 export global Ui {
-    // Which screen: 0 Discover, 1 Library, 2 Favorites, 3 Settings.
-    in-out property <int> view: 0;
+    // Which screen: 0 Discover, 1 Library, 2 Favorites, 3 Settings, 4 Home.
+    in-out property <int> view: 4;
+
+    // Seetun is looking for new pages: the mark in the top bar blinks.
+    in property <bool> searching;
+
+    // Changelog, newest first, and the card shown once after an update.
+    in property <[Entry]> changelog;
+    in property <bool> whats-new-open;
 
     // Sidebar
     in property <int> category: 3;
@@ -146,6 +156,7 @@ export global Ui {
     callback window-close();
 
     callback go(int);
+    callback dismiss-whats-new();
     callback pick-category(int);
     callback open-pin(string);
     callback remove-pin(string);

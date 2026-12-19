@@ -40,6 +40,9 @@ pub struct Prefs {
     /// Screen changed by "set as wallpaper": 0 is all of them.
     pub display: usize,
     pub pages: Vec<String>,
+    /// Version whose changes were already shown, so they show once.
+    #[serde(default)]
+    pub seen_version: String,
 }
 
 impl Default for Prefs {
@@ -76,6 +79,7 @@ impl Default for Prefs {
             view: 0,
             display: 1,
             pages: Vec::new(),
+            seen_version: String::new(),
         }
     }
 }
@@ -83,10 +87,14 @@ impl Default for Prefs {
 impl Prefs {
     /// A missing or unreadable file gives the defaults.
     pub fn load(path: &Path) -> Self {
-        std::fs::read_to_string(path)
-            .ok()
-            .and_then(|text| toml::from_str(&text).ok())
-            .unwrap_or_default()
+        match std::fs::read_to_string(path) {
+            Ok(text) => toml::from_str(&text).unwrap_or_default(),
+            // First run: nothing changed from the user's point of view.
+            Err(_) => Self {
+                seen_version: env!("CARGO_PKG_VERSION").into(),
+                ..Self::default()
+            },
+        }
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {

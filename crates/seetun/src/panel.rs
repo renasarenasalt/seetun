@@ -8,7 +8,8 @@ use seetun_core::{library, local, Wallpaper};
 use slint::{Color, ComponentHandle, Image, ModelRc, SharedString, VecModel};
 
 use crate::{
-    discover, pictures, platform, say, settings, shelf, update, App, AppWindow, Choice, Credit, SourceRow, Swatch, Ui,
+    discover, pictures, platform, say, settings, shelf, update, App, AppWindow, Choice, Credit, Entry, SourceRow,
+    Swatch, Ui,
 };
 
 #[derive(Default)]
@@ -432,6 +433,29 @@ pub(crate) fn check_at_start(app: &Arc<App>, window: &AppWindow) {
     }
 }
 
+/// Fills the changelog, and opens the card once after an update.
+fn show_changelog(app: &Arc<App>, window: &AppWindow) {
+    let ui = window.global::<Ui>();
+    let entries: Vec<Entry> = crate::changelog::releases()
+        .into_iter()
+        .map(|release| Entry {
+            version: release.version.into(),
+            date: release.date.into(),
+            items: ModelRc::new(VecModel::from(
+                release.items.into_iter().map(SharedString::from).collect::<Vec<_>>(),
+            )),
+        })
+        .collect();
+    ui.set_changelog(ModelRc::new(VecModel::from(entries)));
+    let current = env!("CARGO_PKG_VERSION");
+    let news = app.prefs.lock().unwrap().seen_version != current && crate::changelog::of(current).is_some();
+    if news {
+        ui.set_whats_new_open(true);
+        // Marked as seen now, so it never shows twice.
+        app.remember(window, |prefs| prefs.seen_version = current.to_string());
+    }
+}
+
 pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     let ui = window.global::<Ui>();
     {
@@ -446,6 +470,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         ui.set_manual_mode(prefs.manual_folder);
     }
     ui.set_version(env!("CARGO_PKG_VERSION").into());
+    show_changelog(app, window);
     if let Ok(folder) = app.config.lock().unwrap().download_dir() {
         ui.set_download_folder(folder.display().to_string().into());
     }
@@ -470,6 +495,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             });
         }};
     }
+
+    on!(on_dismiss_whats_new, |_app, window| {
+        window.global::<Ui>().set_whats_new_open(false);
+    });
 
     on!(on_go, |app, window, view| {
         close_wheel(app, window);

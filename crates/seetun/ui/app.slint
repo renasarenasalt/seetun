@@ -9,6 +9,7 @@ import { Header } from "header.slint";
 import { Discover } from "discover.slint";
 import { Collection } from "collection.slint";
 import { Settings } from "settings.slint";
+import { Home, WhatsNew } from "home.slint";
 import { ColorWheel, ResolutionMenu, Preview, CreditCard, DropNotice } from "overlays.slint";
 
 export { Theme, Ui }
@@ -78,6 +79,10 @@ export component AppWindow inherits Window {
                 x: -panel.covered;
                 width: root.width - 76px;
             }
+            if Ui.view == 4: Home {
+                x: -panel.covered;
+                width: root.width - 76px;
+            }
         }
 
         header := Header { x: 0px; y: 0px; width: parent.width; }
@@ -132,6 +137,7 @@ export component AppWindow inherits Window {
             y: 52px;
             picked => { header.close-menus(); }
         }
+        WhatsNew { open: Ui.whats-new-open; }
         Preview { open: Ui.preview-open; x: (1 - self.shown) * parent.width; }
         CreditCard { open: Ui.credit-open; x: (1 - self.shown) * parent.width; }
         DropNotice { open: Ui.dropping; x: (1 - self.shown) * parent.width; }

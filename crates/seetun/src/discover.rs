@@ -111,6 +111,7 @@ pub(crate) fn restart(app: &Arc<App>, window: &AppWindow) {
         state.scroll = 0.0;
         state.focus = None;
         state.loading = false;
+        window.global::<Ui>().set_searching(false);
         state.exhausted = offline;
         // Start on a different page when shuffling an empty search.
         let random_page = shuffled && state.text.is_empty();
@@ -180,6 +181,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
             return;
         }
         state.loading = true;
+        window.global::<Ui>().set_searching(true);
         let amoled = state.amoled;
         let wanted = if amoled {
             Some(Wanted::Black)
@@ -275,6 +277,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
                 let fresh: Vec<String> = {
                     let mut state = app.discover.lock().unwrap();
                     if last {
+                        window.global::<Ui>().set_searching(false);
                         state.loading = false;
                         state.exhausted = exhausted;
                     }

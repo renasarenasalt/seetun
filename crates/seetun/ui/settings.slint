@@ -1,4 +1,4 @@
-// Settings, in five tabs.
+// Settings, in six tabs.
 import { Theme } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Icon, Button, IconButton, PillButton, Toggle, Field } from "widgets.slint";
@@ -74,7 +74,7 @@ export component Settings inherits Flickable {
                 tabs := HorizontalLayout {
                     padding: 3px;
                     spacing: 4px;
-                    for name[i] in ["General", "Sources", "Downloads", "Appearance", "Updates"]: PillButton {
+                    for name[i] in ["General", "Sources", "Downloads", "Appearance", "Updates", "Changelog"]: PillButton {
                         height: 34px;
                         pad: 14px;
                         border-width: 0px;
@@ -197,9 +197,9 @@ export component Settings inherits Flickable {
                         Icon { x: (parent.width - self.width) / 2; y: 14px; size: 30px; shape: entry.shape; color: #ffffff; }
                         if i == 0: Image {
                             x: (parent.width - self.width) / 2;
-                            y: 16px;
-                            width: 36px;
-                            height: 20px;
+                            y: 14px;
+                            width: 26px;
+                            height: 26px;
                             source: @image-url("../assets/mark.png");
                             image-fit: contain;
                         }
@@ -244,6 +244,24 @@ export component Settings inherits Flickable {
                 title: "Made by renas";
                 about: "github.com/renasarenasalt";
                 Centered { PillButton { text: "GitHub"; clicked => { Ui.open-link("https://github.com/renasarenasalt"); } } }
+            }
+        }
+
+        if Ui.tab == 5: VerticalLayout {
+            spacing: 8px;
+            for entry in Ui.changelog: Box {
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Text { text: "Seetun " + entry.version; font-family: Theme.title-font; font-weight: 700; font-size: 16px; color: Theme.text; }
+                        Text { text: entry.version == Ui.version ? "current" : ""; color: Ui.accent; font-size: 12px; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text { text: entry.date; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
+                    }
+                    for item in entry.items: Text { text: "-  " + item; color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+                }
             }
         }
     }

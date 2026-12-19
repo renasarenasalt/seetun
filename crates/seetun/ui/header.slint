@@ -55,10 +55,18 @@ export component Header inherits Rectangle {
         if Ui.logo == 0: Image {
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
-            width: 30px;
-            height: 16px;
-            source: @image-url("../assets/mark.png");
+            width: 24px;
+            height: 24px;
+            // One blink every 2.4 s, and only while Seetun looks for pages.
+            property <int> tick;
+            property <int> frame: self.tick == 22 || self.tick == 28 ? 1 : self.tick == 23 || self.tick == 27 ? 2 : self.tick >= 24 && self.tick <= 26 ? 3 : 0;
+            source: [@image-url("../assets/mark.png"), @image-url("../assets/blink1.png"), @image-url("../assets/blink2.png"), @image-url("../assets/blink3.png")][self.frame];
             image-fit: contain;
+            Timer {
+                running: Ui.searching;
+                interval: 60ms;
+                triggered => { parent.tick = Math.mod(parent.tick + 1, 40); }
+            }
         }
     }
 
