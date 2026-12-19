@@ -14,6 +14,10 @@ pub struct Pinned {
     pub dot: String,
 }
 
+fn yes() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
@@ -43,6 +47,9 @@ pub struct Prefs {
     /// Version whose changes were already shown, so they show once.
     #[serde(default)]
     pub seen_version: String,
+    /// The first-start welcome was shown. Files from older versions count as shown.
+    #[serde(default = "yes")]
+    pub welcomed: bool,
 }
 
 impl Default for Prefs {
@@ -80,6 +87,7 @@ impl Default for Prefs {
             display: 1,
             pages: Vec::new(),
             seen_version: String::new(),
+            welcomed: true,
         }
     }
 }
@@ -92,6 +100,7 @@ impl Prefs {
             // First run: nothing changed from the user's point of view.
             Err(_) => Self {
                 seen_version: env!("CARGO_PKG_VERSION").into(),
+                welcomed: false,
                 ..Self::default()
             },
         }

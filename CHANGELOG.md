@@ -5,7 +5,7 @@ Newest first. Seetun shows the changes of a new version once after an update, an
 ## 0.4.0 - 2026-12-19
 - New logo: the "e" of Seetun as an eye. New app icon, in-app mark and banner.
 - The mark in the top bar blinks while Seetun looks for new pages.
-- New Home screen with a welcome, search, categories and shortcuts. Seetun opens on it.
+- A short welcome on the first start explains what Seetun is for, with searches to try.
 - Changelog: what changed is shown once after each update, and the full history lives in Settings.
 - Seetun now runs on macOS and Linux, with the same Discover, Library and Favorites.
 - Installers and uninstallers for Windows, macOS and Linux.

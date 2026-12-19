@@ -111,7 +111,13 @@ fn main() -> Result<()> {
     let (sources, plugin_problems) = source::load_all(&plugin_dir);
     problems.extend(plugin_problems);
 
+    mac_window()?;
     let window = AppWindow::new()?;
+    if cfg!(target_os = "macos") {
+        // Native traffic lights over the top bar, so the bar leaves room for them.
+        window.global::<Ui>().set_custom_frame(false);
+        window.global::<Ui>().set_inset(72.0);
+    }
     settings::apply_theme(&window, &config.theme);
 
     let app = Arc::new(App {
@@ -183,6 +189,28 @@ fn keep_memory_low(window: &AppWindow) {
     );
     // The timer must keep running as long as the program does.
     std::mem::forget(timer);
+}
+
+/// macOS: the title bar is transparent and the content runs under it, so the
+/// top bar of Seetun is the title bar and the traffic lights sit on it.
+#[cfg(target_os = "macos")]
+fn mac_window() -> Result<()> {
+    use slint::winit_030::winit::platform::macos::WindowAttributesExtMacOS;
+    slint::BackendSelector::new()
+        .backend_name("winit".into())
+        .with_winit_window_attributes_hook(|attributes| {
+            attributes
+                .with_titlebar_transparent(true)
+                .with_fullsize_content_view(true)
+                .with_title_hidden(true)
+        })
+        .select()?;
+    Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
+fn mac_window() -> Result<()> {
+    Ok(())
 }
 
 /// The window has no frame: moving, resizing and the three buttons are done here.

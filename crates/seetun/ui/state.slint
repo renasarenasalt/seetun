@@ -59,8 +59,8 @@ export struct Credit {
 export struct Entry { version: string, date: string, items: [string] }
 
 export global Ui {
-    // Which screen: 0 Discover, 1 Library, 2 Favorites, 3 Settings, 4 Home.
-    in-out property <int> view: 4;
+    // Which screen: 0 Discover, 1 Library, 2 Favorites, 3 Settings.
+    in-out property <int> view: 0;
 
     // Seetun is looking for new pages: the mark in the top bar blinks.
     in property <bool> searching;
@@ -68,6 +68,11 @@ export global Ui {
     // Changelog, newest first, and the card shown once after an update.
     in property <[Entry]> changelog;
     in property <bool> whats-new-open;
+
+    // First start: a short welcome that says what Seetun is for.
+    in property <bool> welcome-open;
+    in-out property <int> welcome-page;
+    callback finish-welcome();
 
     // Sidebar
     in property <int> category: 3;
@@ -147,7 +152,10 @@ export global Ui {
     in property <bool> dropping;
 
     // Actions
-    // The window has no frame of its own: the top bar acts as the title bar.
+    // Windows and Linux: the window has no frame of its own and the top bar acts
+    // as the title bar. macOS keeps its traffic lights and leaves room for them.
+    in property <bool> custom-frame: true;
+    in property <length> inset: 0px;
     in property <bool> maximized;
     callback window-drag();
     callback window-resize(int);

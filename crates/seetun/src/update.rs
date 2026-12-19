@@ -1,5 +1,6 @@
-//! Looks for a newer release on GitHub and, on Windows, installs it by
-//! replacing the program file. The new file is used from the next start.
+//! Looks for a newer release on GitHub and, on Windows and Linux, installs it by
+//! replacing the program file.
+//! The new file is used from the next start.
 
 use anyhow::{bail, Context, Result};
 use seetun_core::http::Http;
@@ -29,14 +30,26 @@ pub fn newer(http: &Http) -> Result<Option<String>> {
     Ok((plain && version(tag) > version(env!("CARGO_PKG_VERSION"))).then(|| tag.to_string()))
 }
 
+/// The release file that replaces this program, if one is published for this
+/// system. macOS updates come as a new disk image, installed by hand.
+pub fn asset() -> Option<&'static str> {
+    if cfg!(windows) {
+        Some("seetun.exe")
+    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        Some("seetun-linux-x86_64")
+    } else {
+        None
+    }
+}
+
 /// Downloads that release, checks it against its published checksum and puts it
 /// in place of the running program.
 pub fn install(http: &Http, tag: &str) -> Result<()> {
-    if !cfg!(windows) {
-        bail!("automatic installation is only available on Windows");
-    }
-    let program = http.get(&format!("{DOWNLOAD}/{tag}/seetun.exe"), &[])?;
-    let published = http.get(&format!("{DOWNLOAD}/{tag}/seetun.exe.sha256"), &[])?;
+    let Some(asset) = asset() else {
+        bail!("automatic installation is not available on this system");
+    };
+    let program = http.get(&format!("{DOWNLOAD}/{tag}/{asset}"), &[])?;
+    let published = http.get(&format!("{DOWNLOAD}/{tag}/{asset}.sha256"), &[])?;
     let published = String::from_utf8_lossy(&published).to_ascii_lowercase();
     let actual: String = Sha256::digest(&program).iter().map(|b| format!("{b:02x}")).collect();
     if published.split_whitespace().next() != Some(actual.as_str()) {
@@ -46,8 +59,13 @@ pub fn install(http: &Http, tag: &str) -> Result<()> {
     let new = target.with_extension("new");
     let old = target.with_extension("old");
     std::fs::write(&new, program)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&new, std::fs::Permissions::from_mode(0o755))?;
+    }
     let _ = std::fs::remove_file(&old);
-    // Windows lets a running program be renamed, though not overwritten.
+    // A running program can be renamed, though not overwritten.
     std::fs::rename(&target, &old)?;
     if let Err(error) = std::fs::rename(&new, &target) {
         std::fs::rename(&old, &target)?;

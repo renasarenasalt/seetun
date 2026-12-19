@@ -393,7 +393,7 @@ pub(crate) fn credit_for_file(window: &AppWindow, path: &Path) {
 
 /// Looks for a newer version and, if allowed, installs it.
 fn check(app: &Arc<App>, window: &AppWindow, quiet: bool) {
-    let install = app.prefs.lock().unwrap().auto_update && cfg!(windows);
+    let install = app.prefs.lock().unwrap().auto_update && update::asset().is_some();
     if !quiet {
         say(window, "Checking for updates...");
     }
@@ -448,7 +448,14 @@ fn show_changelog(app: &Arc<App>, window: &AppWindow) {
         .collect();
     ui.set_changelog(ModelRc::new(VecModel::from(entries)));
     let current = env!("CARGO_PKG_VERSION");
-    let news = app.prefs.lock().unwrap().seen_version != current && crate::changelog::of(current).is_some();
+    let (welcome, seen) = {
+        let prefs = app.prefs.lock().unwrap();
+        (!prefs.welcomed, prefs.seen_version == current)
+    };
+    if welcome {
+        ui.set_welcome_open(true);
+    }
+    let news = !seen && crate::changelog::of(current).is_some();
     if news {
         ui.set_whats_new_open(true);
         // Marked as seen now, so it never shows twice.
@@ -495,6 +502,11 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             });
         }};
     }
+
+    on!(on_finish_welcome, |app, window| {
+        window.global::<Ui>().set_welcome_open(false);
+        app.remember(window, |prefs| prefs.welcomed = true);
+    });
 
     on!(on_dismiss_whats_new, |_app, window| {
         window.global::<Ui>().set_whats_new_open(false);

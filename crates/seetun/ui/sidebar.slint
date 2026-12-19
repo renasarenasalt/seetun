@@ -121,7 +121,6 @@ export component Sidebar inherits Rectangle {
             padding-bottom: 8px;
             Heading { text: "LIBRARY"; expanded: root.expanded; }
             Rectangle { height: 6px; }
-            NavItem { label: "Home"; shape: Icons.home; selected: Ui.view == 4; expanded: root.expanded; clicked => { Ui.go(4); } }
             NavItem { label: "Discover"; shape: Icons.discover; selected: Ui.view == 0; expanded: root.expanded; clicked => { Ui.go(0); } }
             NavItem { label: "Library"; shape: Icons.folder; selected: Ui.view == 1; expanded: root.expanded; clicked => { Ui.go(1); } }
             NavItem { label: "Favorites"; shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }

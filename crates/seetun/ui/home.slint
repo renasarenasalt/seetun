@@ -1,120 +1,86 @@
 // The start screen, and the card that lists what changed after an update.
 import { Theme } from "theme.slint";
-import { Icons } from "icons.slint";
-import { Icon, PillButton, Field } from "widgets.slint";
+import { PillButton } from "widgets.slint";
 import { Ui } from "state.slint";
 
-component Card inherits Rectangle {
-    in property <string> title;
-    in property <string> about;
-    in property <string> shape;
-    callback clicked;
-    height: 78px;
-    border-radius: 14px;
-    border-width: 1px;
-    border-color: touch.has-hover ? Theme.line : Theme.line-soft;
-    background: touch.has-hover ? #ffffff0d : #ffffff05;
-    animate background { duration: 160ms; }
-    Icon { x: 18px; y: (parent.height - self.height) / 2; size: 24px; shape: root.shape; color: Theme.soft; }
-    VerticalLayout {
-        x: 58px;
-        width: parent.width - 70px;
-        alignment: center;
-        spacing: 2px;
-        Text { text: root.title; color: Theme.text; font-weight: 600; overflow: elide; }
-        Text { text: root.about; color: Theme.muted; font-size: 12px; overflow: elide; }
-    }
-    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
-}
+// Shown on the first start: what Seetun is for, with things to try.
+export component Welcome inherits Rectangle {
+    in property <bool> open;
+    out property <float> shown: self.open ? 1 : 0;
+    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    visible: self.shown > 0.01;
+    background: #000000b0;
+    opacity: self.shown;
+    TouchArea {}
 
-export component Home inherits Flickable {
-    content-height: max(self.height, page.preferred-height);
-
-    page := VerticalLayout {
-        x: (root.width - self.width) / 2;
-        width: min(720px, root.width);
-        padding: 32px;
-        spacing: 22px;
-        alignment: start;
-
-        HorizontalLayout {
-            spacing: 16px;
-            Image {
-                width: 48px;
-                height: 48px;
-                source: @image-url("../assets/mark.png");
-                image-fit: contain;
-                // Blinks while Seetun looks for pages, as the one in the top bar.
-                property <int> tick;
-                property <int> frame: self.tick == 22 || self.tick == 28 ? 1 : self.tick == 23 || self.tick == 27 ? 2 : self.tick >= 24 && self.tick <= 26 ? 3 : 0;
-                Timer {
-                    running: Ui.searching;
-                    interval: 60ms;
-                    triggered => { parent.tick = Math.mod(parent.tick + 1, 40); }
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: min(520px, parent.width - 40px);
+        height: card.preferred-height;
+        border-radius: 18px;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: #0a0a0cf7;
+        drop-shadow-blur: 30px;
+        drop-shadow-color: #00000080;
+        drop-shadow-offset-y: 14px;
+        card := VerticalLayout {
+            padding: 26px;
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: 12px;
+                Image { width: 36px; height: 36px; source: @image-url("../assets/mark.png"); image-fit: contain; }
+                VerticalLayout {
+                    alignment: center;
+                    Text { text: ["Welcome to Seetun", "Try a search", "Keep what you like"][Ui.welcome-page]; font-family: Theme.title-font; font-weight: 700; font-size: 20px; color: Theme.text; }
                 }
-                states [
-                    b1 when self.frame == 1: { source: @image-url("../assets/blink1.png"); }
-                    b2 when self.frame == 2: { source: @image-url("../assets/blink2.png"); }
-                    b3 when self.frame == 3: { source: @image-url("../assets/blink3.png"); }
-                ]
             }
-            VerticalLayout {
-                alignment: center;
-                spacing: 2px;
-                Text { text: Ui.hello; font-family: Theme.title-font; font-weight: 700; font-size: 28px; color: Theme.text; overflow: elide; }
-                if Ui.quote != "": Text { text: Ui.quote; color: Theme.muted; overflow: elide; }
-                if Ui.quote == "": Text { text: "Anime and gaming wallpapers, one click away"; color: Theme.muted; }
+            Rectangle { height: 4px; }
+            if Ui.welcome-page == 0: VerticalLayout {
+                spacing: 10px;
+                Text { text: "Seetun finds wallpapers for your desktop, with a focus on anime and games, and sets them with one click."; color: Theme.soft; wrap: word-wrap; }
+                Text { text: "It searches several free sources at once, so you browse one gallery instead of many sites. Wallpapers that fit your screen come first."; color: Theme.soft; wrap: word-wrap; }
+                Text { text: "Every picture keeps its credit, so you always know who made it."; color: Theme.soft; wrap: word-wrap; }
             }
-        }
-
-        search := Field {
-            height: 44px;
-            placeholder: "Search wallpapers";
-            accepted(text) => { Ui.search(text); }
-        }
-
-        VerticalLayout {
-            spacing: 8px;
-            Text { text: "BROWSE"; font-family: Theme.title-font; font-size: 12px; color: Theme.muted; }
+            if Ui.welcome-page == 1: VerticalLayout {
+                spacing: 10px;
+                Text { text: "Type in the search box at the top, or start from one of these:"; color: Theme.soft; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    for example in ["Frieren", "Elden Ring", "cyberpunk city"]: PillButton { text: example; clicked => { Ui.finish-welcome(); Ui.search(example); } }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    for example in ["minimal dark", "pixel art", "Studio Ghibli"]: PillButton { text: example; clicked => { Ui.finish-welcome(); Ui.search(example); } }
+                }
+                Text { text: "The side menu switches between Anime, Games and Minimalist. The colored dots filter by color, and the phone button finds pure black AMOLED wallpapers."; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+            }
+            if Ui.welcome-page == 2: VerticalLayout {
+                spacing: 10px;
+                Text { text: "Hover a wallpaper to preview it, rate it with stars, download it or set it as your wallpaper."; color: Theme.soft; wrap: word-wrap; }
+                Text { text: "Library holds what you downloaded, in folders you can arrange. Favorites shows your starred ones. Settings has the sources, the download folder and the Changelog."; color: Theme.soft; wrap: word-wrap; }
+                Text { text: "Arrow keys move between wallpapers, and Escape closes whatever is open."; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+            }
+            Rectangle { height: 8px; }
             HorizontalLayout {
                 spacing: 8px;
-                alignment: start;
-                for entry[i] in [
-                    { label: "Anime", shape: Icons.anime },
-                    { label: "Games", shape: Icons.games },
-                    { label: "Minimalist", shape: Icons.minimalist },
-                    { label: "All", shape: Icons.all },
-                ]: PillButton {
-                    text: entry.label;
-                    shape: entry.shape;
-                    clicked => { Ui.pick-category(i); Ui.go(0); }
+                Text {
+                    text: (Ui.welcome-page + 1) + " of 3";
+                    color: Theme.muted;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
                 }
-            }
-        }
-
-        HorizontalLayout {
-            spacing: 8px;
-            Card { title: "Discover"; about: "Search every source"; shape: Icons.discover; clicked => { Ui.go(0); } }
-            Card { title: "Library"; about: "Your downloaded wallpapers"; shape: Icons.folder; clicked => { Ui.go(1); } }
-            Card { title: "Favorites"; about: "The ones you starred"; shape: Icons.star; clicked => { Ui.go(2); } }
-        }
-
-        if Ui.changelog.length > 0: Rectangle {
-            height: news.preferred-height;
-            border-radius: 14px;
-            border-width: 1px;
-            border-color: Theme.line-soft;
-            background: #ffffff05;
-            news := VerticalLayout {
-                padding: 16px;
-                spacing: 6px;
-                HorizontalLayout {
-                    spacing: 10px;
-                    Text { text: "New in " + Ui.changelog[0].version; font-family: Theme.title-font; font-weight: 700; font-size: 16px; color: Theme.text; vertical-alignment: center; }
-                    Rectangle { horizontal-stretch: 1; }
-                    PillButton { text: "All changes"; clicked => { Ui.tab = 5; Ui.go(3); } }
+                PillButton { text: "Skip"; visible: Ui.welcome-page < 2; clicked => { Ui.finish-welcome(); } }
+                PillButton {
+                    text: Ui.welcome-page < 2 ? "Next" : "Start";
+                    base: #f0eee9;
+                    tint: #000000;
+                    clicked => { if (Ui.welcome-page < 2) { Ui.welcome-page += 1; } else { Ui.finish-welcome(); } }
                 }
-                for item in Ui.changelog[0].items: Text { text: "-  " + item; color: Theme.soft; font-size: 13px; wrap: word-wrap; }
             }
         }
     }

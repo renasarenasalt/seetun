@@ -11,9 +11,25 @@ pub use self::windows::{
     trim_memory,
 };
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+pub use self::linux::{
+    already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
+    trim_memory,
+};
+
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+pub use self::macos::{
+    already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
+    trim_memory,
+};
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 mod unsupported;
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 pub use unsupported::{
     already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
     trim_memory,

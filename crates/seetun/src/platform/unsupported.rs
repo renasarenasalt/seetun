@@ -1,4 +1,4 @@
-//! Used on systems where the desktop functions are not written yet.
+//! Used on systems that have no module of their own.
 
 use std::path::{Path, PathBuf};
 
@@ -6,26 +6,26 @@ use anyhow::{bail, Result};
 
 use super::Monitor;
 
-const ONLY_WINDOWS: &str = "this is only supported on Windows for now";
+const SORRY: &str = "this is not supported on this system yet";
 
 pub fn monitors() -> Vec<Monitor> {
     Vec::new()
 }
 
 pub fn set_wallpaper(_image: &Path, _monitor: Option<&Monitor>) -> Result<()> {
-    bail!("setting the wallpaper is only supported on Windows for now")
+    bail!(SORRY)
 }
 
 pub fn set_slideshow(_folder: &Path) -> Result<()> {
-    bail!(ONLY_WINDOWS)
+    bail!(SORRY)
 }
 
 pub fn open_background_settings() -> Result<()> {
-    bail!(ONLY_WINDOWS)
+    bail!(SORRY)
 }
 
 pub fn set_startup(_on: bool) -> Result<()> {
-    bail!(ONLY_WINDOWS)
+    bail!(SORRY)
 }
 
 pub fn pick_folder() -> Option<PathBuf> {

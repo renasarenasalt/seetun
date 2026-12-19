@@ -44,7 +44,7 @@ export component Header inherits Rectangle {
     }
 
     IconButton {
-        x: 12px;
+        x: 12px + Ui.inset;
         y: 6px;
         size: 44px;
         icon-size: 22px;
@@ -71,7 +71,7 @@ export component Header inherits Rectangle {
     }
 
     search := Group {
-        x: 66px;
+        x: 66px + Ui.inset;
         y: 8px;
         width: min(380px, max(160px, tools.x - self.x - 10px));
         Icon { x: 16px; y: 10px; shape: Icons.search; color: Theme.text; }
@@ -97,7 +97,7 @@ export component Header inherits Rectangle {
     }
 
     tools := HorizontalLayout {
-        x: parent.width - self.width - 150px + (1 - self.shown) * (self.width + 24px);
+        x: parent.width - self.width - (Ui.custom-frame ? 150px : 18px) + (1 - self.shown) * (self.width + 24px);
         y: 8px;
         width: self.preferred-width;
         height: 40px;
@@ -202,7 +202,7 @@ export component Header inherits Rectangle {
     public function close-menus() { root.resolution-open = false; }
 
     // Minimize, maximize and close, where a title bar has them.
-    Rectangle {
+    if Ui.custom-frame: Rectangle {
         x: parent.width - 144px;
         y: 11px;
         width: 138px;
