@@ -55,7 +55,7 @@ fn place(window: &NSWindow, bar: f64) {
     ) else {
         return;
     };
-    let Some(container) = close.superview().and_then(|view| view.superview()) else {
+    let Some(container) = (unsafe { close.superview().and_then(|view| view.superview()) }) else {
         return;
     };
     let height = window.frame().size.height;
