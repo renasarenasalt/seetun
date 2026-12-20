@@ -124,6 +124,29 @@ pub fn set_startup(on: bool) -> Result<()> {
     Ok(())
 }
 
+/// Starts the live wallpaper player (`seetun-live.exe --headless`) with Windows,
+/// or stops doing so. Does nothing when the player is not installed.
+pub fn set_live_startup(on: bool) -> Result<()> {
+    const KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+    const NO_WINDOW: u32 = 0x0800_0000;
+    let mut command = Command::new("reg");
+    if on {
+        let player = std::env::current_exe()?.with_file_name("seetun-live.exe");
+        if !player.exists() {
+            return Ok(());
+        }
+        let quoted = format!("\"{}\" --headless", player.display());
+        command.args(["add", KEY, "/v", "SeetunLive", "/t", "REG_SZ", "/d", &quoted, "/f"]);
+    } else {
+        command.args(["delete", KEY, "/v", "SeetunLive", "/f"]);
+    }
+    let status = command.creation_flags(NO_WINDOW).status()?;
+    if on && !status.success() {
+        bail!("Windows did not accept the startup entry of the live player");
+    }
+    Ok(())
+}
+
 /// Asks the user for a folder. `None` when the dialog is closed.
 pub fn pick_folder() -> Option<PathBuf> {
     // SAFETY: COM calls on the interface thread, initialized by `desktop`.

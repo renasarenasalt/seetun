@@ -147,7 +147,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
             state.generation += 1;
             state.notice.clear();
         }
-        if state.loading || state.exhausted {
+        if state.loading || state.exhausted || !crate::visible() {
             return;
         }
         state.loading = true;

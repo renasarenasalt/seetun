@@ -720,6 +720,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_set_startup, |app, window, on| {
         match platform::set_startup(on) {
             Ok(()) => {
+                // The player comes back with Windows only when it has something to play.
+                let playing = seetun_core::live::LiveSettings::load(&app.config_path.with_file_name("live.toml"))
+                    .is_ok_and(|s| !s.assignments.is_empty());
+                let _ = platform::set_live_startup(on && playing);
                 app.remember(window, |prefs| prefs.startup = on);
                 window.global::<Ui>().set_startup(on);
             }

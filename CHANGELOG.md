@@ -2,6 +2,15 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
+## Unreleased
+- Live wallpapers: MP4, WebM and GIF videos play behind the desktop icons, on one or every monitor, through a small background player (`seetun-live`) with a tray icon.
+- New Display screen: what each monitor shows, switch between static and live, pause, resume, 30 or 60 FPS.
+- New My Live screen: your videos in folders, with order, stars, drag and drop, and a slideshow of a folder.
+- New Live Wallpapers screen: search NASA and Wikimedia Commons (and Pixabay with your key), filter by size, download and apply.
+- The player pauses by itself on a locked screen, a full screen app, a maximized window over it, or battery, and frees its memory while paused.
+- A minimized Seetun stops loading and gives its memory back.
+- Video providers are plugins like the image ones; see docs/PROVIDERS.md.
+
 ## 0.4.1 - 2026-12-19
 - macOS: the window uses Liquid Glass (Clear, Balanced or Frosted, in Settings, Appearance).
 - macOS: the top bar is the title bar, with the traffic lights centered on it, and the native menu bar next to the Apple menu.

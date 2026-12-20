@@ -169,6 +169,20 @@ fn main() -> Result<()> {
     Ok(())
 }
 
+/// False while the window is minimized: nothing new is searched or loaded then.
+static VISIBLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub(crate) fn visible() -> bool {
+    VISIBLE.load(Ordering::Relaxed)
+}
+
+/// Waits while the window is hidden, so that background work resumes on restore.
+pub(crate) fn when_visible() {
+    while !visible() {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+}
+
 /// Milliseconds since the program started at the last click, key or wheel turn.
 static LAST_ACTIVITY: AtomicU64 = AtomicU64::new(0);
 
@@ -183,22 +197,30 @@ fn keep_memory_low(window: &AppWindow) {
     let weak = window.as_weak();
     let timer = slint::Timer::default();
     let mut trimmed = false;
+    let mut ticks = 0u32;
     timer.start(
         slint::TimerMode::Repeated,
-        std::time::Duration::from_secs(10),
+        std::time::Duration::from_secs(2),
         move || {
             let Some(window) = weak.upgrade() else {
                 return;
             };
-            let minimized = window.window().is_minimized();
+            use slint::winit_030::WinitWindowAccessor;
+            let minimized = window.window().is_minimized()
+                || window.window().with_winit_window(|w| w.is_minimized()).flatten().unwrap_or(false);
+            VISIBLE.store(!minimized, Ordering::Relaxed);
             let idle = now_ms().saturating_sub(LAST_ACTIVITY.load(Ordering::Relaxed)) > 15_000;
             if minimized || idle {
-                if !trimmed {
+                // Trim again every 10 s: what the program touched since then goes back too.
+                ticks += 1;
+                if !trimmed || ticks >= 5 {
                     platform::trim_memory();
                     trimmed = true;
+                    ticks = 0;
                 }
             } else {
                 trimmed = false;
+                ticks = 0;
             }
         },
     );
@@ -400,4 +422,24 @@ fn drop_files(window: &AppWindow, app: &Arc<App>) {
         }
         EventResult::Propagate
     });
+}
+
+#[cfg(test)]
+mod lifecycle_tests {
+    use super::*;
+
+    #[test]
+    fn jobs_are_deferred_while_hidden_and_run_after_restore() {
+        VISIBLE.store(false, Ordering::Relaxed);
+        let begun = std::time::Instant::now();
+        let waiter = std::thread::spawn(|| {
+            when_visible();
+            std::time::Instant::now()
+        });
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        assert!(!waiter.is_finished(), "work must wait while the window is hidden");
+        VISIBLE.store(true, Ordering::Relaxed);
+        let finished = waiter.join().unwrap();
+        assert!(finished.duration_since(begun) >= std::time::Duration::from_millis(700));
+    }
 }

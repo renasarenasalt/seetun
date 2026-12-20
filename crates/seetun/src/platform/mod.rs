@@ -7,7 +7,7 @@
 mod windows;
 #[cfg(windows)]
 pub use self::windows::{
-    current_wallpaper, already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
+    current_wallpaper, set_live_startup, already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
     trim_memory,
 };
 
@@ -103,4 +103,10 @@ pub struct Monitor {
 #[cfg(not(windows))]
 pub fn current_wallpaper(_monitor: &Monitor) -> Option<std::path::PathBuf> {
     None
+}
+
+/// Only Windows has a live wallpaper player so far.
+#[cfg(not(windows))]
+pub fn set_live_startup(_on: bool) -> Result<()> {
+    Ok(())
 }

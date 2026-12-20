@@ -28,6 +28,7 @@ CloseApplications=yes
 
 [Files]
 Source: "..\target\release\seetun.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\target\release\seetun-live.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Seetun"; Filename: "{app}\seetun.exe"

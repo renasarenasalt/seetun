@@ -248,6 +248,8 @@ pub fn load(
             if !wanted() {
                 break;
             }
+            // A minimized window loads nothing; the work goes on when it is back.
+            crate::when_visible();
             let Some(key) = queue.lock().unwrap().pop_front() else {
                 break;
             };

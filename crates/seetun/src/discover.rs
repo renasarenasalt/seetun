@@ -177,7 +177,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
     let (min_width, min_height) = panel::wanted_size(app);
     let (queries, wanted, amoled): (Vec<Query>, Option<Wanted>, bool) = {
         let mut state = app.discover.lock().unwrap();
-        if state.loading || state.exhausted {
+        if state.loading || state.exhausted || !crate::visible() {
             return;
         }
         state.loading = true;
