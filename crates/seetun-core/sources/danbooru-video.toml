@@ -1,0 +1,36 @@
+# Danbooru: anime and game fan art, here only its videos with the general (safe) rating.
+# API documentation: https://danbooru.donmai.us/wiki_pages/help:api
+# The terms of the site allow the API; every video belongs to its artist, so the credit
+# keeps the artist and the link to the post. Search with one tag: "scenery", "genshin impact".
+# Without an account Danbooru allows two tags per search, and the video tag is one of them.
+id = "danbooru-video"
+name = "Danbooru"
+description = "Anime and game animated wallpapers (fan art videos), general rating only"
+enabled_by_default = true
+kind = "video"
+
+[search]
+url = "https://danbooru.donmai.us/posts.json"
+page_size = 24
+
+[search.params]
+# rating:g is safe for work; ratio keeps landscape videos. Neither counts as a tag for the limit.
+tags = "video rating:g ratio:>1.2 {tag}"
+limit = "24"
+page = "{page}"
+
+[response]
+items = ""
+license = "Belongs to the artist; personal use, with credit"
+
+[response.fields]
+id = "/id"
+preview = "/media_asset/variants/1/url"
+image = "/media_asset/variants/2/url"
+page_template = "https://danbooru.donmai.us/posts/{id}"
+video = "/file_url"
+duration = "/media_asset/duration"
+size = "/file_size"
+width = "/image_width"
+height = "/image_height"
+author = "/tag_string_artist"

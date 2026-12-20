@@ -58,6 +58,62 @@ unsafe extern "system" fn window_proc(window: HWND, message: u32, wparam: WPARAM
     DefWindowProcW(window, message, wparam, lparam)
 }
 
+static PREVIEW_CLOSED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+unsafe extern "system" fn preview_proc(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    use windows::Win32::UI::WindowsAndMessaging::WM_CLOSE;
+    if message == WM_CLOSE {
+        // The player is dropped by the main loop, which owns it.
+        PREVIEW_CLOSED.store(true, std::sync::atomic::Ordering::SeqCst);
+        return LRESULT(0);
+    }
+    DefWindowProcW(window, message, wparam, lparam)
+}
+
+/// True once, after the user closed the preview window.
+pub fn take_preview_closed() -> bool {
+    PREVIEW_CLOSED.swap(false, std::sync::atomic::Ordering::SeqCst)
+}
+
+/// A normal window, `width` by `height` inside, in front of everything, for previews.
+pub fn preview_window(width: i32, height: i32) -> Result<HWND> {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        AdjustWindowRect, ShowWindow, SetForegroundWindow, CW_USEDEFAULT, SW_SHOW, WS_CAPTION, WS_EX_TOPMOST,
+        WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
+    };
+    unsafe {
+        let instance = GetModuleHandleW(None)?;
+        let class = w!("SeetunLivePreview");
+        RegisterClassW(&WNDCLASSW {
+            lpfnWndProc: Some(preview_proc),
+            hInstance: instance.into(),
+            lpszClassName: class,
+            ..Default::default()
+        });
+        let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        let mut frame = RECT { left: 0, top: 0, right: width, bottom: height };
+        AdjustWindowRect(&mut frame, style, false)?;
+        PREVIEW_CLOSED.store(false, std::sync::atomic::Ordering::SeqCst);
+        let window = CreateWindowExW(
+            WS_EX_TOPMOST,
+            class,
+            w!("Seetun preview"),
+            style,
+            CW_USEDEFAULT,
+            CW_USEDEFAULT,
+            frame.right - frame.left,
+            frame.bottom - frame.top,
+            None,
+            None,
+            Some(instance.into()),
+            None,
+        )?;
+        let _ = ShowWindow(window, SW_SHOW);
+        let _ = SetForegroundWindow(window);
+        Ok(window)
+    }
+}
+
 /// Creates the wallpaper window over `area` (screen pixels).
 pub fn wallpaper_window(area: RECT) -> Result<HWND> {
     unsafe {

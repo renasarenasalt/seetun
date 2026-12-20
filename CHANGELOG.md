@@ -6,7 +6,10 @@ Newest first. Seetun shows the changes of a new version once after an update, an
 - Live wallpapers: MP4, WebM and GIF videos play behind the desktop icons, on one or every monitor, through a small background player (`seetun-live`) with a tray icon.
 - New Display screen: what each monitor shows, switch between static and live, pause, resume, 30 or 60 FPS.
 - New My Live screen: your videos in folders, with order, stars, drag and drop, and a slideshow of a folder.
-- New Live Wallpapers screen: search NASA and Wikimedia Commons (and Pixabay with your key), filter by size, download and apply.
+- New Live Wallpapers screen: search anime and game loops from Danbooru (safe rating, landscape videos) with quick topic buttons, plus Wikimedia Commons, NASA and Pixabay (with your key) if you turn them on in Settings. Filter by size, preview, download and apply.
+- Preview: play any live wallpaper in a small window before you use it, from the catalog or My Live (double click or the eye button).
+- The screen that wallpapers go to is chosen on the Display screen, and the buttons at the top right of Library, Favorites and My Live now have names.
+- My Live: set how often the slideshow changes and whether it shuffles, on the Display screen.
 - The player pauses by itself on a locked screen, a full screen app, a maximized window over it, or battery, and frees its memory while paused.
 - A minimized Seetun stops loading and gives its memory back.
 - Video providers are plugins like the image ones; see docs/PROVIDERS.md.

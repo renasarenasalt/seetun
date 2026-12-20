@@ -92,6 +92,11 @@ pub(crate) fn render(app: &App, window: &AppWindow, status: Option<Status>) {
     ui.set_live_summary(summary(&status).into());
     ui.set_live_running(status.is_some());
     ui.set_live_paused(status.as_ref().is_some_and(|s| s.paused));
+    {
+        let prefs = app.prefs.lock().unwrap();
+        ui.set_live_interval_min((prefs.live_interval / 60) as i32);
+        ui.set_live_shuffle(prefs.live_shuffle);
+    }
     if let Some(s) = &status {
         ui.set_live_fps(s.fps as i32);
     }
@@ -129,6 +134,14 @@ pub(crate) fn apply_live(app: &App, window: &AppWindow, path: &std::path::Path) 
             app.remember(window, |prefs| prefs.live_last = text);
             say(window, format!("Live wallpaper: {}", file_name(&path.display().to_string())));
         }
+        Err(error) => say(window, format!("{error:#}")),
+    }
+}
+
+/// Plays a file in the preview window of the player, which is started if needed.
+pub(crate) fn preview_file(window: &AppWindow, path: &std::path::Path) {
+    match live::send(&Request::Preview { file: path.to_path_buf() }) {
+        Ok(_) => say(window, format!("Preview: {} (close its window when done)", file_name(&path.display().to_string()))),
         Err(error) => say(window, format!("{error:#}")),
     }
 }
@@ -210,6 +223,15 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
     on!(on_display_fps, |app, window, fps| {
         let _ = live::peek(&Request::SetFps { fps: fps as u32 });
+        refresh(app, window);
+    });
+    // The slideshow settings apply to the next slideshow that starts.
+    on!(on_display_interval, |app, window, minutes| {
+        app.remember(window, |prefs| prefs.live_interval = (minutes.max(1) as u64) * 60);
+        refresh(app, window);
+    });
+    on!(on_display_shuffle, |app, window| {
+        app.remember(window, |prefs| prefs.live_shuffle = !prefs.live_shuffle);
         refresh(app, window);
     });
     on!(on_display_quit, |app, window| {

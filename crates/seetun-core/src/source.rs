@@ -28,6 +28,13 @@ pub struct Query {
     pub color: String,
 }
 
+impl Query {
+    /// The search text as one tag: words joined by underscores, as booru sites expect.
+    pub fn tag(&self) -> String {
+        self.text.split_whitespace().collect::<Vec<_>>().join("_")
+    }
+}
+
 /// What a source offers.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -143,12 +150,13 @@ pub struct Fields {
 }
 
 /// Sources that ship with the app.
-const BUNDLED: [&str; 5] = [
+const BUNDLED: [&str; 6] = [
     include_str!("../sources/wallhaven.toml"),
     include_str!("../sources/wikimedia-commons.toml"),
     include_str!("../sources/nasa-video.toml"),
     include_str!("../sources/wikimedia-commons-video.toml"),
     include_str!("../sources/pixabay-video.toml"),
+    include_str!("../sources/danbooru-video.toml"),
 ];
 
 impl Source {
@@ -227,6 +235,7 @@ impl Source {
                     .replace("{min_height}", &query.min_height.to_string())
                     .replace("{color}", &color)
                     .replace("{key}", key)
+                    .replace("{tag}", &query.tag())
                     .replace("{query}", &query.text);
                 let value = value.trim().to_string();
                 (!value.is_empty()).then_some((name, value))
@@ -305,7 +314,8 @@ impl Source {
                     duration_secs: optional(&fields.duration).parse::<f64>().map_or(0, |s| s.max(0.0) as u32),
                     size_bytes: optional(&fields.size).parse().unwrap_or(0),
                 };
-                let video_ok = self.kind == MediaKind::Image || wallpaper.video_url.starts_with("https://");
+                let video_ok = self.kind == MediaKind::Image
+                    || (wallpaper.video_url.starts_with("https://") && playable_extension(&wallpaper.video_url));
                 let complete = video_ok
                     && !wallpaper.id.is_empty()
                     && wallpaper.preview_url.starts_with("https://")
@@ -317,6 +327,19 @@ impl Source {
                 (complete && !too_small).then_some(wallpaper)
             })
             .collect()
+    }
+}
+
+/// True unless the address names a file type the player cannot play (GIF, ZIP...).
+/// Addresses with no file type are kept: the download checks the real data.
+fn playable_extension(url: &str) -> bool {
+    let path = url.split(['?', '#']).next().unwrap_or("");
+    let name = path.rsplit('/').next().unwrap_or("");
+    match name.rsplit_once('.') {
+        Some((_, ext)) if (1..=5).contains(&ext.len()) => {
+            ext.eq_ignore_ascii_case("mp4") || ext.eq_ignore_ascii_case("webm")
+        }
+        _ => true,
     }
 }
 

@@ -189,25 +189,6 @@ export component Sidebar inherits Rectangle {
                 }
             }
 
-            // Which screen "set as wallpaper" changes. Click to change it.
-            Rectangle {
-                height: 30px;
-                Text {
-                    x: 22px;
-                    width: 196px;
-                    height: parent.height;
-                    text: Ui.display-label;
-                    color: Theme.muted;
-                    font-size: 12px;
-                    vertical-alignment: center;
-                    overflow: elide;
-                    opacity: root.expanded ? 1 : 0;
-                }
-                TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => { Ui.cycle-display(); }
-                }
-            }
             NavItem { label: "Settings"; shape: Icons.settings; selected: Ui.view == 3; expanded: root.expanded; clicked => { Ui.go(3); } }
         }
     }

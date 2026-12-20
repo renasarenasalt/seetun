@@ -4,7 +4,7 @@
 id = "nasa-video"
 name = "NASA videos"
 description = "Space footage from NASA; most of it is not under copyright"
-enabled_by_default = true
+enabled_by_default = false
 kind = "video"
 
 [search]

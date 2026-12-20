@@ -25,6 +25,9 @@ pub enum Request {
     Next,
     SetFps { fps: u32 },
     Clear { monitor: Option<String> },
+    /// Plays a file in a small window on top, to see it before using it. Replaces any other preview.
+    Preview { file: PathBuf },
+    ClosePreview,
     Quit,
 }
 

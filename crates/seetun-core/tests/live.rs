@@ -28,6 +28,8 @@ fn every_request_kind_round_trips() {
         Request::SetFps { fps: 24 },
         Request::Clear { monitor: None },
         Request::Quit,
+        Request::Preview { file: "C:\\clips\\a.mp4".into() },
+        Request::ClosePreview,
         Request::ApplyPlaylist {
             monitor: None,
             playlist: Playlist::default(),

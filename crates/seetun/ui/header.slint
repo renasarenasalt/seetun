@@ -1,7 +1,7 @@
 // The top bar: menu pin, search, color filter, zoom and resolution.
 import { Theme } from "theme.slint";
 import { Icons } from "icons.slint";
-import { Icon, Button, IconButton, Field } from "widgets.slint";
+import { Icon, Button, IconButton, PillButton, Field } from "widgets.slint";
 import { Ui } from "state.slint";
 
 component Group inherits Rectangle {
@@ -210,29 +210,29 @@ export component Header inherits Rectangle {
         animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
         visible: self.shown > 0.01;
 
-        Group {
-            width: 128px;
-            IconButton {
-                x: 4px; y: 2px; width: 40px; size: 36px;
-                label: Ui.slideshow && !Ui.manual-mode ? "Set as " + Ui.os-name + " wallpaper folder" : Ui.settings-label;
-                shape: Icons.monitor;
-                tint: Theme.soft;
-                clicked => { Ui.apply-folder(); }
-            }
-            IconButton {
-                x: 44px; y: 2px; width: 40px; size: 36px;
-                label: "Change location";
-                shape: Icons.folder;
-                tint: Theme.soft;
-                clicked => { Ui.change-folder(); }
-            }
-            IconButton {
-                x: 84px; y: 2px; width: 40px; size: 36px;
-                label: "Open in " + Ui.files-app;
-                shape: Icons.external;
-                tint: Theme.soft;
-                clicked => { Ui.open-explorer(); }
-            }
+        PillButton {
+            height: 36px;
+            y: 2px;
+            text: Ui.view == 6 ? "Play folder" : (Ui.slideshow && !Ui.manual-mode ? "Use as slideshow" : "Open settings");
+            shape: Ui.view == 6 ? Icons.live : Icons.monitor;
+            tint: Theme.soft;
+            clicked => { Ui.apply-folder(); }
+        }
+        PillButton {
+            height: 36px;
+            y: 2px;
+            text: "Move folder";
+            shape: Icons.folder;
+            tint: Theme.soft;
+            clicked => { Ui.change-folder(); }
+        }
+        PillButton {
+            height: 36px;
+            y: 2px;
+            text: "Open in " + Ui.files-app;
+            shape: Icons.external;
+            tint: Theme.soft;
+            clicked => { Ui.open-explorer(); }
         }
     }
 

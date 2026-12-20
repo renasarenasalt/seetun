@@ -206,3 +206,45 @@ fn pixabay_results_parse_and_need_a_key() {
     assert_eq!(first.author, "ExampleUser");
     assert_eq!(first.license, "Pixabay Content License");
 }
+
+#[test]
+fn danbooru_videos_parse_with_poster_artist_and_length() {
+    let json = serde_json::from_str(include_str!("data/danbooru-video.json")).unwrap();
+    let results = bundled("danbooru-video").results(&json, &query());
+    assert_eq!(results.len(), 3);
+    let first = &results[0];
+    assert_eq!(first.kind, MediaKind::Video);
+    assert!(first.video_url.starts_with("https://cdn.donmai.us/original/") && first.video_url.ends_with(".mp4"));
+    assert!(first.preview_url.contains("360x360"));
+    assert_eq!(first.page_url, format!("https://danbooru.donmai.us/posts/{}", first.id));
+    assert!(first.duration_secs > 0 && first.size_bytes > 0 && first.width > first.height);
+    assert!(!first.author.is_empty());
+}
+
+#[test]
+fn danbooru_search_asks_for_safe_landscape_videos_with_one_tag() {
+    let source = bundled("danbooru-video");
+    let mut q = query();
+    q.text = "genshin impact".into();
+    let params = source.params(&q, "");
+    let tags = params.iter().find(|(k, _)| k == "tags").unwrap().1.clone();
+    assert_eq!(tags, "video rating:g ratio:>1.2 genshin_impact");
+    q.text = String::new();
+    let tags = source.params(&q, "").into_iter().find(|(k, _)| k == "tags").unwrap().1;
+    assert_eq!(tags, "video rating:g ratio:>1.2");
+}
+
+#[test]
+fn videos_the_player_cannot_play_are_dropped() {
+    let source = bundled("danbooru-video");
+    let mut json: serde_json::Value = serde_json::from_str(include_str!("data/danbooru-video.json")).unwrap();
+    json[0]["file_url"] = "https://cdn.donmai.us/original/aa/bb/x.gif".into();
+    json[1]["file_url"] = "https://cdn.donmai.us/original/aa/bb/y.zip".into();
+    assert_eq!(source.results(&json, &query()).len(), 1);
+}
+
+#[test]
+fn nasa_is_off_by_default_and_danbooru_is_on() {
+    assert!(!bundled("nasa-video").enabled_by_default);
+    assert!(bundled("danbooru-video").enabled_by_default);
+}

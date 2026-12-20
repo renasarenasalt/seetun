@@ -8,7 +8,8 @@ Checked on 2026-12-20. Terms change, so each entry lists the page that was read.
 
 | Provider | Official API | Decision |
 | --- | --- | --- |
-| NASA Image and Video Library | Yes, public | Shipped, on by default |
+| Danbooru (anime and game videos) | Yes, public, no key | Shipped, on by default |
+| NASA Image and Video Library | Yes, public | Shipped, off by default |
 | Wikimedia Commons (videos) | Yes, public | Shipped, off by default |
 | Pixabay (videos) | Yes, free key | Shipped, needs your own key |
 | Wallhaven (images) | Yes (already bundled) | Not for live wallpapers: images only |
@@ -16,7 +17,17 @@ Checked on 2026-12-20. Terms change, so each entry lists the page that was read.
 | Wallsflow | No | Not integrated |
 | Wallper | No | Not integrated |
 
-## NASA Image and Video Library: shipped
+## Danbooru: shipped
+
+- Read: <https://danbooru.donmai.us/wiki_pages/help:api>.
+- Method: `GET https://danbooru.donmai.us/posts.json?tags=video rating:g ratio:>1.2 {tag}`.
+  Anonymous use allows two real tags, so Seetun sends one search word (spaces become `_`)
+  plus the `video`, `rating:g` (safe) and landscape filters. Only mp4 and webm are kept.
+- Terms: each video belongs to its artist. Seetun keeps the artist and the Danbooru page
+  with every download and shows them as credit. Use is for your own desktop, with credit.
+- Limits: some videos use codecs that Windows cannot decode; the player says so.
+
+## NASA Image and Video Library: shipped, off by default
 
 - Read: <https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf> and
   <https://www.nasa.gov/nasa-brand-center/images-and-media/>.

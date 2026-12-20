@@ -21,7 +21,7 @@ fn folder(name: &str) -> std::path::PathBuf {
 fn bundled_sources_are_valid() {
     let (sources, problems) = load_all(std::path::Path::new("/nonexistent"));
     assert!(problems.is_empty());
-    assert_eq!(sources.len(), 5);
+    assert_eq!(sources.len(), 6);
 }
 
 #[test]
@@ -53,7 +53,7 @@ fn a_plugin_cannot_replace_a_bundled_source() {
     let copy = include_str!("../../../plugins/example.toml").replace("id = \"example\"", "id = \"wallhaven\"");
     std::fs::write(dir.join("copy.toml"), copy).unwrap();
     let (sources, problems) = load_all(&dir);
-    assert_eq!(sources.len(), 5);
+    assert_eq!(sources.len(), 6);
     assert_eq!(problems.len(), 1);
     std::fs::remove_dir_all(dir).unwrap();
 }

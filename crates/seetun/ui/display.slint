@@ -49,6 +49,21 @@ export component Display inherits Flickable {
         Text { text: "Display"; color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
         Text { text: Ui.live-summary; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
 
+        // Which screen every "set as wallpaper" action changes (static and live).
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            height: 36px;
+            Text { text: "Wallpapers go to"; color: Theme.muted; font-size: 13px; vertical-alignment: center; }
+            PillButton {
+                text: Ui.display-label;
+                shape: Icons.monitor;
+                tint: Theme.text;
+                clicked => { Ui.cycle-display(); }
+            }
+            Text { text: "(click to change)"; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
+        }
+
         HorizontalLayout {
             spacing: 8px;
             alignment: start;
@@ -63,6 +78,21 @@ export component Display inherits Flickable {
             PillButton { text: "60 FPS"; tint: Ui.live-fps == 60 ? Ui.accent : Theme.soft; clicked => { Ui.display-fps(60); } }
             PillButton { text: "Stop player"; shape: Icons.close; visible: Ui.live-running; tint: #ff8a8a; clicked => { Ui.display-quit(); } }
         }
+
+        Text { text: "Slideshow of My Live"; color: Theme.text; font-size: 14px; }
+        Text { text: "Change a wallpaper every:"; color: Theme.muted; font-size: 12px; }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            height: 36px;
+            for minutes in [1, 5, 10, 30, 60]: PillButton {
+                text: minutes == 60 ? "1 hour" : minutes + " min";
+                tint: Ui.live-interval-min == minutes ? Ui.accent : Theme.soft;
+                clicked => { Ui.display-interval(minutes); }
+            }
+            PillButton { text: "Shuffle"; tint: Ui.live-shuffle ? Ui.accent : Theme.soft; clicked => { Ui.display-shuffle(); } }
+        }
+        Text { text: "Start it from My Live with \"Play folder\"."; color: Theme.muted; font-size: 12px; }
 
         for card[i] in Ui.display-cards: Card { card: card; index: i; }
     }

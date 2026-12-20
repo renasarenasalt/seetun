@@ -242,10 +242,86 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
 }
 
 pub(crate) fn open(app: &Arc<App>, window: &AppWindow) {
+    // Landscape loops are the best wallpapers, so the first page is "scenery".
+    if app.catalog.lock().unwrap().text.is_empty() && window.global::<Ui>().get_catalog_query().is_empty() {
+        window.global::<Ui>().set_catalog_query("scenery".into());
+        app.catalog.lock().unwrap().text = "scenery".into();
+    }
     render(app, window);
     if app.catalog.lock().unwrap().results.is_empty() {
         fetch(app, window, true);
     }
+}
+
+/// Videos bigger than this are not fetched just to be looked at.
+const PREVIEW_LIMIT: u64 = 120_000_000;
+/// How many previewed files are kept in the cache.
+const PREVIEW_KEEP: usize = 6;
+
+/// Keeps the newest files of the preview cache and removes the rest.
+pub fn prune_previews(folder: &Path, keep: usize) {
+    let mut files: Vec<(std::time::SystemTime, std::path::PathBuf)> = std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.path().is_file())
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .collect();
+    files.sort_by(|a, b| b.0.cmp(&a.0));
+    // A video and its credit file count as one.
+    let mut seen = 0;
+    for (_, path) in files {
+        if path.extension().is_some_and(|e| e == "txt") {
+            continue;
+        }
+        seen += 1;
+        if seen > keep {
+            let _ = std::fs::remove_file(path.with_extension("credit.txt"));
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+/// Plays the item in the preview window: from My Live when it is there, else from the cache.
+fn preview(app: &Arc<App>, window: &AppWindow, index: i32) {
+    let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
+        return;
+    };
+    if item.size_bytes > PREVIEW_LIMIT {
+        return say(window, "This video is too big to preview; download it instead");
+    }
+    let stem = library::file_stem(&item);
+    if let Some(folder) = downloads(app) {
+        for ext in ["mp4", "webm"] {
+            let file = folder.join(format!("{stem}.{ext}"));
+            if file.exists() {
+                return display::preview_file(window, &file);
+            }
+        }
+    }
+    if !app.catalog.lock().unwrap().busy.insert(key(&item)) {
+        return;
+    }
+    say(window, "Loading the preview...");
+    render(app, window);
+    let (app, weak) = (app.clone(), window.as_weak());
+    thread::spawn(move || {
+        let folder = app.cache_dir.join("live-preview");
+        let result = std::fs::create_dir_all(&folder)
+            .map_err(Into::into)
+            .and_then(|()| library::download_video(&app.http, &item, &folder));
+        let _ = weak.upgrade_in_event_loop(move |window| {
+            app.catalog.lock().unwrap().busy.remove(&key(&item));
+            match result {
+                Ok(path) => {
+                    display::preview_file(&window, &path);
+                    prune_previews(&folder, PREVIEW_KEEP);
+                }
+                Err(error) => say(&window, format!("{error:#}")),
+            }
+            render(&app, &window);
+        });
+    });
 }
 
 pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
@@ -262,6 +338,9 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_catalog_search, |app, window, text| {
         app.catalog.lock().unwrap().text = text.to_string();
         fetch(app, window, true);
+    });
+    on!(on_catalog_preview, |app, window, index| {
+        preview(app, window, index);
     });
     on!(on_catalog_more, |app, window| {
         fetch(app, window, false);
@@ -312,6 +391,22 @@ mod tests {
     }
 
     #[test]
+    fn old_previews_are_pruned_but_the_newest_stay() {
+        let folder = std::env::temp_dir().join(format!("seetun-prune-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        for i in 0..4 {
+            std::fs::write(folder.join(format!("v{i}.mp4")), b"x").unwrap();
+            std::fs::write(folder.join(format!("v{i}.credit.txt")), b"c").unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(30));
+        }
+        prune_previews(&folder, 2);
+        let mut left: Vec<String> = std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
+        left.sort();
+        assert_eq!(left, ["v2.credit.txt", "v2.mp4", "v3.credit.txt", "v3.mp4"]);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
     fn already_downloaded_items_are_detected() {
         let folder = std::env::temp_dir().join(format!("seetun-catalog-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
@@ -329,7 +424,9 @@ mod tests {
         let chosen = chosen_sources(&sources, &config, 0);
         assert!(!chosen.is_empty());
         assert!(chosen.iter().all(|s| s.kind == MediaKind::Video));
-        assert!(chosen.iter().any(|s| s.id == "nasa-video"));
+        assert!(chosen.iter().any(|s| s.id == "danbooru-video"));
+        // NASA is off until the user turns it on.
+        assert!(!chosen.iter().any(|s| s.id == "nasa-video"));
         // Pixabay is off until the user turns it on.
         assert!(!chosen.iter().any(|s| s.id == "pixabay-video"));
     }

@@ -283,7 +283,7 @@ export component Collection inherits Rectangle {
             width: self.preferred-width;
             height: 40px;
             spacing: 8px;
-            if Ui.slideshow: Rectangle {
+            if Ui.slideshow && Ui.view != 6: Rectangle {
                 width: modes.preferred-width;
                 border-radius: 20px;
                 border-width: 1px;

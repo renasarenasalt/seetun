@@ -506,10 +506,8 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         if let Some(path) = file(app, index) {
             let key = path.display().to_string();
             if live(window) {
-                // A video has no larger picture to load: show its still.
-                let ui = window.global::<Ui>();
-                ui.set_preview_picture(pictures::cached(&key).map(|p| p.image).unwrap_or_default());
-                ui.set_preview_open(true);
+                // A video plays in the preview window of the player.
+                crate::display::preview_file(window, &path);
             } else {
                 panel::preview(app, window, &key, &key, None);
             }

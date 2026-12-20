@@ -169,7 +169,22 @@ fn seed() -> u64 {
         | 1
 }
 
+/// The window that shows a file before it is used.
+struct Preview {
+    window: HWND,
+    player: Player,
+}
+
+impl Drop for Preview {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = DestroyWindow(self.window);
+        }
+    }
+}
+
 pub struct App {
+    preview: Option<Preview>,
     settings: LiveSettings,
     path: Option<PathBuf>,
     walls: Vec<Wall>,
@@ -189,6 +204,7 @@ impl App {
             None => LiveSettings::default(),
         };
         let mut app = App {
+            preview: None,
             settings,
             path,
             walls: Vec::new(),
@@ -206,9 +222,35 @@ impl App {
 
     /// Something is being drawn, so frames are due.
     pub fn drawing(&self) -> bool {
-        self.walls
-            .iter()
-            .any(|w| w.player.is_some() && w.state == PlayState::Playing)
+        self.preview.is_some()
+            || self
+                .walls
+                .iter()
+                .any(|w| w.player.is_some() && w.state == PlayState::Playing)
+    }
+
+    /// Opens a window that plays `file` with the shape of the first monitor.
+    fn preview(&mut self, file: &Path) -> Result<()> {
+        self.preview = None;
+        let mut player = Player::load(file, 0.0)?;
+        let (width, height) = self
+            .walls
+            .first()
+            .map(|w| w.size())
+            .filter(|(w, h)| *w > 0 && *h > 0)
+            .unwrap_or((16, 9));
+        // As wide as the monitor's shape allows in 960 by 600 pixels.
+        let scale = (960.0 / width as f64).min(600.0 / height as f64);
+        let (w, h) = ((width as f64 * scale) as i32, (height as f64 * scale) as i32);
+        let window = desktop::preview_window(w, h)?;
+        if let Err(error) = player.attach(window, w, h) {
+            unsafe {
+                let _ = DestroyWindow(window);
+            }
+            return Err(error);
+        }
+        self.preview = Some(Preview { window, player });
+        Ok(())
     }
 
     fn sync_menu(&self) {
@@ -303,6 +345,11 @@ impl App {
                 Ok(())
             }
             Request::Clear { monitor } => self.clear(&monitor),
+            Request::Preview { file } => self.preview(&file),
+            Request::ClosePreview => {
+                self.preview = None;
+                Ok(())
+            }
             Request::Quit => {
                 self.quit = true;
                 Ok(())
@@ -420,6 +467,15 @@ impl App {
     /// Draws one frame on every monitor that plays and changes playlist files that are due.
     pub fn tick(&mut self) {
         let now = Instant::now();
+        if desktop::take_preview_closed() {
+            self.preview = None;
+        }
+        if let Some(preview) = &mut self.preview {
+            if let Err(error) = preview.player.tick() {
+                log(&format!("preview: {error:#}"));
+                self.preview = None;
+            }
+        }
         for wall in &mut self.walls {
             if wall.state != PlayState::Playing {
                 continue;
@@ -441,6 +497,7 @@ impl App {
     }
 
     pub fn shutdown(&mut self) {
+        self.preview = None;
         for wall in &mut self.walls {
             wall.stop();
         }

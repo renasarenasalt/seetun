@@ -207,11 +207,15 @@ export global Ui {
     in property <bool> live-running;
     in property <bool> live-paused;
     in property <int> live-fps: 30;
+    in property <int> live-interval-min: 10;
+    in property <bool> live-shuffle;
     callback display-static(int);
     callback display-live(int);
     callback display-pause();
     callback display-resume();
     callback display-fps(int);
+    callback display-interval(int);
+    callback display-shuffle();
     callback display-quit();
 
     // Live Wallpapers screen: search the video providers, download, apply.
@@ -221,7 +225,9 @@ export global Ui {
     in property <bool> catalog-loading;
     in property <[Choice]> catalog-providers;
     in property <[Choice]> catalog-sizes;
+    in-out property <string> catalog-query;
     callback catalog-search(string);
+    callback catalog-preview(int);
     callback catalog-more();
     callback catalog-width(length);
     callback catalog-download(int);

@@ -18,14 +18,22 @@ component CardView inherits Rectangle {
     touch := TouchArea {
         Text { x: 10px; y: parent.height - 48px; width: parent.width - 20px; text: root.card.title; color: Theme.text; overflow: elide; font-size: 13px; }
         Text { x: 10px; y: parent.height - 28px; width: parent.width - 20px; text: root.card.caption; color: Theme.muted; overflow: elide; font-size: 11px; }
+        double-clicked => { Ui.catalog-preview(root.index); }
         HorizontalLayout {
             x: parent.width - self.width - 8px;
             y: 8px;
-            width: 72px;
+            width: 108px;
             height: 30px;
             spacing: 4px;
             opacity: root.hovered || root.card.busy ? 1 : 0;
             animate opacity { duration: 140ms; }
+            IconButton {
+                size: 30px; icon-size: 16px; bordered: true; base: #060607d1;
+                label: "Play a preview";
+                shape: Icons.eye;
+                tint: Theme.soft;
+                clicked => { Ui.catalog-preview(root.index); }
+            }
             IconButton {
                 size: 30px; icon-size: 16px; bordered: true; base: #060607d1;
                 label: root.card.downloaded ? "Downloaded" : "Download";
@@ -67,7 +75,8 @@ export component LiveCatalog inherits Flickable {
             height: 38px;
             query := Field {
                 horizontal-stretch: 1;
-                placeholder: "Search space, nature, abstract...";
+                text <=> Ui.catalog-query;
+                placeholder: "A tag or a series: scenery, genshin impact, elden ring...";
                 accepted(text) => { Ui.catalog-search(text); }
             }
             PillButton { text: "Search"; shape: Icons.search; clicked => { Ui.catalog-search(query.text); } }
@@ -86,6 +95,18 @@ export component LiveCatalog inherits Flickable {
                 text: size.label;
                 tint: size.selected ? Ui.accent : Theme.soft;
                 clicked => { Ui.catalog-pick-size(i); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            height: 30px;
+            for topic in ["Scenery", "Genshin Impact", "Honkai: Star Rail", "Blue Archive", "Elden Ring", "Touhou", "Hatsune Miku", "Pokemon", "Cyberpunk", "Zelda"]: PillButton {
+                text: topic;
+                height: 30px;
+                pad: 12px;
+                tint: Theme.soft;
+                clicked => { Ui.catalog-query = topic; Ui.catalog-search(topic); }
             }
         }
         if Ui.catalog-notice != "": Text { text: Ui.catalog-notice; color: Theme.muted; wrap: word-wrap; }
