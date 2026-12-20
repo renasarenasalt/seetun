@@ -44,6 +44,19 @@ export struct DisplayCard {
     paused: bool,
 }
 
+// One live wallpaper found by a provider.
+export struct LiveCard {
+    picture: image,
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    title: string,
+    caption: string,
+    downloaded: bool,
+    busy: bool,
+}
+
 export struct Folder { name: string, count: int, open: bool }
 export struct Choice { label: string, note: string, selected: bool }
 export struct Swatch { label: string, fill: color, selected: bool, removable: bool }
@@ -200,6 +213,22 @@ export global Ui {
     callback display-resume();
     callback display-fps(int);
     callback display-quit();
+
+    // Live Wallpapers screen: search the video providers, download, apply.
+    in property <[LiveCard]> catalog-cards;
+    in property <length> catalog-height;
+    in property <string> catalog-notice;
+    in property <bool> catalog-loading;
+    in property <[Choice]> catalog-providers;
+    in property <[Choice]> catalog-sizes;
+    callback catalog-search(string);
+    callback catalog-more();
+    callback catalog-width(length);
+    callback catalog-download(int);
+    callback catalog-apply(int);
+    callback catalog-page(int);
+    callback catalog-pick-provider(int);
+    callback catalog-pick-size(int);
 
     callback go(int);
     callback dismiss-whats-new();

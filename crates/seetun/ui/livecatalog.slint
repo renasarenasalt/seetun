@@ -1,0 +1,108 @@
+// Live Wallpapers: search the video providers, download and apply.
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Button, IconButton, PillButton, Field } from "widgets.slint";
+import { Ui, LiveCard } from "state.slint";
+
+component CardView inherits Rectangle {
+    in property <LiveCard> card;
+    in property <int> index;
+    property <bool> hovered: touch.has-hover;
+    border-radius: Theme.radius;
+    background: #1c1c20;
+    clip: true;
+    accessible-role: image;
+    accessible-label: root.card.title;
+
+    Image { width: 100%; height: parent.height - 52px; source: root.card.picture; image-fit: cover; }
+    touch := TouchArea {
+        Text { x: 10px; y: parent.height - 48px; width: parent.width - 20px; text: root.card.title; color: Theme.text; overflow: elide; font-size: 13px; }
+        Text { x: 10px; y: parent.height - 28px; width: parent.width - 20px; text: root.card.caption; color: Theme.muted; overflow: elide; font-size: 11px; }
+        HorizontalLayout {
+            x: parent.width - self.width - 8px;
+            y: 8px;
+            width: 72px;
+            height: 30px;
+            spacing: 4px;
+            opacity: root.hovered || root.card.busy ? 1 : 0;
+            animate opacity { duration: 140ms; }
+            IconButton {
+                size: 30px; icon-size: 16px; bordered: true; base: #060607d1;
+                label: root.card.downloaded ? "Downloaded" : "Download";
+                shape: root.card.downloaded ? Icons.check : Icons.download;
+                tint: Theme.soft;
+                clicked => { Ui.catalog-download(root.index); }
+            }
+            IconButton {
+                size: 30px; icon-size: 16px; bordered: true; base: #060607d1;
+                label: "Set as live wallpaper";
+                shape: Icons.live;
+                tint: Theme.soft;
+                clicked => { Ui.catalog-apply(root.index); }
+            }
+        }
+    }
+    if root.card.busy: Rectangle {
+        height: parent.height - 52px;
+        background: #060607a0;
+        Text { text: "Downloading..."; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}
+
+export component LiveCatalog inherits Flickable {
+    content-height: max(self.height, body.preferred-height);
+    changed width => { Ui.catalog-width(self.width - 32px); }
+    init => { Ui.catalog-width(self.width - 32px); }
+
+    body := VerticalLayout {
+        x: 16px;
+        width: root.width - 32px;
+        padding-top: 20px;
+        spacing: 12px;
+        alignment: start;
+
+        Text { text: "Live Wallpapers"; color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
+        HorizontalLayout {
+            spacing: 8px;
+            height: 38px;
+            query := Field {
+                horizontal-stretch: 1;
+                placeholder: "Search space, nature, abstract...";
+                accepted(text) => { Ui.catalog-search(text); }
+            }
+            PillButton { text: "Search"; shape: Icons.search; clicked => { Ui.catalog-search(query.text); } }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            height: 34px;
+            for provider[i] in Ui.catalog-providers: PillButton {
+                text: provider.label;
+                tint: provider.selected ? Ui.accent : Theme.soft;
+                clicked => { Ui.catalog-pick-provider(i); }
+            }
+            Rectangle { width: 12px; }
+            for size[i] in Ui.catalog-sizes: PillButton {
+                text: size.label;
+                tint: size.selected ? Ui.accent : Theme.soft;
+                clicked => { Ui.catalog-pick-size(i); }
+            }
+        }
+        if Ui.catalog-notice != "": Text { text: Ui.catalog-notice; color: Theme.muted; wrap: word-wrap; }
+
+        Rectangle {
+            height: Ui.catalog-height;
+            for card[i] in Ui.catalog-cards: CardView {
+                x: card.x; y: card.y; width: card.w; height: card.h;
+                card: card;
+                index: i;
+            }
+        }
+        if Ui.catalog-cards.length > 0: HorizontalLayout {
+            alignment: center;
+            height: 48px;
+            PillButton { text: Ui.catalog-loading ? "Loading..." : "Load more"; clicked => { Ui.catalog-more(); } }
+        }
+        Rectangle { height: 24px; }
+    }
+}

@@ -15,6 +15,7 @@ mod discover;
 mod display;
 mod gallery;
 mod live;
+mod livecatalog;
 mod panel;
 mod pictures;
 mod platform;
@@ -58,6 +59,7 @@ pub(crate) struct App {
     pub cache_dir: PathBuf,
     pub discover: Mutex<discover::State>,
     pub shelf: Mutex<shelf::State>,
+    pub catalog: Mutex<livecatalog::State>,
     pub panel: Mutex<panel::State>,
     /// Grows with every new search, so that late answers can be ignored.
     pub generation: AtomicU64,
@@ -141,6 +143,7 @@ fn main() -> Result<()> {
         cache_dir,
         discover: Mutex::default(),
         shelf: Mutex::default(),
+        catalog: Mutex::default(),
         panel: Mutex::default(),
         generation: AtomicU64::new(0),
     });
@@ -152,6 +155,7 @@ fn main() -> Result<()> {
     discover::connect(&window, &app);
     shelf::connect(&window, &app);
     display::connect(&window, &app);
+    livecatalog::connect(&window, &app);
     drop_files(&window, &app);
     frame(&window);
     keep_memory_low(&window);

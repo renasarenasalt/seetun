@@ -96,7 +96,7 @@ pub fn credit_text(wallpaper: &Wallpaper) -> String {
     )
 }
 
-fn file_stem(wallpaper: &Wallpaper) -> String {
+pub fn file_stem(wallpaper: &Wallpaper) -> String {
     let clean = |s: &str| {
         s.chars()
             .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')

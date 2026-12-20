@@ -531,6 +531,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             0 => discover::render(app, window),
             1 | 2 => shelf::refresh(app, window),
             6 => shelf::refresh(app, window),
+            4 => crate::livecatalog::open(app, window),
             5 => crate::display::refresh(app, window),
             _ => {}
         }

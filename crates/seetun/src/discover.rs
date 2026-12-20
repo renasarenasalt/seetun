@@ -219,7 +219,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
             (
                 app.sources
                     .iter()
-                    .filter(|s| config.is_enabled(s) && (!amoled || s.has_category("amoled")))
+                    .filter(|s| s.kind == seetun_core::source::MediaKind::Image && config.is_enabled(s) && (!amoled || s.has_category("amoled")))
                     .collect(),
                 config.keys.clone(),
             )
