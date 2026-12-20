@@ -1,0 +1,10 @@
+{
+  "hits": [
+    {"id": "v1", "poster": "https://cdn.example.com/v1.jpg", "file": "https://cdn.example.com/v1.mp4",
+     "page": "https://example.com/v1", "w": 3840, "h": 2160, "secs": "12", "bytes": "3456789", "by": "Ana"},
+    {"id": "v2", "poster": "https://cdn.example.com/v2.jpg", "file": "http://cdn.example.com/v2.mp4",
+     "page": "https://example.com/v2", "w": 1920, "h": 1080, "secs": 8, "bytes": 100},
+    {"id": "v3", "poster": "https://cdn.example.com/v3.jpg",
+     "page": "https://example.com/v3", "w": 1920, "h": 1080}
+  ]
+}

@@ -80,4 +80,9 @@ impl Config {
             .unwrap_or_else(|| dirs.home_dir().join("Pictures"));
         Ok(pictures.join("Seetun"))
     }
+
+    /// Where live wallpapers are kept: `Live` inside the download folder.
+    pub fn live_dir(&self) -> Result<PathBuf> {
+        Ok(self.download_dir()?.join(crate::local::LIVE_FOLDER))
+    }
 }

@@ -28,6 +28,15 @@ pub struct Query {
     pub color: String,
 }
 
+/// What a source offers.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MediaKind {
+    #[default]
+    Image,
+    Video,
+}
+
 /// One search result.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Wallpaper {
@@ -45,6 +54,11 @@ pub struct Wallpaper {
     /// Empty when the source does not say who made or uploaded the image.
     pub author: String,
     pub license: String,
+    pub kind: MediaKind,
+    /// The video file, for `MediaKind::Video`; `image_url` is then the poster.
+    pub video_url: String,
+    pub duration_secs: u32,
+    pub size_bytes: u64,
 }
 
 /// The contents of a plugin file.
@@ -59,6 +73,9 @@ pub struct Source {
     /// Whether the source is on before the user changes anything.
     #[serde(default)]
     pub enabled_by_default: bool,
+    /// `image` (default) or `video`.
+    #[serde(default)]
+    pub kind: MediaKind,
     pub search: Search,
     pub response: Response,
 }
@@ -111,6 +128,12 @@ pub struct Fields {
     pub height: Option<String>,
     pub author: Option<String>,
     pub license: Option<String>,
+    /// Video sources only: pointer to the video file (required there).
+    pub video: Option<String>,
+    /// Video sources only: length in seconds.
+    pub duration: Option<String>,
+    /// Video sources only: size in bytes.
+    pub size: Option<String>,
 }
 
 /// Sources that ship with the app.
@@ -133,6 +156,9 @@ impl Source {
         }
         if !source.search.url.starts_with("https://") {
             bail!("the search url must start with https://");
+        }
+        if source.kind == MediaKind::Video && source.response.fields.video.is_none() {
+            bail!("a video source needs `video` in [response.fields]");
         }
         Ok(source)
     }
@@ -237,8 +263,14 @@ impl Source {
                     } else {
                         license
                     },
+                    kind: self.kind,
+                    video_url: optional(&fields.video),
+                    duration_secs: optional(&fields.duration).parse::<f64>().map_or(0, |s| s.max(0.0) as u32),
+                    size_bytes: optional(&fields.size).parse().unwrap_or(0),
                 };
-                let complete = !wallpaper.id.is_empty()
+                let video_ok = self.kind == MediaKind::Image || wallpaper.video_url.starts_with("https://");
+                let complete = video_ok
+                    && !wallpaper.id.is_empty()
                     && wallpaper.preview_url.starts_with("https://")
                     && wallpaper.image_url.starts_with("https://")
                     && wallpaper.page_url.starts_with("https://");

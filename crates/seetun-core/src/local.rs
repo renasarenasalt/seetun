@@ -13,6 +13,31 @@ pub const DOWNLOADS: &str = "Downloads";
 /// Copies of the wallpapers that have stars.
 pub const FAVORITES: &str = "Favorites";
 
+/// Inside the library root, the live wallpapers live in their own folder tree.
+pub const LIVE_FOLDER: &str = "Live";
+
+const LIVE_TYPES: [&str; 3] = ["mp4", "webm", "gif"];
+
+/// Videos and animations that the live wallpaper player can show.
+pub fn is_live(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| LIVE_TYPES.iter().any(|t| e.eq_ignore_ascii_case(t)))
+}
+
+/// The live wallpaper file names inside a folder.
+pub fn live_files(folder: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.path().is_file() && is_live(&e.path()))
+        .filter_map(|e| e.file_name().into_string().ok())
+        .collect();
+    names.sort_by_key(|n| n.to_lowercase());
+    names
+}
+
 const IMAGE_TYPES: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
 
 pub fn is_image(path: &Path) -> bool {
@@ -43,7 +68,7 @@ pub fn folders(root: &Path) -> Vec<String> {
         .flatten()
         .filter(|e| e.path().is_dir())
         .filter_map(|e| e.file_name().into_string().ok())
-        .filter(|n| n != FAVORITES && n != DOWNLOADS && !n.starts_with('.'))
+        .filter(|n| n != FAVORITES && n != DOWNLOADS && n != LIVE_FOLDER && !n.starts_with('.'))
         .collect();
     names.sort_by_key(|n| n.to_lowercase());
     names.insert(0, DOWNLOADS.to_string());

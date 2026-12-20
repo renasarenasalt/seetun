@@ -37,6 +37,7 @@ fn keeps_only_complete_https_results_that_fit_the_monitor() {
 #[test]
 fn the_example_plugin_is_valid() {
     Source::parse(include_str!("../../../plugins/example.toml")).unwrap();
+    Source::parse(include_str!("../../../plugins/example-video.toml")).unwrap();
 }
 
 #[test]

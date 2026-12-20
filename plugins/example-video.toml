@@ -1,0 +1,33 @@
+# Example plugin for live wallpapers (videos). Copy it into the Seetun plugins
+# folder, rename it and change the values. Full guide: docs/PLUGINS.md
+#
+# Only add sites whose terms allow applications to download and use their videos.
+
+id = "example-video"
+name = "Example videos"
+description = "A template for sources of live wallpapers"
+enabled_by_default = false
+kind = "video"           # makes the results live wallpapers
+
+[search]
+url = "https://api.example.com/videos"   # https only
+page_size = 24
+
+[search.params]
+q = "{query}"
+page = "{page}"
+
+[response]
+items = "/results"
+license = "Belongs to its owner"
+
+[response.fields]
+id = "/id"
+preview = "/thumbnail"   # small image for the grid
+image = "/poster"        # still image of the video
+page = "/page"           # web page used for credit
+video = "/file"          # REQUIRED for kind = "video": https address of the MP4 or WebM
+duration = "/seconds"    # optional, in seconds
+size = "/bytes"          # optional, in bytes
+width = "/width"
+height = "/height"

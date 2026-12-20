@@ -82,3 +82,21 @@ A pointer is a path into the answer. For this answer:
 The bundled sources in
 [`crates/seetun-core/sources`](../crates/seetun-core/sources) are written in the
 same format and are good examples.
+
+## Live wallpapers (videos)
+
+A plugin can offer videos instead of images. Add `kind = "video"` at the top of the
+file (the default is `image`) and three fields under `[response.fields]`:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `video` | yes, for `kind = "video"` | JSON pointer to the https address of the MP4 or WebM file |
+| `duration` | no | length in seconds |
+| `size` | no | size in bytes |
+
+For a video source, `image` is the poster (a still image) and `preview` the small
+image shown in the grid. Results whose video address is missing or not https are
+skipped. Videos are streamed to disk (never held in memory), limited to 500 MB,
+and checked by their content: a file that is not an MP4 or WebM is deleted. Credits
+are saved next to the video in a `.credit.txt` file, as for images.
+See `plugins/example-video.toml`.

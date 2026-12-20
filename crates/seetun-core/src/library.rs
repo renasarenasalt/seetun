@@ -18,6 +18,55 @@ pub fn download(http: &Http, wallpaper: &Wallpaper, folder: &Path) -> Result<Pat
     Ok(path)
 }
 
+/// Largest video that is downloaded.
+pub const MAX_VIDEO_BYTES: u64 = 500 * 1024 * 1024;
+
+/// Downloads a live wallpaper into `folder` with its `.credit.txt`. A file that
+/// is already there is not downloaded again.
+pub fn download_video(http: &Http, wallpaper: &Wallpaper, folder: &Path) -> Result<PathBuf> {
+    let stem = file_stem(wallpaper);
+    for extension in ["mp4", "webm"] {
+        let existing = folder.join(format!("{stem}.{extension}"));
+        if existing.exists() {
+            return Ok(existing);
+        }
+    }
+    let guess = if wallpaper.video_url.to_ascii_lowercase().split('?').next().unwrap_or("").ends_with(".webm") {
+        "webm"
+    } else {
+        "mp4"
+    };
+    let path = folder.join(format!("{stem}.{guess}"));
+    http.download_to(&wallpaper.video_url, &path, MAX_VIDEO_BYTES)?;
+    // Do not trust the address: check that the data really is a video.
+    let mut head = [0u8; 12];
+    let read = std::fs::File::open(&path).and_then(|mut f| std::io::Read::read(&mut f, &mut head));
+    let Some(real) = read.ok().and_then(|n| video_extension_of(&head[..n])) else {
+        let _ = std::fs::remove_file(&path);
+        bail!("the downloaded file is not an MP4 or WebM video");
+    };
+    let path = if real == guess {
+        path
+    } else {
+        let fixed = folder.join(format!("{stem}.{real}"));
+        std::fs::rename(&path, &fixed)?;
+        fixed
+    };
+    std::fs::write(path.with_extension("credit.txt"), credit_text(wallpaper))?;
+    Ok(path)
+}
+
+/// `mp4` when bytes 4..8 are `ftyp`, `webm` for the Matroska header.
+pub fn video_extension_of(head: &[u8]) -> Option<&'static str> {
+    if head.len() >= 8 && &head[4..8] == b"ftyp" {
+        Some("mp4")
+    } else if head.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
+        Some("webm")
+    } else {
+        None
+    }
+}
+
 /// Writes the image and its credit file.
 pub fn save(wallpaper: &Wallpaper, bytes: &[u8], path: &Path) -> Result<()> {
     // Do not trust the address: check that the data really is an image.
@@ -47,14 +96,18 @@ pub fn credit_text(wallpaper: &Wallpaper) -> String {
     )
 }
 
-/// A safe file name built from the source and result ids.
-pub fn file_name(wallpaper: &Wallpaper) -> String {
+fn file_stem(wallpaper: &Wallpaper) -> String {
     let clean = |s: &str| {
         s.chars()
             .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
             .take(64)
             .collect::<String>()
     };
+    format!("{}-{}", clean(&wallpaper.source_id), clean(&wallpaper.id))
+}
+
+/// A safe file name built from the source and result ids.
+pub fn file_name(wallpaper: &Wallpaper) -> String {
     let url = wallpaper.image_url.to_ascii_lowercase();
     let extension = if url.ends_with(".png") {
         "png"
@@ -63,7 +116,7 @@ pub fn file_name(wallpaper: &Wallpaper) -> String {
     } else {
         "jpg"
     };
-    format!("{}-{}.{extension}", clean(&wallpaper.source_id), clean(&wallpaper.id))
+    format!("{}.{extension}", file_stem(wallpaper))
 }
 
 fn extension_of(bytes: &[u8]) -> Option<&'static str> {
