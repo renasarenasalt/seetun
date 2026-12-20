@@ -225,6 +225,9 @@ footer .legal{grid-column:1/-1;border-top:1px solid var(--line-soft);padding-top
 
 
 /* ───────── language switch, guides ───────── */
+.top nav a.lang .ls{display:none}
+@media (max-width:720px){.top nav a.lang{padding:3px 10px}.top nav a.lang .lf{display:none}.top nav a.lang .ls{display:inline}}
+
 .top nav a.lang{border:1px solid var(--line);border-radius:999px;padding:3px 13px;font-size:14px;color:var(--text)}
 .top nav a.lang:hover{border-color:var(--muted);color:var(--accent)}
 .gcards{margin-top:40px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
@@ -255,7 +258,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid var(--line-soft);padding-top
 .guide .btn-primary{color:var(--bg)}
 .guide em{color:var(--accent);font-style:italic}
 .guide code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.88em;background:#ffffff14;border:1px solid #ffffff26;border-radius:6px;padding:1px 7px;color:var(--accent);overflow-wrap:anywhere}
-.guide .note{border-left:4px solid var(--sage);background:var(--panel);padding:14px 18px;border-radius:0 12px 12px 0;color:var(--muted)}
+.guide .note{border:1px solid var(--sage);background:#8bc88b14;padding:14px 18px;border-radius:12px;color:var(--text)}
 .guide table{width:100%;min-width:0;border-collapse:collapse;font-size:16.5px}
 .guide th,.guide td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 .guide th{color:var(--muted);font-weight:600;font-size:14.5px;border-bottom:2px solid var(--line)}
