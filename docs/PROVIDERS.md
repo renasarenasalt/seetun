@@ -1,0 +1,78 @@
+# Live wallpaper providers
+
+What was checked before adding a source of live wallpapers. A source is added only
+when the site has an official way for applications to search and download, and its
+terms allow it. Seetun does not scrape web pages.
+
+Checked on 2026-12-20. Terms change, so each entry lists the page that was read.
+
+| Provider | Official API | Decision |
+| --- | --- | --- |
+| NASA Image and Video Library | Yes, public | Shipped, on by default |
+| Wikimedia Commons (videos) | Yes, public | Shipped, off by default |
+| Pixabay (videos) | Yes, free key | Shipped, needs your own key |
+| Wallhaven (images) | Yes (already bundled) | Not for live wallpapers: images only |
+| MotionBgs | No | Not integrated |
+| Wallsflow | No | Not integrated |
+| Wallper | No | Not integrated |
+
+## NASA Image and Video Library: shipped
+
+- Read: <https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf> and
+  <https://www.nasa.gov/nasa-brand-center/images-and-media/>.
+- Method: `GET https://images-api.nasa.gov/search?media_type=video`. No key was needed
+  in the checks. The video is `https://images-assets.nasa.gov/video/{id}/{id}~medium.mp4`
+  (checked: 200 and `video/mp4`; `~orig.mp4` answers 403, so it is not used).
+- Terms: NASA media is generally not subject to copyright in the United States, with
+  a few items that include third-party material, and it may not be used to suggest
+  NASA endorses something. Seetun shows the source and the NASA page of each video.
+- Limits found: the API does not return size or duration, and `medium` files vary a
+  lot (one of the first results was 277 MB), so downloads are streamed and capped at 500 MB.
+
+## Wikimedia Commons videos: shipped (off by default)
+
+- Read: <https://www.mediawiki.org/wiki/API:Search> and the answers of the API itself.
+- Method: the same search API as the bundled image source, restricted to `video/webm`.
+  Each result has size, duration, the author and the license of the file.
+- Terms: every file has its own free license (for example CC BY 3.0), shown in the
+  credit; the author and the page are saved next to the video.
+- Limits found: files can be very large (one result was 422 MB), the search server
+  sometimes answers "too busy" (Seetun shows that message), and WebM needs the VP9
+  decoder that Windows 11 includes.
+
+## Pixabay videos: shipped (needs your key)
+
+- Read: <https://pixabay.com/api/docs/>.
+- Method: `GET https://pixabay.com/api/videos/?key=...`, free key shown after signing in.
+  Seetun uses the 1080p (`medium`) file.
+- Terms found: show where videos come from (the credit does), cache searches for 24
+  hours, no mass or systematic downloads (Seetun downloads only what you click),
+  100 requests per minute per key.
+- The test data is written from the documentation, not from a real answer, because it
+  needs a key. The first real search will show if anything differs.
+
+## MotionBgs: not integrated
+
+- Read: <https://motionbgs.com/> (footer and links).
+- No API and no terms of use or download license on the page, only a ban on copying
+  the site's text and design. Reading its pages automatically would be scraping, so
+  it is not done. You can download a video there yourself and import it in the Live library.
+
+## Wallsflow: not integrated
+
+- Read: <https://wallsflow.com/> and <https://wallsflow.com/terms-and-conditions.html>.
+- Free for personal non-commercial use, no API, and the terms do not cover apps that
+  fetch its content. Not integrated for the same reason. Importing your own downloads works.
+
+## Wallper: not integrated
+
+- Read: <https://wallper.app/legal/terms>.
+- A macOS app with no public API. Its terms forbid redistributing or copying its
+  content outside the service.
+
+## Adding another provider
+
+Write a plugin ([PLUGINS.md](PLUGINS.md)) only for a site with an official API that
+allows applications. Put the pages you read and your decision here.
+`scripts/provider-check.ps1` runs a real search and a real download for the providers
+that need no key.

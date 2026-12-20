@@ -1,0 +1,36 @@
+# Pixabay videos. Needs your own free API key: https://pixabay.com/api/docs/
+# Put it in settings.toml under this plugin's id. Pixabay asks apps to show where
+# the videos come from (the credit does), and to cache results for 24 hours.
+id = "pixabay-video"
+name = "Pixabay videos"
+description = "Free videos under the Pixabay Content License; needs your API key"
+enabled_by_default = false
+kind = "video"
+
+[search]
+url = "https://pixabay.com/api/videos/"
+page_size = 24
+
+[search.params]
+key = "{key}"
+q = "{query}"
+page = "{page}"
+per_page = "24"
+video_type = "all"
+safesearch = "true"
+
+[response]
+items = "/hits"
+license = "Pixabay Content License"
+
+[response.fields]
+id = "/id"
+preview = "/videos/medium/thumbnail"
+image = "/videos/medium/thumbnail"
+page = "/pageURL"
+video = "/videos/medium/url"
+duration = "/duration"
+size = "/videos/medium/size"
+width = "/videos/medium/width"
+height = "/videos/medium/height"
+author = "/user"

@@ -1,0 +1,31 @@
+# NASA Image and Video Library: public API, no key needed.
+# API documentation: https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf
+# Media guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
+id = "nasa-video"
+name = "NASA videos"
+description = "Space footage from NASA; most of it is not under copyright"
+enabled_by_default = true
+kind = "video"
+
+[search]
+url = "https://images-api.nasa.gov/search"
+page_size = 24
+
+[search.params]
+q = "{query}"
+media_type = "video"
+page = "{page}"
+page_size = "24"
+
+[response]
+items = "/collection/items"
+license = "NASA media: generally not copyrighted in the US; a few items include third-party footage"
+
+[response.fields]
+id = "/data/0/nasa_id"
+preview = "/links/0/href"
+image = "/links/0/href"
+page_template = "https://images.nasa.gov/details/{id}"
+# The 720p MP4 that the library stores for every video.
+video_template = "https://images-assets.nasa.gov/video/{id}/{id}~medium.mp4"
+author = "/data/0/location"

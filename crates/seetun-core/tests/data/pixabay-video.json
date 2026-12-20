@@ -1,0 +1,30 @@
+{
+  "total": 2,
+  "totalHits": 2,
+  "hits": [
+    {
+      "id": 31377,
+      "pageURL": "https://pixabay.com/videos/id-31377/",
+      "type": "film",
+      "tags": "ocean, waves, beach",
+      "duration": 14,
+      "user_id": 1,
+      "user": "ExampleUser",
+      "videos": {
+        "large": {"url": "https://cdn.pixabay.com/video/2020/01/01/31377-large.mp4", "width": 3840, "height": 2160, "size": 40000000, "thumbnail": "https://cdn.pixabay.com/video/2020/01/01/31377-large.jpg"},
+        "medium": {"url": "https://cdn.pixabay.com/video/2020/01/01/31377-medium.mp4", "width": 1920, "height": 1080, "size": 9000000, "thumbnail": "https://cdn.pixabay.com/video/2020/01/01/31377-medium.jpg"},
+        "small": {"url": "https://cdn.pixabay.com/video/2020/01/01/31377-small.mp4", "width": 1280, "height": 720, "size": 4000000, "thumbnail": "https://cdn.pixabay.com/video/2020/01/01/31377-small.jpg"},
+        "tiny": {"url": "https://cdn.pixabay.com/video/2020/01/01/31377-tiny.mp4", "width": 960, "height": 540, "size": 2000000, "thumbnail": "https://cdn.pixabay.com/video/2020/01/01/31377-tiny.jpg"}
+      }
+    },
+    {
+      "id": 31378,
+      "pageURL": "https://pixabay.com/videos/id-31378/",
+      "type": "film",
+      "tags": "no medium",
+      "duration": 5,
+      "user": "Other",
+      "videos": {"tiny": {"url": "https://cdn.pixabay.com/video/x-tiny.mp4", "width": 960, "height": 540, "size": 1, "thumbnail": "https://cdn.pixabay.com/video/x-tiny.jpg"}}
+    }
+  ]
+}

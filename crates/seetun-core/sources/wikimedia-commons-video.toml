@@ -1,0 +1,40 @@
+# Wikimedia Commons videos (WebM) with the license and author of each file.
+# API documentation: https://www.mediawiki.org/wiki/API:Search
+id = "wikimedia-commons-video"
+name = "Wikimedia Commons videos"
+description = "Free videos; each one shows its license and author. Files can be large"
+enabled_by_default = false
+kind = "video"
+
+[search]
+url = "https://commons.wikimedia.org/w/api.php"
+page_size = 24
+
+[search.params]
+action = "query"
+format = "json"
+formatversion = "2"
+generator = "search"
+gsrsearch = "filemime:video/webm {query}"
+gsrnamespace = "6" # files
+gsrlimit = "24"
+gsroffset = "{offset}"
+prop = "imageinfo"
+iiprop = "url|size|extmetadata"
+iiurlwidth = "640"
+
+[response]
+items = "/query/pages"
+
+[response.fields]
+id = "/pageid"
+preview = "/imageinfo/0/thumburl"
+image = "/imageinfo/0/thumburl"
+page = "/imageinfo/0/descriptionurl"
+video = "/imageinfo/0/url"
+duration = "/imageinfo/0/duration"
+size = "/imageinfo/0/size"
+width = "/imageinfo/0/width"
+height = "/imageinfo/0/height"
+author = "/imageinfo/0/extmetadata/Artist/value"
+license = "/imageinfo/0/extmetadata/LicenseShortName/value"

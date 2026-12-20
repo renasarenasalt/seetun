@@ -123,13 +123,19 @@ pub struct Fields {
     pub id: String,
     pub preview: String,
     pub image: String,
-    pub page: String,
+    /// Pointer to the web page of the result. Use `page_template` when the site has none.
+    pub page: Option<String>,
+    /// Address of the page with `{id}` replaced by the id, for sites whose answer has none.
+    pub page_template: Option<String>,
     pub width: Option<String>,
     pub height: Option<String>,
     pub author: Option<String>,
     pub license: Option<String>,
-    /// Video sources only: pointer to the video file (required there).
+    /// Video sources only: pointer to the video file. Either this or
+    /// `video_template` is required there.
     pub video: Option<String>,
+    /// Video sources only: address of the video with `{id}` replaced by the id.
+    pub video_template: Option<String>,
     /// Video sources only: length in seconds.
     pub duration: Option<String>,
     /// Video sources only: size in bytes.
@@ -137,9 +143,12 @@ pub struct Fields {
 }
 
 /// Sources that ship with the app.
-const BUNDLED: [&str; 2] = [
+const BUNDLED: [&str; 5] = [
     include_str!("../sources/wallhaven.toml"),
     include_str!("../sources/wikimedia-commons.toml"),
+    include_str!("../sources/nasa-video.toml"),
+    include_str!("../sources/wikimedia-commons-video.toml"),
+    include_str!("../sources/pixabay-video.toml"),
 ];
 
 impl Source {
@@ -157,8 +166,17 @@ impl Source {
         if !source.search.url.starts_with("https://") {
             bail!("the search url must start with https://");
         }
-        if source.kind == MediaKind::Video && source.response.fields.video.is_none() {
-            bail!("a video source needs `video` in [response.fields]");
+        let fields = &source.response.fields;
+        if source.kind == MediaKind::Video && fields.video.is_none() && fields.video_template.is_none() {
+            bail!("a video source needs `video` or `video_template` in [response.fields]");
+        }
+        if fields.page.is_none() && fields.page_template.is_none() {
+            bail!("[response.fields] needs `page` or `page_template`");
+        }
+        for template in [&fields.page_template, &fields.video_template].into_iter().flatten() {
+            if !template.starts_with("https://") {
+                bail!("a template must start with https://");
+            }
         }
         Ok(source)
     }
@@ -177,6 +195,10 @@ impl Source {
         let body = http.get(&self.search.url, &self.params(query, key))?;
         let json: Value =
             serde_json::from_slice(&body).with_context(|| format!("{} did not answer with JSON", self.name))?;
+        // Some APIs answer 200 with an error message, such as a busy search server.
+        if let Some(info) = json.pointer("/error/info").and_then(Value::as_str) {
+            bail!("{} answered with an error: {info}", self.name);
+        }
         Ok(self.results(&json, query))
     }
 
@@ -247,14 +269,29 @@ impl Source {
                     _ => String::new(),
                 };
                 let optional = |pointer: &Option<String>| pointer.as_deref().map(text).unwrap_or_default();
+                let id = text(&fields.id);
+                let filled = |template: &Option<String>| {
+                    template
+                        .as_deref()
+                        .map(|t| t.replace("{id}", &encode_path(&id)))
+                        .unwrap_or_default()
+                };
+                let from = |pointer: &Option<String>, template: &Option<String>| {
+                    let value = optional(pointer);
+                    if value.is_empty() {
+                        filled(template)
+                    } else {
+                        value
+                    }
+                };
                 let license = optional(&fields.license);
                 let wallpaper = Wallpaper {
-                    id: text(&fields.id),
+                    id: id.clone(),
                     source_id: self.id.clone(),
                     source_name: self.name.clone(),
                     preview_url: text(&fields.preview),
                     image_url: text(&fields.image),
-                    page_url: text(&fields.page),
+                    page_url: from(&fields.page, &fields.page_template),
                     width: optional(&fields.width).parse().unwrap_or(0),
                     height: optional(&fields.height).parse().unwrap_or(0),
                     author: strip_html(&optional(&fields.author)),
@@ -264,7 +301,7 @@ impl Source {
                         license
                     },
                     kind: self.kind,
-                    video_url: optional(&fields.video),
+                    video_url: from(&fields.video, &fields.video_template),
                     duration_secs: optional(&fields.duration).parse::<f64>().map_or(0, |s| s.max(0.0) as u32),
                     size_bytes: optional(&fields.size).parse().unwrap_or(0),
                 };
@@ -281,6 +318,19 @@ impl Source {
             })
             .collect()
     }
+}
+
+/// Escapes what is not safe in a web address path.
+fn encode_path(text: &str) -> String {
+    let mut out = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            out.push(byte as char);
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
 }
 
 /// Reads "#rrggbb" or "rrggbb".

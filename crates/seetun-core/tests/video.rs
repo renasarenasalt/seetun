@@ -146,3 +146,63 @@ fn existing_image_sources_still_parse() {
     assert!(results[0].video_url.is_empty());
     assert_eq!(library::file_name(&results[0]), "wallhaven-abc123.png");
 }
+
+fn bundled(id: &str) -> Source {
+    let (sources, _) = load_all(Path::new("/nonexistent"));
+    sources.into_iter().find(|s| s.id == id).unwrap()
+}
+
+#[test]
+fn nasa_video_results_parse() {
+    let json = serde_json::from_str(include_str!("data/nasa-video.json")).unwrap();
+    let results = bundled("nasa-video").results(&json, &query());
+    assert_eq!(results.len(), 3);
+    let first = &results[0];
+    assert_eq!(first.id, "GSFC_20140421_EarthOrbit_m11525");
+    assert_eq!(
+        first.video_url,
+        "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.mp4"
+    );
+    assert_eq!(first.page_url, "https://images.nasa.gov/details/GSFC_20140421_EarthOrbit_m11525");
+    assert!(first.preview_url.starts_with("https://images-assets.nasa.gov/"));
+    assert_eq!(first.author, "Goddard Space Flight Center");
+    assert!(first.license.starts_with("NASA media"));
+}
+
+#[test]
+fn nasa_ids_with_spaces_are_escaped_in_addresses() {
+    let json = serde_json::from_str(include_str!("data/nasa-video.json")).unwrap();
+    let results = bundled("nasa-video").results(&json, &query());
+    let spaced = results.iter().find(|w| w.id.contains(' ')).expect("the fixture has an id with spaces");
+    assert!(!spaced.video_url.contains(' '));
+    assert!(spaced.video_url.contains("%20"));
+}
+
+#[test]
+fn commons_video_results_parse() {
+    let json = serde_json::from_str(include_str!("data/commons-video.json")).unwrap();
+    let results = bundled("wikimedia-commons-video").results(&json, &query());
+    assert_eq!(results.len(), 2);
+    let first = &results[0];
+    assert_eq!(first.kind, MediaKind::Video);
+    assert!(first.video_url.starts_with("https://upload.wikimedia.org/"));
+    assert!(first.video_url.split('?').next().unwrap().ends_with(".webm"));
+    assert_eq!(first.duration_secs, 161);
+    assert_eq!(first.size_bytes, 153_869_254);
+    assert!(first.preview_url.starts_with("https://"));
+    assert!(!first.license.is_empty());
+}
+
+#[test]
+fn pixabay_results_parse_and_need_a_key() {
+    let source = bundled("pixabay-video");
+    assert!(source.needs_key());
+    let json = serde_json::from_str(include_str!("data/pixabay-video.json")).unwrap();
+    let results = source.results(&json, &query());
+    assert_eq!(results.len(), 1, "the hit without a medium video is skipped");
+    let first = &results[0];
+    assert_eq!(first.video_url, "https://cdn.pixabay.com/video/2020/01/01/31377-medium.mp4");
+    assert_eq!((first.width, first.height, first.duration_secs, first.size_bytes), (1920, 1080, 14, 9_000_000));
+    assert_eq!(first.author, "ExampleUser");
+    assert_eq!(first.license, "Pixabay Content License");
+}
