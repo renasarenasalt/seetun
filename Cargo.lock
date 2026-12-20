@@ -4089,6 +4089,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "seetun-live"
+version = "0.4.1"
+dependencies = [
+ "anyhow",
+ "seetun-core",
+ "windows",
+ "windows-core",
+ "winresource",
+]
+
+[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
