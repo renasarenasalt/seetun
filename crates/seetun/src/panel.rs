@@ -220,9 +220,11 @@ fn show_sources(app: &App, window: &AppWindow) {
         enabled,
         available,
         url: url.into(),
+        removable: false,
     };
     let config = app.config.lock().unwrap();
-    let find = |id: &str| app.sources.iter().find(|s| s.id == id);
+    let all = app.sources();
+    let find = |id: &str| all.iter().find(|s| s.id == id);
     let mut rows = Vec::new();
     let real = |id: &str, group: &str| {
         find(id).map(|s| {
@@ -239,23 +241,46 @@ fn show_sources(app: &App, window: &AppWindow) {
         let group = if i == 0 { "OPENS IN YOUR BROWSER" } else { "" };
         rows.push(row("", name, about, group, false, true, url));
     }
-    let plugins = app
-        .sources
+    let plugins = all
         .iter()
         .filter(|s| s.id != "wallhaven" && s.id != "wikimedia-commons");
     for (i, s) in plugins.enumerate() {
         let group = if i == 0 { "PLUGINS" } else { "" };
-        rows.push(row(
-            &s.id,
-            &s.name,
-            &s.description,
-            group,
-            config.is_enabled(s),
-            true,
-            "",
-        ));
+        let mut one = row(&s.id, &s.name, &s.description, group, config.is_enabled(s), true, "");
+        // Built-in sources are turned off, never removed.
+        one.removable = !seetun_core::source::is_bundled(&s.id);
+        rows.push(one);
     }
     window.global::<Ui>().set_sources(ModelRc::new(VecModel::from(rows)));
+}
+
+/// Installs a plugin file dropped on the window and shows it in Settings.
+pub(crate) fn install_plugin(app: &Arc<App>, window: &AppWindow, file: &std::path::Path) {
+    let known: Vec<String> = app.sources().iter().map(|s| s.id.clone()).collect();
+    let plugin_dir = app.config_dir.join("plugins");
+    match seetun_core::source::install_plugin(&plugin_dir, file, &known) {
+        Ok(source) => {
+            let (all, _) = seetun_core::source::load_all(&plugin_dir);
+            *app.sources.lock().unwrap() = Arc::new(all);
+            say(window, format!("Plugin installed: {}. Turn it on in Settings, Sources", source.name));
+            show_sources(app, window);
+        }
+        Err(error) => say(window, format!("{error:#}")),
+    }
+}
+
+/// The folders where sources put what they download.
+fn download_folders(app: &App) -> Vec<std::path::PathBuf> {
+    let mut folders = Vec::new();
+    if let Ok(root) = app.library() {
+        folders.push(root.join(seetun_core::local::DOWNLOADS));
+    }
+    if let Ok(live) = app.config.lock().unwrap().live_dir() {
+        folders.push(live.join(seetun_core::local::DOWNLOADS));
+    }
+    folders.sort();
+    folders.dedup();
+    folders
 }
 
 fn show_lists(app: &App, window: &AppWindow) {
@@ -750,6 +775,48 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         if let Err(error) = settings::save_source_choice(&app.config_path, &id, enabled) {
             say(window, format!("{error:#}"));
         }
+        show_sources(app, window);
+        discover::restart(app, window);
+    });
+
+    // Removing a plugin asks first what to do with what it downloaded.
+    on!(on_remove_source, |app, window, id| {
+        let bytes: u64 = download_folders(app)
+            .iter()
+            .flat_map(|f| seetun_core::source::downloads_of(f, &id))
+            .map(|(_, size)| size)
+            .sum();
+        let note = if bytes == 0 {
+            "It has no downloads on this computer.".to_string()
+        } else {
+            format!("{} MB of downloads came from it.", (bytes + 999_999) / 1_000_000)
+        };
+        let ui = window.global::<Ui>();
+        ui.set_removing_note(note.into());
+        ui.set_removing_source(id);
+    });
+    on!(on_cancel_remove_source, |app, window| {
+        let _ = app;
+        window.global::<Ui>().set_removing_source("".into());
+    });
+    on!(on_confirm_remove_source, |app, window, delete| {
+        let id = window.global::<Ui>().get_removing_source().to_string();
+        window.global::<Ui>().set_removing_source("".into());
+        let plugin_dir = app.config_dir.join("plugins");
+        if let Err(error) = seetun_core::source::remove_plugin(&plugin_dir, &id) {
+            return say(window, format!("{error:#}"));
+        }
+        let mut removed = 0;
+        if delete {
+            for folder in download_folders(app) {
+                for (path, _) in seetun_core::source::downloads_of(&folder, &id) {
+                    removed += std::fs::remove_file(path).is_ok() as usize;
+                }
+            }
+        }
+        let (all, _) = seetun_core::source::load_all(&plugin_dir);
+        *app.sources.lock().unwrap() = Arc::new(all);
+        say(window, if delete { format!("Plugin removed with {removed} downloads") } else { "Plugin removed. Its downloads were kept".to_string() });
         show_sources(app, window);
         discover::restart(app, window);
     });

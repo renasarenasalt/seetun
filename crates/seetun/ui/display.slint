@@ -79,7 +79,7 @@ export component Display inherits Flickable {
             PillButton { text: "Stop player"; shape: Icons.close; visible: Ui.live-running; tint: #ff8a8a; clicked => { Ui.display-quit(); } }
         }
 
-        Text { text: "Slideshow of My Live"; color: Theme.text; font-size: 14px; }
+        Text { text: "Slideshow of your videos"; color: Theme.text; font-size: 14px; }
         Text { text: "Change a wallpaper every:"; color: Theme.muted; font-size: 12px; }
         HorizontalLayout {
             spacing: 8px;
@@ -92,7 +92,7 @@ export component Display inherits Flickable {
             }
             PillButton { text: "Shuffle"; tint: Ui.live-shuffle ? Ui.accent : Theme.soft; clicked => { Ui.display-shuffle(); } }
         }
-        Text { text: "Start it from My Live with \"Play folder\"."; color: Theme.muted; font-size: 12px; }
+        Text { text: "Start it from Library videos with \"Play folder\"."; color: Theme.muted; font-size: 12px; }
 
         for card[i] in Ui.display-cards: Card { card: card; index: i; }
     }

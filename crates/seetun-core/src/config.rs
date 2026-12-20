@@ -81,8 +81,9 @@ impl Config {
         Ok(pictures.join("Seetun"))
     }
 
-    /// Where live wallpapers are kept: `Live` inside the download folder.
+    /// Where live wallpapers are kept: the same folders as the images, so that one
+    /// library holds both. Library shows the pictures and Videos shows the clips.
     pub fn live_dir(&self) -> Result<PathBuf> {
-        Ok(self.download_dir()?.join(crate::local::LIVE_FOLDER))
+        self.download_dir()
     }
 }

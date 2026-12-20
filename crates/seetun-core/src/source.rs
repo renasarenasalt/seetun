@@ -419,3 +419,58 @@ pub fn load_all(plugin_dir: &Path) -> (Vec<Source>, Vec<String>) {
     }
     (sources, problems)
 }
+
+/// True for a source that is part of Seetun, which can be turned off but not removed.
+pub fn is_bundled(id: &str) -> bool {
+    BUNDLED
+        .iter()
+        .filter_map(|text| Source::parse(text).ok())
+        .any(|s| s.id == id)
+}
+
+/// Checks a plugin file and copies it into the plugin folder, named after its id.
+///
+/// `known` are the ids in use, so that a plugin cannot replace a source.
+pub fn install_plugin(plugin_dir: &Path, file: &Path, known: &[String]) -> Result<Source> {
+    let text = std::fs::read_to_string(file).with_context(|| format!("{} could not be read", file.display()))?;
+    let source = Source::parse(&text)?;
+    if known.iter().any(|id| *id == source.id) {
+        bail!("a source called \"{}\" is already installed", source.id);
+    }
+    std::fs::create_dir_all(plugin_dir)?;
+    std::fs::write(plugin_dir.join(format!("{}.toml", source.id)), text)?;
+    Ok(source)
+}
+
+/// Removes the plugin file of `id`. A built-in source is refused.
+pub fn remove_plugin(plugin_dir: &Path, id: &str) -> Result<()> {
+    if is_bundled(id) {
+        bail!("\"{id}\" is built in: turn it off instead");
+    }
+    for entry in std::fs::read_dir(plugin_dir)?.flatten() {
+        let path = entry.path();
+        if path.extension().is_some_and(|e| e == "toml") {
+            let found = std::fs::read_to_string(&path)
+                .ok()
+                .and_then(|text| Source::parse(&text).ok())
+                .is_some_and(|s| s.id == id);
+            if found {
+                std::fs::remove_file(&path)?;
+                return Ok(());
+            }
+        }
+    }
+    bail!("the plugin \"{id}\" was not found")
+}
+
+/// The files that a source downloaded into `folder`: their names start with `<id>-`.
+pub fn downloads_of(folder: &Path, id: &str) -> Vec<(std::path::PathBuf, u64)> {
+    let prefix = format!("{id}-");
+    std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix))
+        .filter_map(|e| Some((e.path(), e.metadata().ok().filter(|m| m.is_file())?.len())))
+        .collect()
+}

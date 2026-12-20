@@ -4,54 +4,49 @@ import { Icons } from "icons.slint";
 import { Icon, Button, IconButton, PillButton, Field } from "widgets.slint";
 import { Ui, LiveCard } from "state.slint";
 
+component Action inherits IconButton {
+    size: 36px;
+    icon-size: 18px;
+    base: #060607d1;
+    bordered: true;
+}
+
+// Looks like a Discover card: the picture fills it and the buttons appear over it.
 component CardView inherits Rectangle {
     in property <LiveCard> card;
     in property <int> index;
-    property <bool> hovered: touch.has-hover;
+    property <bool> over: touch.has-hover || self.card.busy;
     border-radius: Theme.radius;
     background: #1c1c20;
     clip: true;
     accessible-role: image;
     accessible-label: root.card.title;
 
-    Image { width: 100%; height: parent.height - 52px; source: root.card.picture; image-fit: cover; }
+    Image { width: 100%; height: 100%; source: root.card.picture; image-fit: cover; }
     touch := TouchArea {
-        Text { x: 10px; y: parent.height - 48px; width: parent.width - 20px; text: root.card.title; color: Theme.text; overflow: elide; font-size: 13px; }
-        Text { x: 10px; y: parent.height - 28px; width: parent.width - 20px; text: root.card.caption; color: Theme.muted; overflow: elide; font-size: 11px; }
+        mouse-cursor: pointer;
         double-clicked => { Ui.catalog-preview(root.index); }
-        HorizontalLayout {
-            x: parent.width - self.width - 8px;
-            y: 8px;
-            width: 108px;
-            height: 30px;
-            spacing: 4px;
-            opacity: root.hovered || root.card.busy ? 1 : 0;
-            animate opacity { duration: 140ms; }
-            IconButton {
-                size: 30px; icon-size: 16px; bordered: true; base: #060607d1;
-                label: "Play a preview";
-                shape: Icons.eye;
-                tint: Theme.soft;
-                clicked => { Ui.catalog-preview(root.index); }
-            }
-            IconButton {
-                size: 30px; icon-size: 16px; bordered: true; base: #060607d1;
-                label: root.card.downloaded ? "Downloaded" : "Download";
-                shape: root.card.downloaded ? Icons.check : Icons.download;
-                tint: Theme.soft;
-                clicked => { Ui.catalog-download(root.index); }
-            }
-            IconButton {
-                size: 30px; icon-size: 16px; bordered: true; base: #060607d1;
-                label: "Set as live wallpaper";
-                shape: Icons.live;
-                tint: Theme.soft;
-                clicked => { Ui.catalog-apply(root.index); }
-            }
+        // Title and details, like the color chip of Discover.
+        Rectangle {
+            x: 10px; y: 10px;
+            width: label.preferred-width + 20px;
+            height: 26px;
+            border-radius: 13px;
+            background: #060607c8;
+            label := Text { x: 10px; text: root.card.caption; color: #ffffff; font-size: 11px; vertical-alignment: center; }
+        }
+        if root.over: HorizontalLayout {
+            x: max(8px, (parent.width - self.width) / 2);
+            y: parent.height - 46px;
+            height: 36px;
+            spacing: 6px;
+            Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.catalog-preview(root.index); } }
+            Action { label: root.card.downloaded ? "Downloaded" : "Download"; shape: root.card.downloaded ? Icons.check : Icons.download; clicked => { Ui.catalog-download(root.index); } }
+            Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.catalog-credit(root.index); } }
+            Action { label: "Set as live wallpaper"; shape: Icons.live; clicked => { Ui.catalog-apply(root.index); } }
         }
     }
     if root.card.busy: Rectangle {
-        height: parent.height - 52px;
         background: #060607a0;
         Text { text: "Downloading..."; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; }
     }
@@ -91,12 +86,44 @@ export component LiveCatalog inherits Flickable {
             spacing: 6px;
             alignment: start;
             height: 30px;
+            for category in ["Anime", "Gaming", "Nature", "Space", "Cyberpunk", "Abstract", "Pixel Art"]: PillButton {
+                text: category;
+                height: 30px;
+                pad: 12px;
+                base: Ui.category-picked == category ? #f0eee9 : Theme.field;
+                tint: Ui.category-picked == category ? #000000 : Theme.soft;
+                clicked => { Ui.catalog-category(category); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            height: 30px;
+            Text { text: "Popular:"; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
             for topic in ["Scenery", "Genshin Impact", "Honkai: Star Rail", "Blue Archive", "Elden Ring", "Touhou", "Hatsune Miku", "Pokemon", "Cyberpunk", "Zelda"]: PillButton {
                 text: topic;
                 height: 30px;
                 pad: 12px;
                 tint: Theme.soft;
                 clicked => { Ui.catalog-search(topic); }
+            }
+        }
+        Rectangle {
+            height: 52px;
+            border-radius: Theme.radius;
+            background: #16161a;
+            border-width: 1px;
+            border-color: #26262c;
+            HorizontalLayout {
+                padding: 12px;
+                spacing: 12px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text { text: "Recommended: Animated Scenes Vol.1 by YUQIWORKS"; color: Theme.text; font-size: 13px; }
+                    Text { text: "12 anime loops, 2560x1440. Their license does not allow redistributing the files, so buy the pack and drop its videos on Library videos."; color: Theme.muted; font-size: 11px; overflow: elide; }
+                }
+                PillButton { text: "Open page"; shape: Icons.external; height: 28px; clicked => { Ui.open-link("https://yuqiworks.itch.io/animated-scenes-vol1"); } }
             }
         }
         if Ui.catalog-notice != "": Text { text: Ui.catalog-notice; color: Theme.muted; wrap: word-wrap; }

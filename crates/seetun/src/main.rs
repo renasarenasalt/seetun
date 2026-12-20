@@ -53,7 +53,8 @@ pub(crate) struct App {
     pub config_path: PathBuf,
     pub prefs: Mutex<Prefs>,
     pub prefs_path: PathBuf,
-    pub sources: Vec<Source>,
+    /// Every source; replaced when a plugin is installed or removed.
+    pub sources: Mutex<Arc<Vec<Source>>>,
     pub monitors: Vec<platform::Monitor>,
     pub config_dir: PathBuf,
     pub cache_dir: PathBuf,
@@ -67,6 +68,11 @@ pub(crate) struct App {
 
 impl App {
     /// Changes the choices made in the app and writes them down.
+    /// The sources as they are now.
+    pub fn sources(&self) -> Arc<Vec<Source>> {
+        self.sources.lock().unwrap().clone()
+    }
+
     pub fn remember(&self, window: &AppWindow, change: impl FnOnce(&mut Prefs)) {
         let saved = {
             let mut prefs = self.prefs.lock().unwrap();
@@ -118,6 +124,10 @@ fn main() -> Result<()> {
     if !config_path.exists() {
         config.save(&config_path)?;
     }
+    if let Ok(root) = config.download_dir() {
+        // One library: videos that older versions kept in a Live folder join it.
+        seetun_core::local::adopt_live_folder(&root);
+    }
     let (sources, plugin_problems) = source::load_all(&plugin_dir);
     problems.extend(plugin_problems);
 
@@ -137,7 +147,7 @@ fn main() -> Result<()> {
         config_path,
         prefs: Mutex::new(Prefs::load(&prefs_path)),
         prefs_path,
-        sources,
+        sources: Mutex::new(Arc::new(sources)),
         monitors: platform::monitors(),
         config_dir,
         cache_dir,
@@ -416,6 +426,11 @@ fn drop_files(window: &AppWindow, app: &Arc<App>) {
             WindowEvent::HoveredFileCancelled => window.global::<Ui>().set_dropping(false),
             WindowEvent::DroppedFile(path) => {
                 window.global::<Ui>().set_dropping(false);
+                // A .toml file is a plugin; anything else is a wallpaper or a video.
+                if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("toml")) {
+                    panel::install_plugin(&app, &window, &path);
+                    return EventResult::Propagate;
+                }
                 shelf::import(&app, &window, path);
             }
             _ => {}

@@ -69,3 +69,18 @@ fn deleting_an_image_removes_its_credit_file_too() {
     assert!(!root.join(DOWNLOADS).join("gone.credit.txt").exists());
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn live_folder_of_an_older_version_joins_the_library() {
+    let root = scratch("adopt");
+    std::fs::create_dir_all(root.join("Live").join("Downloads")).unwrap();
+    std::fs::create_dir_all(root.join("Live").join("Rain")).unwrap();
+    std::fs::create_dir_all(root.join(DOWNLOADS)).unwrap();
+    std::fs::write(root.join("Live").join("Downloads").join("a.mp4"), b"a").unwrap();
+    std::fs::write(root.join("Live").join("Rain").join("b.mp4"), b"b").unwrap();
+    std::fs::write(root.join(DOWNLOADS).join("a.mp4"), b"kept").unwrap();
+    assert_eq!(local::adopt_live_folder(&root), 1);
+    assert_eq!(std::fs::read(root.join(DOWNLOADS).join("a.mp4")).unwrap(), b"kept");
+    assert!(root.join("Rain").join("b.mp4").exists());
+    assert_eq!(local::adopt_live_folder(&root), 0);
+}

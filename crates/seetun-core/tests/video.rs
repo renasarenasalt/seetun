@@ -248,3 +248,31 @@ fn nasa_is_off_by_default_and_danbooru_is_on() {
     assert!(!bundled("nasa-video").enabled_by_default);
     assert!(bundled("danbooru-video").enabled_by_default);
 }
+
+#[test]
+fn plugins_install_and_remove_without_touching_built_in_sources() {
+    use seetun_core::source::{downloads_of, install_plugin, is_bundled, load_all, remove_plugin};
+    let base = std::env::temp_dir().join(format!("seetun-plugin-{}", std::process::id()));
+    let plugins = base.join("plugins");
+    std::fs::create_dir_all(&base).unwrap();
+    let file = base.join("mine.toml");
+    let text = include_str!("../sources/danbooru-video.toml").replace("id = \"danbooru-video\"", "id = \"my-booru\"");
+    std::fs::write(&file, &text).unwrap();
+    let known: Vec<String> = load_all(&plugins).0.iter().map(|s| s.id.clone()).collect();
+    let installed = install_plugin(&plugins, &file, &known).unwrap();
+    assert_eq!(installed.id, "my-booru");
+    assert!(load_all(&plugins).0.iter().any(|s| s.id == "my-booru"));
+    // Installing twice, or over a built-in source, is refused.
+    let known: Vec<String> = load_all(&plugins).0.iter().map(|s| s.id.clone()).collect();
+    assert!(install_plugin(&plugins, &file, &known).is_err());
+    assert!(is_bundled("danbooru-video") && !is_bundled("my-booru"));
+    assert!(remove_plugin(&plugins, "danbooru-video").is_err());
+    // Downloads are found by the source's prefix, and the plugin goes away alone.
+    std::fs::write(base.join("my-booru-1.mp4"), b"abc").unwrap();
+    std::fs::write(base.join("other-2.mp4"), b"abc").unwrap();
+    assert_eq!(downloads_of(&base, "my-booru").len(), 1);
+    remove_plugin(&plugins, "my-booru").unwrap();
+    assert!(!load_all(&plugins).0.iter().any(|s| s.id == "my-booru"));
+    assert!(base.join("my-booru-1.mp4").exists(), "removing a plugin keeps downloads unless asked");
+    std::fs::remove_dir_all(&base).unwrap();
+}

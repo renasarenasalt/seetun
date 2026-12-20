@@ -55,6 +55,7 @@ export struct LiveCard {
     caption: string,
     downloaded: bool,
     busy: bool,
+    page: string,
 }
 
 export struct Folder { name: string, count: int, open: bool }
@@ -69,6 +70,7 @@ export struct SourceRow {
     enabled: bool,
     available: bool,
     url: string,
+    removable: bool,
 }
 
 export struct Credit {
@@ -163,6 +165,8 @@ export global Ui {
     in property <bool> offline;
     in property <bool> auto-update;
     in property <[SourceRow]> sources;
+    in property <string> removing-source;
+    in property <string> removing-note;
     in property <[string]> pages;
     in property <string> download-folder;
     in property <string> version;
@@ -214,6 +218,12 @@ export global Ui {
     callback display-pause();
     callback display-resume();
     callback display-fps(int);
+    callback remove-source(string);
+    callback confirm-remove-source(bool);
+    callback cancel-remove-source();
+    callback catalog-category(string);
+    callback catalog-credit(int);
+    in property <string> category-picked;
     callback display-interval(int);
     callback display-shuffle();
     callback display-quit();

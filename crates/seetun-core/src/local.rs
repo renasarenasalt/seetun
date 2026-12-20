@@ -231,3 +231,28 @@ pub fn credit(image: &Path) -> Option<Credit> {
     }
     Some(credit)
 }
+
+/// Moves what an earlier version kept in `<root>/Live` into the library itself, folder by
+/// folder, and returns how many files moved. Files that already exist are left alone.
+pub fn adopt_live_folder(root: &Path) -> usize {
+    fn merge(from: &Path, to: &Path) -> usize {
+        let mut moved = 0;
+        let _ = std::fs::create_dir_all(to);
+        for entry in std::fs::read_dir(from).into_iter().flatten().flatten() {
+            let (source, target) = (entry.path(), to.join(entry.file_name()));
+            if source.is_dir() {
+                moved += merge(&source, &target);
+            } else if !target.exists() && std::fs::rename(&source, &target).is_ok() {
+                moved += 1;
+            }
+        }
+        let _ = std::fs::remove_dir(from);
+        moved
+    }
+    let old = root.join(LIVE_FOLDER);
+    if old.is_dir() {
+        merge(&old, root)
+    } else {
+        0
+    }
+}

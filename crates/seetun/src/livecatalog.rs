@@ -15,7 +15,8 @@ use crate::{display, pictures, say, App, AppWindow, Choice, LiveCard, Ui};
 /// Smallest height wanted, in the order of the size buttons.
 const SIZES: [(&str, u32); 4] = [("Any size", 0), ("720p+", 720), ("1080p+", 1080), ("4K", 2160)];
 const CARD_WIDTH: f32 = 280.0;
-const CARD_HEIGHT: f32 = 230.0;
+/// Cards are pictures like Discover's, in the shape of a wide screen.
+const CARD_RATIO: f32 = 0.5625;
 const GAP: f32 = 12.0;
 
 #[derive(Default)]
@@ -92,6 +93,7 @@ fn render(app: &App, window: &AppWindow) {
     let width = state.width.max(300.0);
     let columns = (((width + GAP) / (CARD_WIDTH + GAP)).floor() as usize).max(1);
     let card_w = (width - GAP * (columns as f32 - 1.0)) / columns as f32;
+    let card_h = (card_w * CARD_RATIO).round();
     let cards: Vec<LiveCard> = state
         .results
         .iter()
@@ -99,24 +101,25 @@ fn render(app: &App, window: &AppWindow) {
         .map(|(i, w)| LiveCard {
             picture: pictures::cached(&w.preview_url).map(|p| p.image).unwrap_or_default(),
             x: (i % columns) as f32 * (card_w + GAP),
-            y: (i / columns) as f32 * (CARD_HEIGHT + GAP),
+            y: (i / columns) as f32 * (card_h + GAP),
             w: card_w,
-            h: CARD_HEIGHT,
+            h: card_h,
             title: if w.id.is_empty() { w.source_name.clone() } else { w.id.clone() }.into(),
             caption: tile_caption(w).into(),
             downloaded: folder.as_deref().is_some_and(|f| is_downloaded(f, w)),
             busy: state.busy.contains(&key(w)),
+            page: w.page_url.clone().into(),
         })
         .collect();
     let rows = state.results.len().div_ceil(columns);
-    ui.set_catalog_height((rows as f32 * (CARD_HEIGHT + GAP)).max(0.0));
+    ui.set_catalog_height((rows as f32 * (card_h + GAP)).max(0.0));
     ui.set_catalog_cards(ModelRc::new(VecModel::from(cards)));
     ui.set_catalog_notice(state.notice.clone().into());
     ui.set_catalog_loading(state.loading);
 
     let config = app.config.lock().unwrap();
-    let videos: Vec<&Source> = app
-        .sources
+    let all = app.sources();
+    let videos: Vec<&Source> = all
         .iter()
         .filter(|s| s.kind == MediaKind::Video && config.is_enabled(s))
         .collect();
@@ -164,7 +167,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
         let (sources, keys) = {
             let config = app.config.lock().unwrap();
             let provider = app.catalog.lock().unwrap().provider;
-            let chosen: Vec<Source> = chosen_sources(&app.sources, &config, provider).into_iter().cloned().collect();
+            let chosen: Vec<Source> = chosen_sources(&app.sources(), &config, provider).into_iter().cloned().collect();
             (chosen, config.keys.clone())
         };
         let (mut found, mut problems) = (Vec::new(), Vec::new());
@@ -229,7 +232,7 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
             app.catalog.lock().unwrap().busy.remove(&key(&item));
             match result {
                 Ok(path) => {
-                    say(&window, format!("Saved to My Live: {}", path.file_name().and_then(|n| n.to_str()).unwrap_or_default()));
+                    say(&window, format!("Saved to your library: {}", path.file_name().and_then(|n| n.to_str()).unwrap_or_default()));
                     if then_apply {
                         display::apply_live(&app, &window, &path);
                     }
@@ -239,6 +242,20 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
             render(&app, &window);
         });
     });
+}
+
+/// The search that a category button sends. Sources answer one word best.
+pub fn category_query(name: &str) -> &'static str {
+    match name {
+        "Anime" => "scenery",
+        "Gaming" => "video_game",
+        "Nature" => "nature",
+        "Space" => "space",
+        "Cyberpunk" => "cyberpunk",
+        "Abstract" => "abstract",
+        "Pixel Art" => "pixel_art",
+        _ => "",
+    }
 }
 
 /// Searches the catalog; the search bar at the top shows the words.
@@ -345,6 +362,21 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     }
     on!(on_catalog_search, |app, window, text| {
         search(app, window, text.to_string());
+    });
+    on!(on_catalog_category, |app, window, name| {
+        window.global::<Ui>().set_category_picked(name.clone());
+        search(app, window, category_query(&name).to_string());
+    });
+    // The credit: who made it, under which license, and the page it came from.
+    on!(on_catalog_credit, |app, window, index| {
+        let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
+            return;
+        };
+        let author = if item.author.is_empty() { "author not stated" } else { item.author.as_str() };
+        say(window, format!("{} · {} · {}", item.source_name, author, item.license));
+        if item.page_url.starts_with("https://") {
+            let _ = open::that_detached(&item.page_url);
+        }
     });
     on!(on_catalog_preview, |app, window, index| {
         preview(app, window, index);

@@ -213,11 +213,12 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
     };
     let (app, weak) = (app.clone(), window.as_weak());
     thread::spawn(move || {
+        let all = app.sources();
         let (chosen, keys): (Vec<&Source>, _) = {
             let config = app.config.lock().unwrap();
             // Only sources that know the amoled tag can answer an amoled search.
             (
-                app.sources
+                all
                     .iter()
                     .filter(|s| s.kind == seetun_core::source::MediaKind::Image && config.is_enabled(s) && (!amoled || s.has_category("amoled")))
                     .collect(),

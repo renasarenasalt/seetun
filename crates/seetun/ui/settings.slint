@@ -124,6 +124,17 @@ export component Settings inherits Flickable {
                         }
                     }
                     if source.url != "": Centered { PillButton { text: "Open"; clicked => { Ui.open-link(source.url); } } }
+                    if source.removable: Centered { PillButton { text: "Remove"; clicked => { Ui.remove-source(source.id); } } }
+                }
+                if Ui.removing-source == source.id: Row {
+                    title: "Remove " + source.name + "?";
+                    about: Ui.removing-note;
+                    Centered { HorizontalLayout {
+                        spacing: 8px;
+                        PillButton { text: "Keep downloads"; clicked => { Ui.confirm-remove-source(false); } }
+                        PillButton { text: "Delete them too"; tint: #ff8a8a; clicked => { Ui.confirm-remove-source(true); } }
+                        PillButton { text: "Cancel"; clicked => { Ui.cancel-remove-source(); } }
+                    } }
                 }
             }
             Group { text: "YOUR OWN"; }
@@ -148,8 +159,8 @@ export component Settings inherits Flickable {
             }
             Row {
                 title: "Plugins";
-                about: "Add more sources from a plugin file";
-                Centered { PillButton { text: "Install plugin"; clicked => { Ui.open-plugins(); } } }
+                about: "Drop a plugin .toml file on this window to install it, or open the folder";
+                Centered { PillButton { text: "Open plugin folder"; clicked => { Ui.open-plugins(); } } }
             }
         }
 
