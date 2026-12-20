@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seetun: open source wallpaper manager for anime and game fans</title>
-<meta name="description" content="Seetun is a free, open source wallpaper manager for anime and game fans. Search several sources, preview without cropping and set wallpapers on any monitor.">
-<meta name="keywords" content="wallpaper manager, anime wallpapers, game wallpapers, wallpaper changer, open source, Rust, Windows, Linux, macOS, multi monitor wallpaper, ultrawide wallpapers">
+<title>Seetun: open source anime wallpaper manager and changer</title>
+<meta name="description" content="Free, open source anime wallpaper manager for Windows, Linux and macOS. Search several sources, download uncropped wallpapers and set one per monitor on Windows.">
 <meta name="author" content="renas">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0a0a0b">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://renasarenasalt.github.io/seetun/">
+<link rel="alternate" hreflang="en" href="https://renasarenasalt.github.io/seetun/">
+<link rel="alternate" hreflang="es" href="https://renasarenasalt.github.io/seetun/es/">
+<link rel="alternate" hreflang="x-default" href="https://renasarenasalt.github.io/seetun/">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
@@ -17,9 +20,10 @@
 
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:site_name" content="Seetun">
 <meta property="og:title" content="Seetun: anime and game wallpapers, one click away">
-<meta property="og:description" content="A free, open source wallpaper manager written in Rust. Search several sources, see wallpapers uncropped and set them on the monitor you choose.">
+<meta property="og:description" content="A free, open source wallpaper manager written in Rust. Search several sources, see wallpapers uncropped and set them as your wallpaper.">
 <meta property="og:url" content="https://renasarenasalt.github.io/seetun/">
 <meta property="og:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
 <meta property="og:image:width" content="1280">
@@ -27,7 +31,7 @@
 <meta property="og:image:alt" content="Seetun wallpaper manager: anime and gaming wallpapers, one click away.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Seetun: anime and game wallpapers, one click away">
-<meta name="twitter:description" content="Free, open source wallpaper manager for Windows, Linux and macOS.">
+<meta name="twitter:description" content="A free, open source wallpaper manager written in Rust. Search several sources, see wallpapers uncropped and set them as your wallpaper.">
 <meta name="twitter:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
 
 <link rel="preload" href="assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -41,15 +45,23 @@
   "name": "Seetun",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Windows, Linux, macOS",
-  "description": "Free and open source wallpaper manager for anime and game fans, written in Rust. Searches several wallpaper sources and sets the wallpaper on the monitor you choose.",
+  "description": "Free, open source anime wallpaper manager for Windows, Linux and macOS. Search several sources, download uncropped wallpapers and set one per monitor on Windows.",
   "inLanguage": "en",
-  "softwareVersion": "0.4.1",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "url": "https://renasarenasalt.github.io/seetun/",
+  "image": "https://renasarenasalt.github.io/seetun/assets/img/icon-256.png",
   "downloadUrl": "https://github.com/renasarenasalt/seetun/releases/latest",
   "codeRepository": "https://github.com/renasarenasalt/seetun",
-  "author": {"@type": "Person", "name": "renas", "url": "https://github.com/renasarenasalt"},
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+  "author": {
+    "@type": "Person",
+    "name": "renas",
+    "url": "https://github.com/renasarenasalt"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
 }
 </script>
 </head>
@@ -69,9 +81,11 @@
     <nav aria-label="Main">
       <a class="hide-m" href="#how">How it works</a>
       <a href="#features">Features</a>
+      <a class="hide-m" href="#guides">Guides</a>
       <a href="#install">Install</a>
       <a class="hide-m" href="#status">Status</a>
       <a class="hide-m" href="https://github.com/renasarenasalt/seetun">GitHub</a>
+      <a class="lang" href="es/" hreflang="es" lang="es" title="Leer Seetun en español">Español</a>
       <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest">Download</a>
     </nav>
   </div>
@@ -86,7 +100,7 @@
       <img class="appicon" src="assets/img/icon-256.png" width="104" height="104" alt="Seetun app icon: a green rounded square with an eye">
       <p class="wordmark" role="img" aria-label="seetun">seetun</p>
       <h1>Anime and game wallpapers, one click away.</h1>
-      <p class="lead">Seetun searches several wallpaper sources, shows every result without stretching or cropping it, and sets the one you pick on the monitor you choose. Free and open source.</p>
+      <p class="lead">Seetun is an open source anime wallpaper manager for Windows, Linux and macOS. It searches several wallpaper sources, shows every result without stretching or cropping it, downloads the ones you like with their credit, and sets your pick as the wallpaper, on a single monitor if you use Windows.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Download the latest release</a>
         <a class="btn btn-ghost" href="https://github.com/renasarenasalt/seetun"><svg aria-hidden="true"><use href="#gh"/></svg>View on GitHub</a>
@@ -94,7 +108,7 @@
       <p class="fine">For Windows, Linux and macOS (Apple silicon). Windows is the most tested.</p>
     </div>
     <div class="tilt-wrap">
-      <div class="tilt"><img src="assets/img/library.webp" width="1300" height="852" alt="Seetun's Library: a Downloads folder full of anime and game wallpapers, a folder list on the left and rating filters in the side menu" fetchpriority="high"></div>
+      <div class="tilt"><img src="assets/img/library.webp" width="1300" height="852" alt="Seetun, an anime wallpaper manager: the Library with a Downloads folder full of anime and game wallpapers, a folder list on the left and rating filters in the side menu" fetchpriority="high"></div>
     </div>
   </div>
 </section>
@@ -115,7 +129,7 @@
       </li>
       <li>
         <h3>Set</h3>
-        <p>Point at a wallpaper to rate, preview, download or set it. Pick which screen gets it from the side menu.</p>
+        <p>Point at a wallpaper to rate, preview, download or set it. Pick which screen gets it from the side menu (on Windows).</p>
       </li>
     </ol>
   </div>
@@ -200,7 +214,7 @@
     <ul class="ticks two">
       <li><strong>Sources you control.</strong> Switch each one on or off, and add a new source with a plugin file.</li>
       <li><strong>Offline mode</strong> for when you only want to browse what you already have.</li>
-      <li><strong>Shuffle</strong> and <strong>start with the system</strong>, so your desktop stays fresh without opening the app.</li>
+      <li><strong>Shuffle</strong> for a random page of results, <strong>start with the system</strong> and a <strong>wallpaper folder</strong> that changes on a timer (Windows and macOS).</li>
       <li><strong>Automatic updates</strong> and a short note of what changed after each one.</li>
       <li><strong>A welcome on first start</strong> that explains what Seetun is for, with searches to try.</li>
       <li><strong>Easy to bend.</strong> Change its colors, add API keys or write your own source plugin.</li>
@@ -236,6 +250,7 @@
         <tbody>
           <tr><td>Interface, search, library, favorites, ratings</td><td><span class="tag">Working</span> on Windows, Linux and macOS</td></tr>
           <tr><td>Set wallpaper, start with the system</td><td>Windows, Linux (GNOME, KDE, XFCE, Cinnamon, MATE, <code>feh</code>, <code>swww</code>) and macOS</td></tr>
+          <tr><td>Choose a single monitor for the wallpaper</td><td>Windows. On Linux and macOS Seetun detects the screens, but this version does not target a single one yet</td></tr>
           <tr><td>Wallpaper folder that changes on a timer</td><td>Windows, and macOS since 0.4.1</td></tr>
           <tr><td>Self update</td><td>Windows and Linux. On macOS, install the new disk image</td></tr>
           <tr><td>Wallpapers.com and Wallpaper Abyss</td><td><span class="tag warn">Listed</span> not connected yet</td></tr>
@@ -316,6 +331,18 @@
   </div>
 </section>
 
+<!-- ───────── Guides ───────── -->
+<section class="sec panelbg" id="guides">
+  <div class="wrap">
+    <h2>Guides</h2>
+    <p class="intro">Two short guides, written from what Seetun does today.</p>
+    <div class="gcards">
+      <article class="gcard"><h3><a href="guides/wallpaper-on-each-monitor/">How to set a different wallpaper on each monitor</a></h3><p>Choose which screen gets which wallpaper, match the size to each screen and see what works on Windows, Linux and macOS.</p></article>
+      <article class="gcard"><h3><a href="guides/automatic-wallpaper-changer/">How to set up an automatic wallpaper changer</a></h3><p>Turn a Library folder into a rotating wallpaper that changes every 30 minutes, and check where it works today.</p></article>
+    </div>
+  </div>
+</section>
+
 <!-- ───────── Closing ───────── -->
 <section class="sec closing" id="download" style="padding-top:0">
   <div class="wrap">
@@ -347,12 +374,15 @@
         <li><a href="https://github.com/renasarenasalt/seetun/releases/latest">Latest release</a></li>
         <li><a href="https://github.com/renasarenasalt/seetun/issues">Report a problem</a></li>
         <li><a href="https://github.com/renasarenasalt/seetun/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="guides/wallpaper-on-each-monitor/">Guide: wallpaper on each monitor</a></li>
+        <li><a href="guides/automatic-wallpaper-changer/">Guide: automatic wallpaper changer</a></li>
+        <li><a href="es/" hreflang="es" lang="es">Versión en español</a></li>
       </ul>
     </div>
     <div>
       <h4>More by the author</h4>
       <ul>
-        <li><a href="https://renasarenasalt.github.io/cardomen/">Cardomen, a reference board for artists</a></li>
+        <li><a href="https://renasarenasalt.github.io/cardomen/en/" hreflang="en">Cardomen, a free reference board for artists</a></li>
         <li><a href="https://ko-fi.com/renasarenas">Support on Ko-fi</a></li>
       </ul>
     </div>

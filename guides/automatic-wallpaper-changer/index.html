@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automatic wallpaper changer from a folder | Seetun guide</title>
+<meta name="description" content="Turn a Library folder into a rotating wallpaper in Seetun: Windows and macOS change it every 30 minutes. Step by step, with the limits and what Linux can do today.">
+<meta name="author" content="renas">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://renasarenasalt.github.io/seetun/guides/automatic-wallpaper-changer/">
+<link rel="alternate" hreflang="en" href="https://renasarenasalt.github.io/seetun/guides/automatic-wallpaper-changer/">
+<link rel="alternate" hreflang="es" href="https://renasarenasalt.github.io/seetun/es/guias/cambiar-fondo-automaticamente/">
+<link rel="alternate" hreflang="x-default" href="https://renasarenasalt.github.io/seetun/guides/automatic-wallpaper-changer/">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../../assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:site_name" content="Seetun">
+<meta property="og:title" content="How to set up an automatic wallpaper changer from a folder">
+<meta property="og:description" content="Turn a Library folder into a rotating wallpaper in Seetun: Windows and macOS change it every 30 minutes. Step by step, with the limits and what Linux can do today.">
+<meta property="og:url" content="https://renasarenasalt.github.io/seetun/guides/automatic-wallpaper-changer/">
+<meta property="og:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Seetun wallpaper manager: anime and gaming wallpapers, one click away.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to set up an automatic wallpaper changer from a folder">
+<meta name="twitter:description" content="Turn a Library folder into a rotating wallpaper in Seetun: Windows and macOS change it every 30 minutes. Step by step, with the limits and what Linux can do today.">
+<meta name="twitter:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
+
+<link rel="preload" href="../../assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/style.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to set up an automatic wallpaper changer from a folder",
+  "description": "Turn a Library folder into a rotating wallpaper in Seetun: Windows and macOS change it every 30 minutes. Step by step, with the limits and what Linux can do today.",
+  "inLanguage": "en",
+  "url": "https://renasarenasalt.github.io/seetun/guides/automatic-wallpaper-changer/",
+  "mainEntityOfPage": "https://renasarenasalt.github.io/seetun/guides/automatic-wallpaper-changer/",
+  "datePublished": "2026-12-19",
+  "dateModified": "2026-12-19",
+  "image": "https://renasarenasalt.github.io/seetun/assets/img/og.png",
+  "author": {
+    "@type": "Person",
+    "name": "renas",
+    "url": "https://github.com/renasarenasalt"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Seetun",
+    "url": "https://renasarenasalt.github.io/seetun/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Seetun",
+      "item": "https://renasarenasalt.github.io/seetun/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://renasarenasalt.github.io/seetun/#guides"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "How to set up an automatic wallpaper changer from a folder",
+      "item": "https://renasarenasalt.github.io/seetun/guides/automatic-wallpaper-changer/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 19.500h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.500 11.500 0 0 0-3.640 22.410c.580.110.790-.250.790-.560v-2c-3.200.700-3.880-1.360-3.880-1.360-.520-1.330-1.280-1.690-1.280-1.690-1.040-.710.080-.700.080-.700 1.150.080 1.760 1.180 1.760 1.180 1.030 1.760 2.700 1.250 3.360.960.100-.750.400-1.250.730-1.540-2.560-.290-5.240-1.280-5.240-5.690 0-1.260.450-2.290 1.180-3.090-.120-.290-.510-1.460.110-3.050 0 0 .970-.310 3.170 1.180a11 11 0 0 1 5.780 0c2.200-1.490 3.170-1.180 3.170-1.180.630 1.590.230 2.760.110 3.050.740.800 1.180 1.830 1.180 3.090 0 4.420-2.690 5.390-5.260 5.670.410.360.780 1.060.780 2.140v3.170c0 .310.210.670.800.560A11.500 11.500 0 0 0 12 .5z"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../#top" aria-label="Seetun, home"><span class="mark" aria-hidden="true"></span>seetun</a>
+    <nav aria-label="Main">
+      <a class="hide-m" href="../../#how">How it works</a>
+      <a href="../../#features">Features</a>
+      <a class="hide-m" href="../../#guides">Guides</a>
+      <a href="../../#install">Install</a>
+      <a class="hide-m" href="../../#status">Status</a>
+      <a class="hide-m" href="https://github.com/renasarenasalt/seetun">GitHub</a>
+      <a class="lang" href="../../es/guias/cambiar-fondo-automaticamente/" hreflang="es" lang="es" title="Leer Seetun en español">Español</a>
+      <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+<div class="wrap narrow guide-wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Seetun</a><span aria-hidden="true">›</span><a href="../../#guides">Guides</a><span aria-hidden="true">›</span><span>How to set up an automatic wallpaper changer from a folder</span></nav>
+<article class="guide">
+<h1>How to set up an automatic wallpaper changer from a folder</h1>
+<p class="lead">Seetun can turn a folder from your Library into a rotating wallpaper. It does not run a timer of its own: it hands the folder to your system's slideshow, which changes the image every 30 minutes. This guide shows how to set it up and where it works today.</p>
+<figure class="gfig"><div class="win"><img src="../../assets/img/library-crop.webp" width="1150" height="640" alt="Seetun Library with the folder list, order controls and the buttons to use a folder as the wallpaper folder" fetchpriority="high"></div></figure>
+
+<h2>Where it works</h2>
+<table>
+ <thead><tr><th scope="col">System</th><th scope="col">Wallpaper folder</th></tr></thead>
+ <tbody>
+  <tr><td>Windows</td><td>Yes. Windows shuffles the images of the folder every 30 minutes</td></tr>
+  <tr><td>macOS</td><td>Yes, since Seetun 0.4.1. The image changes every half hour</td></tr>
+  <tr><td>Linux</td><td>Not yet. You can still search, download and set single wallpapers</td></tr>
+ </tbody>
+</table>
+
+<h2>Step by step</h2>
+<ol class="steps">
+ <li><strong>Collect wallpapers.</strong> Search, preview and download the ones you like. Downloads are saved in <code>Pictures/Seetun/Downloads</code>, each with a <code>.credit.txt</code> file that says where it came from.</li>
+ <li><strong>Make a folder.</strong> In the Library, create a folder for the mood you want (dark, minimalist, one series). Folders support drag and drop and renaming, and you can drag your own images into the window too.</li>
+ <li><strong>Fill it.</strong> Move your favorite wallpapers into that folder. Favorites and star ratings help you decide what stays.</li>
+ <li><strong>Use it as the wallpaper folder.</strong> With the folder selected, use the icons at the top right to apply it as your wallpaper folder. On Windows the button reads "Set as Windows wallpaper folder", and a message confirms the change.</li>
+ <li><strong>Adjust it if needed.</strong> From the same icons you can change the folder's location and open it in your file manager.</li>
+</ol>
+
+<h2>What happens next</h2>
+<p>From that point the system keeps the schedule. Windows rotates through the images of the folder in shuffled order and macOS changes the image every half hour. In this version the interval is fixed at 30 minutes.</p>
+
+<h2>Tips</h2>
+<ul class="plain">
+ <li><strong>One folder per mood.</strong> Keep a calm folder for work and a bolder one for weekends, and switch by applying the other folder.</li>
+ <li><strong>Check the size.</strong> Pick wallpapers at least as large as your monitor, as Seetun's automatic mode does, so the rotation never shows a blurry image.</li>
+ <li><strong>Keep the credit files.</strong> They remind you who made each wallpaper and where to find more of their work.</li>
+</ul>
+
+<h2>Respect the source</h2>
+<p>Wallpapers belong to their authors. Seetun shows the source of each one and only uses public APIs. Check each source's license; it is normally personal use only.</p>
+<p>Also using more than one screen? Read <a href="../wallpaper-on-each-monitor/">How to set a different wallpaper on each monitor</a>.</p>
+
+
+<div class="cta-box">
+  <h2>Try Seetun</h2>
+  <p>Seetun is free and open source, and runs on Windows, Linux and macOS. Windows is the most tested.</p>
+  <p class="cta"><a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Download Seetun</a> <a class="btn btn-ghost" href="../wallpaper-on-each-monitor/">Read the other guide</a></p>
+</div>
+<p class="updated">Last reviewed: <time datetime="2026-12-19">December 19, 2026</time></p>
+</article>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="../../#top"><span class="mark" aria-hidden="true"></span>seetun</a>
+      <p>An open source wallpaper manager for anime and game fans, written in Rust. Made by <a href="https://github.com/renasarenasalt">renas</a>.</p>
+      <div class="apps">
+        <a href="https://github.com/renasarenasalt/cardomen" aria-label="Cardomen, reference board for artists"><img src="../../assets/img/app-cardomen.png" width="44" height="44" alt=""></a>
+        <a href="https://ko-fi.com/renasarenas" aria-label="Support on Ko-fi"><img src="../../assets/img/app-kofi.png" width="44" height="44" alt=""></a>
+      </div>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <ul>
+        <li><a href="https://github.com/renasarenasalt/seetun">Repository</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/releases/latest">Latest release</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/issues">Report a problem</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="../wallpaper-on-each-monitor/">Guide: wallpaper on each monitor</a></li>
+        <li><a href="./">Guide: automatic wallpaper changer</a></li>
+        <li><a href="../../es/guias/cambiar-fondo-automaticamente/" hreflang="es" lang="es">Versión en español</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>More by the author</h4>
+      <ul>
+        <li><a href="https://renasarenasalt.github.io/cardomen/en/" hreflang="en">Cardomen, a free reference board for artists</a></li>
+        <li><a href="https://ko-fi.com/renasarenas">Support on Ko-fi</a></li>
+      </ul>
+    </div>
+    <p class="legal">Seetun does not own or host any image. Wallpapers belong to their authors and are shown with their source. Released under the <a href="https://github.com/renasarenasalt/seetun/blob/main/LICENSE">GPL-3.0-or-later</a> license. The interface uses <a href="https://slint.dev">Slint</a> under its GPL option. Fonts: Chakra Petch, Inter and Poppins under the SIL Open Font License.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seetun: gestor de fondos de pantalla de anime, código abierto</title>
+<meta name="description" content="Gestor gratuito y de código abierto de fondos de pantalla de anime y juegos para Windows, Linux y macOS. Busca en varias fuentes, descarga sin recortes y elige monitor en Windows.">
+<meta name="author" content="renas">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://renasarenasalt.github.io/seetun/es/">
+<link rel="alternate" hreflang="en" href="https://renasarenasalt.github.io/seetun/">
+<link rel="alternate" hreflang="es" href="https://renasarenasalt.github.io/seetun/es/">
+<link rel="alternate" hreflang="x-default" href="https://renasarenasalt.github.io/seetun/">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Seetun">
+<meta property="og:title" content="Seetun: fondos de anime y juegos, a un clic">
+<meta property="og:description" content="Un gestor de fondos de pantalla gratuito y de código abierto, escrito en Rust. Busca en varias fuentes y mira los fondos sin recortes.">
+<meta property="og:url" content="https://renasarenasalt.github.io/seetun/es/">
+<meta property="og:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Seetun, gestor de fondos de pantalla: fondos de anime y juegos, a un clic.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Seetun: fondos de anime y juegos, a un clic">
+<meta name="twitter:description" content="Un gestor de fondos de pantalla gratuito y de código abierto, escrito en Rust. Busca en varias fuentes y mira los fondos sin recortes.">
+<meta name="twitter:image" content="https://renasarenasalt.github.io/seetun/assets/img/og.png">
+
+<link rel="preload" href="../assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Seetun",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Windows, Linux, macOS",
+  "description": "Gestor gratuito y de código abierto de fondos de pantalla de anime y juegos para Windows, Linux y macOS. Busca en varias fuentes, descarga sin recortes y elige monitor en Windows.",
+  "inLanguage": "es",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "url": "https://renasarenasalt.github.io/seetun/es/",
+  "image": "https://renasarenasalt.github.io/seetun/assets/img/icon-256.png",
+  "downloadUrl": "https://github.com/renasarenasalt/seetun/releases/latest",
+  "codeRepository": "https://github.com/renasarenasalt/seetun",
+  "author": {
+    "@type": "Person",
+    "name": "renas",
+    "url": "https://github.com/renasarenasalt"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Saltar al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 19.500h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.500 11.500 0 0 0-3.640 22.410c.580.110.790-.250.790-.560v-2c-3.200.700-3.880-1.360-3.880-1.360-.520-1.330-1.280-1.690-1.280-1.690-1.040-.710.080-.700.080-.700 1.150.080 1.760 1.180 1.760 1.180 1.030 1.760 2.700 1.250 3.360.960.100-.750.400-1.250.730-1.540-2.560-.290-5.240-1.280-5.240-5.690 0-1.260.450-2.290 1.180-3.090-.120-.290-.510-1.460.110-3.050 0 0 .970-.310 3.170 1.180a11 11 0 0 1 5.780 0c2.200-1.490 3.170-1.180 3.170-1.180.630 1.590.230 2.760.110 3.050.740.800 1.180 1.830 1.180 3.090 0 4.420-2.690 5.390-5.260 5.670.410.360.780 1.060.780 2.140v3.170c0 .310.210.670.800.560A11.500 11.500 0 0 0 12 .5z"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Seetun, inicio"><span class="mark" aria-hidden="true"></span>seetun</a>
+    <nav aria-label="Principal">
+      <a class="hide-m" href="#how">Cómo funciona</a>
+      <a href="#features">Funciones</a>
+      <a class="hide-m" href="#guides">Guías</a>
+      <a href="#install">Instalar</a>
+      <a class="hide-m" href="#status">Estado</a>
+      <a class="hide-m" href="https://github.com/renasarenasalt/seetun">GitHub</a>
+      <a class="lang" href="../" hreflang="en" lang="en" title="Read Seetun in English">English</a>
+      <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest">Descargar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+
+<!-- ───────── Hero ───────── -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <img class="appicon" src="../assets/img/icon-256.png" width="104" height="104" alt="Icono de Seetun: un cuadrado verde redondeado con un ojo">
+      <p class="wordmark" role="img" aria-label="seetun">seetun</p>
+      <h1>Fondos de pantalla de anime y juegos, a un clic.</h1>
+      <p class="lead">Seetun es un gestor de fondos de pantalla de anime y juegos, de código abierto, para Windows, Linux y macOS. Busca en varias fuentes, muestra cada resultado sin estirarlo ni recortarlo, descarga los que te gustan con su crédito y pone tu elección como fondo, en un solo monitor si usas Windows.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Descargar la última versión</a>
+        <a class="btn btn-ghost" href="https://github.com/renasarenasalt/seetun"><svg aria-hidden="true"><use href="#gh"/></svg>Ver en GitHub</a>
+      </div>
+      <p class="fine">Para Windows, Linux y macOS (Apple silicon). Windows es lo más probado.</p>
+    </div>
+    <div class="tilt-wrap">
+      <div class="tilt"><img src="../assets/img/library.webp" width="1300" height="852" alt="Seetun, gestor de fondos de pantalla de anime: la Biblioteca con una carpeta Descargas llena de fondos de anime y juegos, la lista de carpetas a la izquierda y los filtros de valoración en el menú lateral" fetchpriority="high"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── How it works ───────── -->
+<section class="sec panelbg" id="how">
+  <div class="wrap">
+    <h2>Busca, mira, aplica.</h2>
+    <p class="intro">Tres pasos de una idea a un escritorio nuevo.</p>
+    <ol class="flow">
+      <li>
+        <h3>Busca</h3>
+        <p>Escribe una búsqueda y pulsa Enter. Seetun consulta a la vez todas las fuentes que tengas activadas, por categoría, texto o color.</p>
+      </li>
+      <li>
+        <h3>Mira</h3>
+        <p>Los resultados conservan su proporción real. En modo automático solo ves imágenes al menos tan grandes como tu monitor.</p>
+      </li>
+      <li>
+        <h3>Aplica</h3>
+        <p>Apunta a un fondo para valorarlo, verlo, descargarlo o aplicarlo. Elige qué pantalla lo recibe desde el menú lateral (en Windows).</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────── Features ───────── -->
+<section class="sec" id="features">
+  <div class="wrap">
+    <h2 class="wide">Hecho para quien cambia de escritorio a menudo</h2>
+    <p class="intro">Estas son capturas reales de Seetun. Los fondos que aparecen pertenecen a sus autores.</p>
+
+    <article class="feature">
+      <div class="text">
+        <h3>Descubre sin recortes</h3>
+        <p>Una galería justificada que respeta la forma de cada fondo, desde retratos de móvil hasta panoramas ultrapanorámicos.</p>
+        <ul class="ticks">
+          <li><strong>Categorías:</strong> anime, juegos, minimalista o todas, además de búsqueda por texto libre.</li>
+          <li><strong>Filtros de color</strong> para encontrar un fondo que combine con tu equipo, y un interruptor AMOLED para el negro puro.</li>
+          <li><strong>Cuatro niveles de zoom</strong> que aguantan cualquier cantidad de resultados y cualquier tamaño de ventana.</li>
+          <li><strong>Detección automática de monitores,</strong> con elección manual de tamaño y pantalla.</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <div class="win"><img src="../assets/img/main.webp" width="1300" height="860" alt="Vista Descubrir de Seetun en modo Pila, con la barra de búsqueda, una fila de filtros de color, el selector de tamaño Ultrawide y un fondo de anime panorámico" loading="lazy"></div>
+        <figcaption>Descubrir en modo Pila: la búsqueda, los filtros de color y el tamaño del monitor están en una sola barra.</figcaption>
+      </figure>
+    </article>
+
+    <article class="feature flip">
+      <div class="text">
+        <h3>Una biblioteca que es de verdad tuya</h3>
+        <p>Todo lo que descargas llega a una carpeta que puedes organizar, valorar e incluso usar como tu carpeta de fondos.</p>
+        <ul class="ticks">
+          <li><strong>Carpetas</strong> con arrastrar y soltar, renombrar y tus propias imágenes.</li>
+          <li><strong>Favoritos y valoración con estrellas,</strong> con filtros de una a cinco estrellas.</li>
+          <li><strong>Archivo de crédito</strong> guardado junto a cada descarga, para que siempre sepas de dónde viene.</li>
+          <li><strong>Carpeta de fondos:</strong> aplica una carpeta de la biblioteca, cambia su ubicación y ábrela en tu gestor de archivos desde la esquina superior derecha.</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <div class="win"><img src="../assets/img/library-crop.webp" width="1150" height="640" alt="Biblioteca de Seetun: la lista de carpetas, el orden Automático y Manual, y los botones para usar la carpeta como carpeta de fondos, cambiar su ubicación y abrirla" loading="lazy"></div>
+        <figcaption>La Biblioteca con carpetas, controles de orden y filtros de valoración.</figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<!-- ───────── Four ways to browse ───────── -->
+<section class="sec panelbg" id="modes">
+  <div class="wrap">
+    <h2>Cuatro formas de explorar</h2>
+    <p class="intro">Cámbiala desde la esquina superior derecha de Descubrir. Seetun recuerda tu elección.</p>
+    <div class="modes">
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="34" y="8" width="92" height="56" rx="7" fill="currentColor"/><rect x="-6" y="14" width="34" height="44" rx="6" fill="currentColor" opacity=".35"/><rect x="132" y="14" width="34" height="44" rx="6" fill="currentColor" opacity=".35"/><rect x="22" y="72" width="116" height="30" rx="7" fill="currentColor" opacity=".22"/></svg>
+        <h3>Pila</h3>
+        <p>Un fondo grande cada vez, con los siguientes asomando.</p>
+      </div>
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="14" y="4" width="132" height="28" rx="6" fill="currentColor"/><rect x="14" y="36" width="132" height="28" rx="6" fill="currentColor" opacity=".6"/><rect x="14" y="68" width="132" height="28" rx="6" fill="currentColor" opacity=".3"/></svg>
+        <h3>Vertical</h3>
+        <p>Fondos anchos en una columna, pensados para desplazarse.</p>
+      </div>
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="8" y="4" width="42" height="52" rx="5" fill="currentColor"/><rect x="8" y="60" width="42" height="36" rx="5" fill="currentColor" opacity=".5"/><rect x="59" y="4" width="42" height="34" rx="5" fill="currentColor" opacity=".6"/><rect x="59" y="42" width="42" height="54" rx="5" fill="currentColor"/><rect x="110" y="4" width="42" height="44" rx="5" fill="currentColor" opacity=".8"/><rect x="110" y="52" width="42" height="44" rx="5" fill="currentColor" opacity=".4"/></svg>
+        <h3>Feed</h3>
+        <p>Hasta tres columnas, como un feed social de fondos.</p>
+      </div>
+      <div class="mode">
+        <svg viewBox="0 0 160 100" aria-hidden="true"><rect x="10" y="6" width="44" height="26" rx="5" fill="currentColor"/><rect x="62" y="11" width="88" height="5" rx="2.500" fill="currentColor" opacity=".7"/><rect x="62" y="22" width="56" height="5" rx="2.500" fill="currentColor" opacity=".4"/><rect x="10" y="38" width="44" height="26" rx="5" fill="currentColor" opacity=".7"/><rect x="62" y="43" width="88" height="5" rx="2.500" fill="currentColor" opacity=".7"/><rect x="62" y="54" width="48" height="5" rx="2.500" fill="currentColor" opacity=".4"/><rect x="10" y="70" width="44" height="26" rx="5" fill="currentColor" opacity=".4"/><rect x="62" y="75" width="88" height="5" rx="2.500" fill="currentColor" opacity=".7"/><rect x="62" y="86" width="60" height="5" rx="2.500" fill="currentColor" opacity=".4"/></svg>
+        <h3>Lista</h3>
+        <p>Filas compactas con la fuente y los detalles de cada fondo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── More ───────── -->
+<section class="sec" id="more">
+  <div class="wrap">
+    <h2>Pequeños detalles que suman</h2>
+    <ul class="ticks two">
+      <li><strong>Fuentes que controlas.</strong> Activa o desactiva cada una y añade una nueva con un archivo de plugin.</li>
+      <li><strong>Modo sin conexión</strong> para cuando solo quieres explorar lo que ya tienes.</li>
+      <li><strong>Aleatorio</strong> para ver una página de resultados al azar, <strong>inicio con el sistema</strong> y una <strong>carpeta de fondos</strong> que cambia sola con un temporizador (Windows y macOS).</li>
+      <li><strong>Actualizaciones automáticas</strong> y una nota breve con lo que cambió tras cada una.</li>
+      <li><strong>Una bienvenida al primer inicio</strong> que explica para qué sirve Seetun, con búsquedas para probar.</li>
+      <li><strong>Fácil de adaptar.</strong> Cambia sus colores, añade claves de API o escribe tu propio plugin de fuente.</li>
+    </ul>
+    <p class="after">Hecho en Rust con el toolkit de interfaz <a href="https://slint.dev">Slint</a>. Más información (en inglés): <a href="https://github.com/renasarenasalt/seetun/blob/main/docs/CUSTOMIZING.md">Customizing</a>, <a href="https://github.com/renasarenasalt/seetun/blob/main/docs/PLUGINS.md">Plugins</a> y <a href="https://github.com/renasarenasalt/seetun/blob/main/docs/ARCHITECTURE.md">Architecture</a>.</p>
+  </div>
+</section>
+
+<!-- ───────── Sources and copyright ───────── -->
+<section class="sec panelbg" id="sources">
+  <div class="wrap trust">
+    <div>
+      <h2>Seetun no aloja ni una sola imagen</h2>
+      <p class="intro">Los fondos pertenecen a sus autores. Seetun solo te ayuda a encontrarlos y guarda el crédito con cada archivo.</p>
+    </div>
+    <ul class="rules">
+      <li><strong>Fuente y enlace en cada fondo</strong><span>Cada resultado muestra de dónde viene y enlaza a su página.</span></li>
+      <li><strong>Solo APIs públicas</strong><span>Seetun no extrae datos de sitios cuyas condiciones prohíben el acceso automatizado.</span></li>
+      <li><strong>Un archivo de crédito con cada descarga</strong><span>Se guarda como <code>.credit.txt</code> junto a la imagen en <code>Pictures/Seetun/Downloads</code>.</span></li>
+      <li><strong>Úsalos como permite la fuente</strong><span>Normalmente solo para uso personal. Revisa la licencia de cada uno.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────── Status ───────── -->
+<section class="sec" id="status">
+  <div class="wrap">
+    <h2>Qué funciona dónde</h2>
+    <p class="intro">Seetun es un trabajo en sus inicios. Windows es lo más probado. Linux y macOS llegaron en la 0.4.0 y se compilan y comprueban automáticamente, pero se han probado poco en equipos reales.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">Parte</th><th scope="col">Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Interfaz, búsqueda, biblioteca, favoritos, valoraciones</td><td><span class="tag">Funciona</span> en Windows, Linux y macOS</td></tr>
+          <tr><td>Aplicar fondo, inicio con el sistema</td><td>Windows, Linux (GNOME, KDE, XFCE, Cinnamon, MATE, <code>feh</code>, <code>swww</code>) y macOS</td></tr>
+          <tr><td>Elegir un solo monitor para el fondo</td><td>Windows. En Linux y macOS Seetun detecta las pantallas, pero esta versión aún no apunta a una sola</td></tr>
+          <tr><td>Carpeta de fondos que cambia con un temporizador</td><td>Windows, y macOS desde la 0.4.1</td></tr>
+          <tr><td>Autoactualización</td><td>Windows y Linux. En macOS, instala la nueva imagen de disco</td></tr>
+          <tr><td>Wallpapers.com y Wallpaper Abyss</td><td><span class="tag warn">Listados</span> aún no conectados</td></tr>
+          <tr><td>Páginas web añadidas</td><td>Se guarda el enlace. Buscar en una necesita un plugin</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Install ───────── -->
+<section class="sec panelbg" id="install">
+  <div class="wrap">
+    <h2>Instala Seetun</h2>
+    <p class="intro">Descarga el archivo de tu sistema desde la última versión, o usa el instalador de una línea.</p>
+    <div class="os-grid">
+      <div class="os">
+        <h3>Windows</h3>
+        <p class="file">seetun-setup.exe</p>
+        <ul>
+          <li>Se instala solo para tu usuario, añade una entrada en el menú Inicio y un desinstalador. Tus descargas y ajustes se conservan si lo quitas.</li>
+          <li>El programa aún no tiene firma de código, así que Windows puede avisarte la primera vez.</li>
+        </ul>
+        <pre><code>irm https://raw.githubusercontent.com/renasarenasalt/seetun/main/install.ps1 | iex</code></pre>
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Descargar para Windows</a>
+      </div>
+      <div class="os">
+        <h3>Linux</h3>
+        <p class="file">x86_64</p>
+        <ul>
+          <li>Instala <code>~/.local/bin/seetun</code> con una entrada de menú y un icono.</li>
+          <li>Aplicar el fondo usa las herramientas de tu escritorio, o <code>feh</code> y <code>swww</code> en un gestor de ventanas. El selector de carpetas usa <code>zenity</code> o <code>kdialog</code>.</li>
+        </ul>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/renasarenasalt/seetun/main/install.sh | sh</code></pre>
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Descargar para Linux</a>
+      </div>
+      <div class="os">
+        <h3>macOS</h3>
+        <p class="file">Seetun-macos-arm64.dmg (Apple silicon)</p>
+        <ul>
+          <li>Abre la imagen de disco y arrastra Seetun a Aplicaciones, o ejecuta la misma línea de instalación que en Linux.</li>
+          <li>La app aún no está notarizada: la primera vez, ábrela con clic derecho y luego Abrir.</li>
+          <li>Desde la 0.4.1 la ventana usa Liquid Glass, con Claro, Equilibrado o Esmerilado en Ajustes.</li>
+        </ul>
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Descargar para macOS</a>
+      </div>
+    </div>
+    <p class="after">Lee cualquier script antes de ejecutarlo: <a href="https://github.com/renasarenasalt/seetun/blob/main/install.ps1">install.ps1</a>, <a href="https://github.com/renasarenasalt/seetun/blob/main/install.sh">install.sh</a> y <a href="https://github.com/renasarenasalt/seetun/blob/main/uninstall.sh">uninstall.sh</a>. Para compilar desde el código solo necesitas Rust: <code>cargo run --release</code>.</p>
+  </div>
+</section>
+
+<!-- ───────── What's new ───────── -->
+<section class="sec" id="new">
+  <div class="wrap">
+    <h2>Novedades</h2>
+    <p class="intro">Los últimos cambios, directamente del registro de cambios.</p>
+    <div class="news">
+      <div class="rel">
+        <h3>0.4.1 <time datetime="2026-12-19">19 de diciembre de 2026</time></h3>
+        <ul>
+          <li>macOS: la ventana usa Liquid Glass, con Claro, Equilibrado o Esmerilado en Ajustes.</li>
+          <li>macOS: la barra superior es la barra de título, con los botones de ventana centrados en ella.</li>
+          <li>Biblioteca y Favoritos: aplica la carpeta, cambia su ubicación y ábrela en el gestor de archivos desde iconos en la esquina superior derecha.</li>
+          <li>macOS: una carpeta de la Biblioteca puede ser la carpeta de fondos, y cambia cada media hora.</li>
+        </ul>
+      </div>
+      <div class="rel">
+        <h3>0.4.0 <time datetime="2026-12-19">19 de diciembre de 2026</time></h3>
+        <ul>
+          <li>Logo nuevo: la «e» de Seetun como un ojo, con nuevo icono de la app, marca dentro de la app y banner.</li>
+          <li>Seetun ahora funciona en macOS y Linux, con las mismas secciones Descubrir, Biblioteca y Favoritos.</li>
+          <li>Instaladores y desinstaladores para Windows, macOS y Linux.</li>
+          <li>Una bienvenida breve al primer inicio y un registro de cambios que se muestra una vez tras cada actualización.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="after"><a href="https://github.com/renasarenasalt/seetun/blob/main/CHANGELOG.md">Lee el registro de cambios completo (en inglés)</a></p>
+  </div>
+</section>
+
+<!-- ───────── Guides ───────── -->
+<section class="sec panelbg" id="guides">
+  <div class="wrap">
+    <h2>Guías</h2>
+    <p class="intro">Dos guías cortas, escritas a partir de lo que Seetun hace hoy.</p>
+    <div class="gcards">
+      <article class="gcard"><h3><a href="guias/fondo-distinto-en-cada-monitor/">Cómo poner un fondo distinto en cada monitor</a></h3><p>Elige qué pantalla recibe cada fondo, ajusta el tamaño a cada pantalla y mira qué funciona en Windows, Linux y macOS.</p></article>
+      <article class="gcard"><h3><a href="guias/cambiar-fondo-automaticamente/">Cómo cambiar el fondo de pantalla automáticamente</a></h3><p>Convierte una carpeta de la Biblioteca en un fondo rotatorio que cambia cada 30 minutos y comprueba dónde funciona hoy.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Closing ───────── -->
+<section class="sec closing" id="download" style="padding-top:0">
+  <div class="wrap">
+    <div class="box">
+      <h2>Dale un aspecto nuevo a tu escritorio.</h2>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/renasarenasalt/seetun/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg>Descargar Seetun</a>
+        <a class="btn btn-ghost" href="https://github.com/renasarenasalt/seetun"><svg aria-hidden="true"><use href="#gh"/></svg>Código en GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>seetun</a>
+      <p>Un gestor de fondos de pantalla de código abierto para fans del anime y los juegos, escrito en Rust. Hecho por <a href="https://github.com/renasarenasalt">renas</a>.</p>
+      <div class="apps">
+        <a href="https://github.com/renasarenasalt/cardomen" aria-label="Cardomen, mesa de referencias para artistas"><img src="../assets/img/app-cardomen.png" width="44" height="44" alt=""></a>
+        <a href="https://ko-fi.com/renasarenas" aria-label="Apoyar en Ko-fi"><img src="../assets/img/app-kofi.png" width="44" height="44" alt=""></a>
+      </div>
+    </div>
+    <div>
+      <h4>Proyecto</h4>
+      <ul>
+        <li><a href="https://github.com/renasarenasalt/seetun">Repositorio</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/releases/latest">Última versión</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/issues">Reportar un problema</a></li>
+        <li><a href="https://github.com/renasarenasalt/seetun/blob/main/CHANGELOG.md">Registro de cambios</a></li>
+        <li><a href="guias/fondo-distinto-en-cada-monitor/">Guía: fondo en cada monitor</a></li>
+        <li><a href="guias/cambiar-fondo-automaticamente/">Guía: cambiar el fondo solo</a></li>
+        <li><a href="../" hreflang="en" lang="en">English version</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Más del autor</h4>
+      <ul>
+        <li><a href="https://renasarenasalt.github.io/cardomen/" hreflang="es">Cardomen, mesa de referencias gratis para artistas</a></li>
+        <li><a href="https://ko-fi.com/renasarenas">Apoyar en Ko-fi</a></li>
+      </ul>
+    </div>
+    <p class="legal">Seetun no posee ni aloja ninguna imagen. Los fondos pertenecen a sus autores y se muestran con su fuente. Publicado bajo la licencia <a href="https://github.com/renasarenasalt/seetun/blob/main/LICENSE">GPL-3.0-or-later</a>. La interfaz usa <a href="https://slint.dev">Slint</a> bajo su opción GPL. Tipografías: Chakra Petch, Inter y Poppins con la licencia SIL Open Font License.</p>
+  </div>
+</footer>
+</body>
+</html>
