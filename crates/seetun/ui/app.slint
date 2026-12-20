@@ -9,6 +9,7 @@ import { Header } from "header.slint";
 import { Discover } from "discover.slint";
 import { Collection } from "collection.slint";
 import { Settings } from "settings.slint";
+import { Display } from "display.slint";
 import { Welcome, WhatsNew } from "home.slint";
 import { ColorWheel, ResolutionMenu, Preview, CreditCard, DropNotice } from "overlays.slint";
 
@@ -65,6 +66,10 @@ component Body inherits Rectangle {
                 x: -panel.covered;
                 width: root.width - 76px;
                 menu-open: sidebar.expanded;
+            }
+            if Ui.view == 5: Display {
+                x: -panel.covered;
+                width: root.width - 76px;
             }
             if Ui.view == 3: Settings {
                 x: -panel.covered;

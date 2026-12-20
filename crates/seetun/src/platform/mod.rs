@@ -7,7 +7,7 @@
 mod windows;
 #[cfg(windows)]
 pub use self::windows::{
-    already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
+    current_wallpaper, already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
     trim_memory,
 };
 
@@ -97,4 +97,10 @@ pub struct Monitor {
     pub id: String,
     pub width: u32,
     pub height: u32,
+}
+
+/// The picture a monitor shows now. Only known on Windows.
+#[cfg(not(windows))]
+pub fn current_wallpaper(_monitor: &Monitor) -> Option<std::path::PathBuf> {
+    None
 }

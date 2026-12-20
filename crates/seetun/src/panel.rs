@@ -525,6 +525,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         match view {
             0 => discover::render(app, window),
             1 | 2 => shelf::refresh(app, window),
+            5 => crate::display::refresh(app, window),
             _ => {}
         }
     });

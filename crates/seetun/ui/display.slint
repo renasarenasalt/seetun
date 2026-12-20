@@ -1,0 +1,69 @@
+// Display: what each monitor shows, and control of the live player.
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Button, PillButton } from "widgets.slint";
+import { Ui, DisplayCard } from "state.slint";
+
+component Card inherits Rectangle {
+    in property <DisplayCard> card;
+    in property <int> index;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: Theme.line-soft;
+    background: #ffffff05;
+    height: 150px;
+
+    Rectangle {
+        x: 12px; y: 12px; width: 200px; height: 126px;
+        border-radius: 8px;
+        background: #1c1c20;
+        clip: true;
+        Image { width: 100%; height: 100%; source: root.card.picture; image-fit: cover; }
+    }
+    Text { x: 228px; y: 14px; width: parent.width - 240px; text: root.card.name; color: Theme.text; font-weight: 600; overflow: elide; }
+    Text { x: 228px; y: 36px; width: parent.width - 240px; text: root.card.size + "  ·  " + root.card.state; color: Theme.muted; font-size: 12px; overflow: elide; }
+    Text { x: 228px; y: 56px; width: parent.width - 240px; text: root.card.wallpaper; color: Theme.soft; font-size: 12px; overflow: elide; }
+    HorizontalLayout {
+        x: 228px; y: parent.height - 48px;
+        width: parent.width - 240px;
+        height: 36px;
+        spacing: 8px;
+        alignment: start;
+        PillButton { text: "Static"; shape: Icons.monitor; tint: root.card.live ? Theme.soft : Ui.accent; clicked => { Ui.display-static(root.index); } }
+        PillButton { text: "Live"; shape: Icons.live; tint: root.card.live ? Ui.accent : Theme.soft; clicked => { Ui.display-live(root.index); } }
+    }
+}
+
+export component Display inherits Flickable {
+    content-height: max(self.height, page.preferred-height);
+
+    page := VerticalLayout {
+        x: (root.width - self.width) / 2;
+        width: min(760px, root.width);
+        padding: 24px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+        alignment: start;
+
+        Text { text: "Display"; color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
+        Text { text: Ui.live-summary; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            height: 36px;
+            PillButton {
+                text: Ui.live-paused ? "Resume" : "Pause";
+                shape: Icons.live;
+                visible: Ui.live-running;
+                clicked => { if (Ui.live-paused) { Ui.display-resume(); } else { Ui.display-pause(); } }
+            }
+            PillButton { text: "30 FPS"; tint: Ui.live-fps == 30 ? Ui.accent : Theme.soft; clicked => { Ui.display-fps(30); } }
+            PillButton { text: "60 FPS"; tint: Ui.live-fps == 60 ? Ui.accent : Theme.soft; clicked => { Ui.display-fps(60); } }
+            PillButton { text: "Stop player"; shape: Icons.close; visible: Ui.live-running; tint: #ff8a8a; clicked => { Ui.display-quit(); } }
+        }
+
+        for card[i] in Ui.display-cards: Card { card: card; index: i; }
+    }
+}

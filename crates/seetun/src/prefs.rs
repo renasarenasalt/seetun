@@ -52,6 +52,15 @@ pub struct Prefs {
     pub welcomed: bool,
     /// macOS: how much glass shows through. 0 clear, 1 balanced, 2 frosted.
     pub glass: usize,
+    /// Live wallpaper applied last, so the Display screen can bring it back.
+    pub live_last: String,
+    /// Order chosen by dragging in My Live, by folder name.
+    pub live_order: BTreeMap<String, Vec<String>>,
+    /// Stars of live wallpapers by file name.
+    pub live_ratings: BTreeMap<String, u8>,
+    /// Slideshow of live wallpapers: seconds between changes, and shuffle.
+    pub live_interval: u64,
+    pub live_shuffle: bool,
 }
 
 impl Default for Prefs {
@@ -91,6 +100,11 @@ impl Default for Prefs {
             seen_version: String::new(),
             welcomed: true,
             glass: 1,
+            live_last: String::new(),
+            live_order: BTreeMap::new(),
+            live_ratings: BTreeMap::new(),
+            live_interval: 600,
+            live_shuffle: false,
         }
     }
 }

@@ -32,6 +32,18 @@ export struct FileTile {
     stars: int,
 }
 
+// One monitor on the Display screen.
+export struct DisplayCard {
+    name: string,
+    size: string,
+    picture: image,
+    wallpaper: string,
+    // "Static", "Live", "Live, paused (why)".
+    state: string,
+    live: bool,
+    paused: bool,
+}
+
 export struct Folder { name: string, count: int, open: bool }
 export struct Choice { label: string, note: string, selected: bool }
 export struct Swatch { label: string, fill: color, selected: bool, removable: bool }
@@ -59,7 +71,7 @@ export struct Credit {
 export struct Entry { version: string, date: string, items: [string] }
 
 export global Ui {
-    // Which screen: 0 Discover, 1 Library, 2 Favorites, 3 Settings.
+    // Which screen: 0 Discover, 1 Library, 2 Favorites, 3 Settings, 4 Live Wallpapers (catalog), 5 Display, 6 My Live.
     in-out property <int> view: 0;
 
     // Seetun is looking for new pages: the mark in the top bar blinks.
@@ -175,6 +187,19 @@ export global Ui {
     callback window-minimize();
     callback window-maximize();
     callback window-close();
+
+    // Display screen: one card per monitor, and the state of the live player.
+    in property <[DisplayCard]> display-cards;
+    in property <string> live-summary;
+    in property <bool> live-running;
+    in property <bool> live-paused;
+    in property <int> live-fps: 30;
+    callback display-static(int);
+    callback display-live(int);
+    callback display-pause();
+    callback display-resume();
+    callback display-fps(int);
+    callback display-quit();
 
     callback go(int);
     callback dismiss-whats-new();

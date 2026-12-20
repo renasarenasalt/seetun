@@ -125,6 +125,13 @@ export component Sidebar inherits Rectangle {
             NavItem { label: "Library"; shape: Icons.folder; selected: Ui.view == 1; expanded: root.expanded; clicked => { Ui.go(1); } }
             NavItem { label: "Favorites"; shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }
 
+            Rectangle { height: 6px; }
+            Heading { text: "LIVE"; expanded: root.expanded; }
+            Rectangle { height: 6px; }
+            NavItem { label: "Live Wallpapers"; shape: Icons.live; selected: Ui.view == 4; expanded: root.expanded; clicked => { Ui.go(4); } }
+            NavItem { label: "My Live"; shape: Icons.folder; selected: Ui.view == 6; expanded: root.expanded; clicked => { Ui.go(6); } }
+            NavItem { label: "Display"; shape: Icons.monitor; selected: Ui.view == 5; expanded: root.expanded; clicked => { Ui.go(5); } }
+
             Flickable {
                 vertical-stretch: 1;
                 VerticalLayout {

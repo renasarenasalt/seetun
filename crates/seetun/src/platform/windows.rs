@@ -60,6 +60,15 @@ pub fn monitors() -> Vec<Monitor> {
     }
 }
 
+/// The picture Windows shows on one monitor, if it is a file.
+pub fn current_wallpaper(monitor: &Monitor) -> Option<PathBuf> {
+    let desktop = desktop().ok()?;
+    let id = HSTRING::from(monitor.id.as_str());
+    // SAFETY: `id` outlives the call; the returned string is freed by `take_string`.
+    let path = unsafe { take_string(desktop.GetWallpaper(PCWSTR(id.as_ptr())).ok()?) };
+    (!path.is_empty()).then(|| PathBuf::from(path))
+}
+
 /// Sets the wallpaper of one monitor, or of all of them when `monitor` is `None`.
 pub fn set_wallpaper(image: &Path, monitor: Option<&Monitor>) -> Result<()> {
     let desktop = desktop()?;

@@ -12,7 +12,9 @@
 
 mod changelog;
 mod discover;
+mod display;
 mod gallery;
+mod live;
 mod panel;
 mod pictures;
 mod platform;
@@ -149,6 +151,7 @@ fn main() -> Result<()> {
     panel::connect(&window, &app);
     discover::connect(&window, &app);
     shelf::connect(&window, &app);
+    display::connect(&window, &app);
     drop_files(&window, &app);
     frame(&window);
     keep_memory_low(&window);
