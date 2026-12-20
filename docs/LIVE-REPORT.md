@@ -31,3 +31,10 @@ The goal of under 50 MB is met for the working set only because the player retur
 
 ## Dependencies and licensing
 Seetun and its parts are GPL-3.0. New dependencies are the `windows` crate (MIT/Apache) and Media Foundation from Windows itself. Provider content keeps its own license and is credited; see `THIRD_PARTY.md` and `docs/PROVIDERS.md`.
+
+## Update: favorites, import, playlists
+
+- Live Wallpapers catalog: star on every card, "Favorites" button shows the saved items (`live-favorites.json` next to `settings.toml`).
+- Library videos: "Import videos" opens a file dialog (PowerShell dialog on Windows, zenity/kdialog on Linux, osascript on macOS); drag and drop still works.
+- Display: every folder of Library videos is a playlist. Pick one, then "Play playlist" on a monitor card or "Play on all monitors". Interval and shuffle apply.
+- Still pending: video player for Linux and macOS (only `seetun-live` for Windows exists), the lower-GPU performance option, a dedicated Playlists screen (mockup exists).

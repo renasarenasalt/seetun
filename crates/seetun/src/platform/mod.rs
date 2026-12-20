@@ -39,6 +39,39 @@ pub use unsupported::{
 
 use anyhow::Result;
 
+/// Asks for one or more video files. Empty when the dialog is closed or no
+/// dialog tool exists on this system.
+pub fn pick_videos() -> Vec<std::path::PathBuf> {
+    use std::process::Command;
+    #[cfg(windows)]
+    let output = {
+        use std::os::windows::process::CommandExt;
+        let script = "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.OpenFileDialog; $d.Multiselect = $true; $d.Filter = 'Videos|*.mp4;*.m4v;*.mov;*.webm;*.mkv;*.avi;*.wmv;*.gif|All files|*.*'; if ($d.ShowDialog() -eq 'OK') { $d.FileNames -join \"`n\" }";
+        Command::new("powershell")
+            .args(["-NoProfile", "-STA", "-Command", script])
+            .creation_flags(0x0800_0000)
+            .output()
+    };
+    #[cfg(target_os = "macos")]
+    let output = Command::new("osascript")
+        .args(["-e", "set f to choose file with multiple selections allowed\nset out to \"\"\nrepeat with i in f\nset out to out & POSIX path of i & linefeed\nend repeat\nout"])
+        .output();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let output = Command::new("zenity")
+        .args(["--file-selection", "--multiple", "--separator=\n", "--title=Choose videos"])
+        .output()
+        .or_else(|_| Command::new("kdialog").args(["--getopenfilename", ".", "--multiple", "--separate-output"]).output());
+    #[cfg(not(any(windows, unix)))]
+    let output: std::io::Result<std::process::Output> = Err(std::io::ErrorKind::Unsupported.into());
+    let Ok(output) = output else { return Vec::new() };
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(std::path::PathBuf::from)
+        .collect()
+}
+
 /// How the interface names things on this system.
 pub struct Names {
     /// The system, as in "Set as Windows wallpaper folder".

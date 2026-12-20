@@ -31,6 +31,7 @@ component Card inherits Rectangle {
         alignment: start;
         PillButton { text: "Static"; shape: Icons.monitor; tint: root.card.live ? Theme.soft : Ui.accent; clicked => { Ui.display-static(root.index); } }
         PillButton { text: "Live"; shape: Icons.live; tint: root.card.live ? Ui.accent : Theme.soft; clicked => { Ui.display-live(root.index); } }
+        PillButton { text: "Play playlist"; shape: Icons.live; tint: Theme.soft; clicked => { Ui.display-playlist(root.index); } }
     }
 }
 
@@ -92,7 +93,19 @@ export component Display inherits Flickable {
             }
             PillButton { text: "Shuffle"; tint: Ui.live-shuffle ? Ui.accent : Theme.soft; clicked => { Ui.display-shuffle(); } }
         }
-        Text { text: "Start it from Library videos with \"Play folder\"."; color: Theme.muted; font-size: 12px; }
+        Text { text: "Playlists are the folders of Library videos. Pick one, then send it to a monitor:"; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            height: 36px;
+            for list[i] in Ui.display-playlists: PillButton {
+                text: list.label;
+                shape: Icons.folder;
+                tint: list.selected ? Ui.accent : Theme.soft;
+                clicked => { Ui.display-pick-playlist(i); }
+            }
+            PillButton { text: "Play on all monitors"; shape: Icons.live; clicked => { Ui.display-playlist(-1); } }
+        }
 
         for card[i] in Ui.display-cards: Card { card: card; index: i; }
     }

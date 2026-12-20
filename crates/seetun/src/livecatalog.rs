@@ -35,6 +35,30 @@ pub struct State {
     /// Grows with every new search, so that late answers are ignored.
     generation: u64,
     notice: String,
+    /// Saved items, shown by the Favorites button.
+    favorites: Vec<Wallpaper>,
+    favorites_loaded: bool,
+    show_favorites: bool,
+}
+
+fn favorites_path(app: &App) -> std::path::PathBuf {
+    app.config_path.with_file_name("live-favorites.json")
+}
+
+fn load_favorites(app: &App) {
+    let mut state = app.catalog.lock().unwrap();
+    if state.favorites_loaded {
+        return;
+    }
+    state.favorites_loaded = true;
+    if let Ok(text) = std::fs::read_to_string(favorites_path(app)) {
+        state.favorites = serde_json::from_str(&text).unwrap_or_default();
+    }
+}
+
+fn save_favorites(app: &App) {
+    let text = serde_json::to_string_pretty(&app.catalog.lock().unwrap().favorites).unwrap_or_default();
+    let _ = std::fs::write(favorites_path(app), text);
 }
 
 fn key(w: &Wallpaper) -> String {
@@ -109,6 +133,7 @@ fn render(app: &App, window: &AppWindow) {
             downloaded: folder.as_deref().is_some_and(|f| is_downloaded(f, w)),
             busy: state.busy.contains(&key(w)),
             page: w.page_url.clone().into(),
+            favorite: state.favorites.iter().any(|f| key(f) == key(w)),
         })
         .collect();
     let rows = state.results.len().div_ceil(columns);
@@ -116,6 +141,7 @@ fn render(app: &App, window: &AppWindow) {
     ui.set_catalog_cards(ModelRc::new(VecModel::from(cards)));
     ui.set_catalog_notice(state.notice.clone().into());
     ui.set_catalog_loading(state.loading);
+    ui.set_catalog_favorites_on(state.show_favorites);
 
     let config = app.config.lock().unwrap();
     let all = app.sources();
@@ -143,6 +169,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
     let (query, min_height, generation) = {
         let mut state = app.catalog.lock().unwrap();
         if fresh {
+            state.show_favorites = false;
             state.results.clear();
             state.page = 0;
             state.exhausted = false;
@@ -150,7 +177,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
             state.generation += 1;
             state.notice.clear();
         }
-        if state.loading || state.exhausted || !crate::visible() {
+        if state.show_favorites || state.loading || state.exhausted || !crate::visible() {
             return;
         }
         state.loading = true;
@@ -215,6 +242,36 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
     });
 }
 
+/// Shows the saved items instead of a search.
+fn show_favorites(app: &Arc<App>, window: &AppWindow) {
+    load_favorites(app);
+    let posters: Vec<String> = {
+        let mut state = app.catalog.lock().unwrap();
+        state.generation += 1;
+        state.show_favorites = true;
+        state.loading = false;
+        state.results = state.favorites.clone();
+        state.notice = if state.results.is_empty() {
+            "No favorites yet. Use the star on a card to keep one here.".into()
+        } else {
+            String::new()
+        };
+        state.results.iter().map(|w| w.preview_url.clone()).collect()
+    };
+    window.global::<Ui>().set_query_shown("".into());
+    render(app, window);
+    let again = app.clone();
+    let missing: Vec<String> = posters.into_iter().filter(|k| pictures::cached(k).is_none()).collect();
+    pictures::load(
+        app.http.clone(),
+        app.cache_dir.clone(),
+        window.as_weak(),
+        missing,
+        move || true,
+        move |window, _| render(&again, window),
+    );
+}
+
 fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
     let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
         return;
@@ -266,6 +323,7 @@ pub(crate) fn search(app: &Arc<App>, window: &AppWindow, text: String) {
 }
 
 pub(crate) fn open(app: &Arc<App>, window: &AppWindow) {
+    load_favorites(app);
     // Landscape loops are the best wallpapers, so the first page is "scenery".
     if app.catalog.lock().unwrap().text.is_empty() {
         app.catalog.lock().unwrap().text = "scenery".into();
@@ -378,6 +436,28 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             let _ = open::that_detached(&item.page_url);
         }
     });
+    on!(on_catalog_show_favorites, |app, window| {
+        show_favorites(app, window);
+    });
+    on!(on_catalog_favorite, |app, window, index| {
+        load_favorites(app);
+        let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
+            return;
+        };
+        {
+            let mut state = app.catalog.lock().unwrap();
+            if let Some(at) = state.favorites.iter().position(|f| key(f) == key(&item)) {
+                state.favorites.remove(at);
+                if state.show_favorites {
+                    state.results.retain(|w| key(w) != key(&item));
+                }
+            } else {
+                state.favorites.push(item);
+            }
+        }
+        save_favorites(app);
+        render(app, window);
+    });
     on!(on_catalog_preview, |app, window, index| {
         preview(app, window, index);
     });
@@ -443,6 +523,17 @@ mod tests {
         left.sort();
         assert_eq!(left, ["v2.credit.txt", "v2.mp4", "v3.credit.txt", "v3.mp4"]);
         std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn favorites_survive_being_written_and_read() {
+        let list = vec![video("a"), video("b")];
+        let text = serde_json::to_string(&list).unwrap();
+        let back: Vec<Wallpaper> = serde_json::from_str(&text).unwrap();
+        assert_eq!(back, list);
+        // A file from a later version with fewer fields still loads.
+        let partial: Vec<Wallpaper> = serde_json::from_str(r#"[{"id":"x","source_id":"s"}]"#).unwrap();
+        assert_eq!(partial[0].id, "x");
     }
 
     #[test]

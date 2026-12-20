@@ -52,6 +52,19 @@ fn summary(status: &Option<Status>) -> String {
     }
 }
 
+/// Folders of My Live that hold videos, with how many.
+pub fn playlist_folders(app: &App) -> Vec<(String, usize)> {
+    let Ok(root) = app.config.lock().unwrap().live_dir() else { return Vec::new() };
+    seetun_core::local::folders(&root)
+        .into_iter()
+        .map(|name| {
+            let count = seetun_core::local::live_files(&root.join(&name)).len();
+            (name, count)
+        })
+        .filter(|(_, count)| *count > 0)
+        .collect()
+}
+
 /// Fills the cards from the monitors, the player and the current pictures.
 pub(crate) fn render(app: &App, window: &AppWindow, status: Option<Status>) {
     let ui = window.global::<Ui>();
@@ -96,6 +109,21 @@ pub(crate) fn render(app: &App, window: &AppWindow, status: Option<Status>) {
         let prefs = app.prefs.lock().unwrap();
         ui.set_live_interval_min((prefs.live_interval / 60) as i32);
         ui.set_live_shuffle(prefs.live_shuffle);
+    }
+    {
+        let chosen = app.prefs.lock().unwrap().live_playlist.clone();
+        let lists = playlist_folders(app);
+        let selected = lists.iter().any(|(n, _)| *n == chosen);
+        let choices: Vec<crate::Choice> = lists
+            .iter()
+            .enumerate()
+            .map(|(i, (name, count))| crate::Choice {
+                label: format!("{name} ({count})").into(),
+                note: Default::default(),
+                selected: if selected { *name == chosen } else { i == 0 },
+            })
+            .collect();
+        ui.set_display_playlists(ModelRc::new(VecModel::from(choices)));
     }
     if let Some(s) = &status {
         ui.set_live_fps(s.fps as i32);
@@ -232,6 +260,33 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
     on!(on_display_shuffle, |app, window| {
         app.remember(window, |prefs| prefs.live_shuffle = !prefs.live_shuffle);
+        refresh(app, window);
+    });
+    on!(on_display_pick_playlist, |app, window, index| {
+        let lists = playlist_folders(app);
+        if let Some((name, _)) = usize::try_from(index).ok().and_then(|i| lists.get(i)) {
+            let name = name.clone();
+            app.remember(window, |prefs| prefs.live_playlist = name);
+        }
+        refresh(app, window);
+    });
+    on!(on_display_playlist, |app, window, index| {
+        let lists = playlist_folders(app);
+        let chosen = app.prefs.lock().unwrap().live_playlist.clone();
+        let Some((name, _)) = lists.iter().find(|(n, _)| *n == chosen).or_else(|| lists.first()) else {
+            return say(window, "Add videos to a folder of Library videos first");
+        };
+        let Ok(root) = app.config.lock().unwrap().live_dir() else { return };
+        let (shuffle, interval) = {
+            let prefs = app.prefs.lock().unwrap();
+            (prefs.live_shuffle, prefs.live_interval)
+        };
+        let playlist = playlist_of(&root.join(name), shuffle, interval);
+        let monitor = monitor_id(app, index);
+        match live::send(&Request::ApplyPlaylist { monitor, playlist }) {
+            Ok(_) => say(window, format!("Playlist \"{name}\" started")),
+            Err(error) => say(window, format!("{error:#}")),
+        }
         refresh(app, window);
     });
     on!(on_display_quit, |app, window| {

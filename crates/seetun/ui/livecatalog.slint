@@ -42,6 +42,7 @@ component CardView inherits Rectangle {
             spacing: 6px;
             Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.catalog-preview(root.index); } }
             Action { label: root.card.downloaded ? "Downloaded" : "Download"; shape: root.card.downloaded ? Icons.check : Icons.download; clicked => { Ui.catalog-download(root.index); } }
+            Action { label: root.card.favorite ? "Remove from favorites" : "Add to favorites"; shape: Icons.star; clicked => { Ui.catalog-favorite(root.index); } }
             Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.catalog-credit(root.index); } }
             Action { label: "Set as live wallpaper"; shape: Icons.live; clicked => { Ui.catalog-apply(root.index); } }
         }
@@ -70,9 +71,16 @@ export component LiveCatalog inherits Flickable {
             spacing: 6px;
             alignment: start;
             height: 34px;
+            PillButton {
+                text: "Favorites";
+                shape: Icons.star;
+                tint: Ui.catalog-favorites-on ? Ui.accent : Theme.soft;
+                clicked => { Ui.catalog-show-favorites(); }
+            }
+            Rectangle { width: 6px; }
             for provider[i] in Ui.catalog-providers: PillButton {
                 text: provider.label;
-                tint: provider.selected ? Ui.accent : Theme.soft;
+                tint: provider.selected && !Ui.catalog-favorites-on ? Ui.accent : Theme.soft;
                 clicked => { Ui.catalog-pick-provider(i); }
             }
             Rectangle { width: 12px; }

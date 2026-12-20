@@ -745,6 +745,16 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         }
     });
 
+    on!(on_import_videos, |app, window| {
+        let files = platform::pick_videos();
+        for file in &files {
+            import_live(app, window, file);
+        }
+        if !files.is_empty() {
+            say(window, format!("Added {} video(s) to your library", files.len()));
+        }
+    });
+
     on!(on_change_folder, |app, window| {
         let Some(folder) = platform::pick_folder() else {
             return;

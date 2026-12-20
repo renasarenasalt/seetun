@@ -218,6 +218,14 @@ export component Header inherits Rectangle {
             tint: Theme.soft;
             clicked => { Ui.apply-folder(); }
         }
+        if Ui.view == 6: PillButton {
+            height: 36px;
+            y: 2px;
+            text: "Import videos";
+            shape: Icons.live;
+            tint: Theme.soft;
+            clicked => { Ui.import-videos(); }
+        }
         PillButton {
             height: 36px;
             y: 2px;

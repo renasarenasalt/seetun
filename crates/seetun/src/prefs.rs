@@ -61,6 +61,8 @@ pub struct Prefs {
     /// Slideshow of live wallpapers: seconds between changes, and shuffle.
     pub live_interval: u64,
     pub live_shuffle: bool,
+    /// Folder of My Live chosen as the playlist on the Display screen.
+    pub live_playlist: String,
 }
 
 impl Default for Prefs {
@@ -105,6 +107,7 @@ impl Default for Prefs {
             live_ratings: BTreeMap::new(),
             live_interval: 600,
             live_shuffle: false,
+            live_playlist: String::new(),
         }
     }
 }

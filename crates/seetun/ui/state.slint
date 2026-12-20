@@ -56,6 +56,7 @@ export struct LiveCard {
     downloaded: bool,
     busy: bool,
     page: string,
+    favorite: bool,
 }
 
 export struct Folder { name: string, count: int, open: bool }
@@ -222,7 +223,14 @@ export global Ui {
     callback confirm-remove-source(bool);
     callback cancel-remove-source();
     callback catalog-category(string);
+    in property <[Choice]> display-playlists;
+    callback display-pick-playlist(int);
+    // Plays the chosen playlist on one monitor, or on all with -1.
+    callback display-playlist(int);
     callback catalog-credit(int);
+    callback catalog-favorite(int);
+    callback catalog-show-favorites();
+    in property <bool> catalog-favorites-on;
     in property <string> category-picked;
     callback display-interval(int);
     callback display-shuffle();
@@ -303,6 +311,7 @@ export global Ui {
     callback set-manual(bool);
     callback apply-folder();
     callback change-folder();
+    callback import-videos();
     callback open-explorer();
 
     callback set-shuffle(bool);
