@@ -2,7 +2,7 @@
 #   seetun-core  search, plugins, downloads, settings (no UI code)
 #   seetun       the desktop app (UI and operating system integration)
 [workspace]
-members = ["crates/seetun-core", "crates/seetun", "crates/seetun-live"]
+members = ["crates/seetun-core", "crates/seetun", "crates/seetun-live", "crates/seetun-media"]
 resolver = "2"
 
 [workspace.package]
