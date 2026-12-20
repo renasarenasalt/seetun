@@ -29,9 +29,15 @@ pub struct Query {
 }
 
 impl Query {
-    /// The search text as one tag: words joined by underscores, as booru sites expect.
+    /// The search text as one tag: words joined by underscores, as booru sites expect,
+    /// with a wildcard so that "naruto" also finds `naruto_(series)` and `naruto_uzumaki`.
     pub fn tag(&self) -> String {
-        self.text.split_whitespace().collect::<Vec<_>>().join("_")
+        let tag = self.text.split_whitespace().collect::<Vec<_>>().join("_");
+        if tag.is_empty() || tag.contains('*') {
+            tag
+        } else {
+            format!("{tag}*")
+        }
     }
 }
 

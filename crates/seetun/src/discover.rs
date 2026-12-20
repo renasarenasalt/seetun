@@ -622,6 +622,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
 
     on!(on_search, |app, window, text| {
         let text = text.trim().to_string();
+        // On the Live Wallpapers screen the bar at the top is its search too.
+        if window.global::<Ui>().get_view() == 4 {
+            return crate::livecatalog::search(app, window, text);
+        }
         app.discover.lock().unwrap().text = text.clone();
         window.global::<Ui>().set_query_shown(text.into());
         window.global::<Ui>().set_view(0);

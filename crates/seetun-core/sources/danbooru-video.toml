@@ -15,7 +15,7 @@ page_size = 24
 
 [search.params]
 # rating:g is safe for work; ratio keeps landscape videos. Neither counts as a tag for the limit.
-tags = "video rating:g ratio:>1.2 {tag}"
+tags = "video rating:g ratio:>1.2 width:>=1280 {tag}"
 limit = "24"
 page = "{page}"
 

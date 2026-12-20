@@ -241,12 +241,20 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
     });
 }
 
+/// Searches the catalog; the search bar at the top shows the words.
+pub(crate) fn search(app: &Arc<App>, window: &AppWindow, text: String) {
+    window.global::<Ui>().set_query_shown(text.clone().into());
+    app.catalog.lock().unwrap().text = text;
+    fetch(app, window, true);
+}
+
 pub(crate) fn open(app: &Arc<App>, window: &AppWindow) {
     // Landscape loops are the best wallpapers, so the first page is "scenery".
-    if app.catalog.lock().unwrap().text.is_empty() && window.global::<Ui>().get_catalog_query().is_empty() {
-        window.global::<Ui>().set_catalog_query("scenery".into());
+    if app.catalog.lock().unwrap().text.is_empty() {
         app.catalog.lock().unwrap().text = "scenery".into();
     }
+    let shown = app.catalog.lock().unwrap().text.clone();
+    window.global::<Ui>().set_query_shown(shown.into());
     render(app, window);
     if app.catalog.lock().unwrap().results.is_empty() {
         fetch(app, window, true);
@@ -336,8 +344,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         }};
     }
     on!(on_catalog_search, |app, window, text| {
-        app.catalog.lock().unwrap().text = text.to_string();
-        fetch(app, window, true);
+        search(app, window, text.to_string());
     });
     on!(on_catalog_preview, |app, window, index| {
         preview(app, window, index);

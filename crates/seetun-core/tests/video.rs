@@ -228,10 +228,10 @@ fn danbooru_search_asks_for_safe_landscape_videos_with_one_tag() {
     q.text = "genshin impact".into();
     let params = source.params(&q, "");
     let tags = params.iter().find(|(k, _)| k == "tags").unwrap().1.clone();
-    assert_eq!(tags, "video rating:g ratio:>1.2 genshin_impact");
+    assert_eq!(tags, "video rating:g ratio:>1.2 width:>=1280 genshin_impact*");
     q.text = String::new();
     let tags = source.params(&q, "").into_iter().find(|(k, _)| k == "tags").unwrap().1;
-    assert_eq!(tags, "video rating:g ratio:>1.2");
+    assert_eq!(tags, "video rating:g ratio:>1.2 width:>=1280");
 }
 
 #[test]

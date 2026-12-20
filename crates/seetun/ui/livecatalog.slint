@@ -70,17 +70,7 @@ export component LiveCatalog inherits Flickable {
         alignment: start;
 
         Text { text: "Live Wallpapers"; color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
-        HorizontalLayout {
-            spacing: 8px;
-            height: 38px;
-            query := Field {
-                horizontal-stretch: 1;
-                text <=> Ui.catalog-query;
-                placeholder: "A tag or a series: scenery, genshin impact, elden ring...";
-                accepted(text) => { Ui.catalog-search(text); }
-            }
-            PillButton { text: "Search"; shape: Icons.search; clicked => { Ui.catalog-search(query.text); } }
-        }
+        Text { text: "Search with the bar at the top, or pick a topic. One word works best: a series, a character or a place."; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
         HorizontalLayout {
             spacing: 6px;
             alignment: start;
@@ -106,7 +96,7 @@ export component LiveCatalog inherits Flickable {
                 height: 30px;
                 pad: 12px;
                 tint: Theme.soft;
-                clicked => { Ui.catalog-query = topic; Ui.catalog-search(topic); }
+                clicked => { Ui.catalog-search(topic); }
             }
         }
         if Ui.catalog-notice != "": Text { text: Ui.catalog-notice; color: Theme.muted; wrap: word-wrap; }
