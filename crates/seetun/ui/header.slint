@@ -206,7 +206,7 @@ export component Header inherits Rectangle {
         width: self.preferred-width;
         height: 40px;
         spacing: 10px;
-        property <float> shown: (Ui.view == 1 || Ui.view == 2) ? 1 : 0;
+        property <float> shown: (Ui.view == 1 || Ui.view == 2 || Ui.view == 6) ? 1 : 0;
         animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
         visible: self.shown > 0.01;
 

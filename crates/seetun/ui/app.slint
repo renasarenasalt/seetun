@@ -62,7 +62,7 @@ component Body inherits Rectangle {
                 width: root.width - 76px;
                 covered: panel.covered;
             }
-            if Ui.view == 1 || Ui.view == 2: Collection {
+            if Ui.view == 1 || Ui.view == 2 || Ui.view == 6: Collection {
                 x: -panel.covered;
                 width: root.width - 76px;
                 menu-open: sidebar.expanded;

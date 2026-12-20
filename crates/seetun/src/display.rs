@@ -119,6 +119,46 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
     );
 }
 
+/// Applies one live wallpaper to the screen chosen in the side menu, or to all.
+pub(crate) fn apply_live(app: &App, window: &AppWindow, path: &std::path::Path) {
+    let display = app.prefs.lock().unwrap().display;
+    let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i)).map(|m| m.id.clone());
+    match live::send(&Request::Apply { monitor, file: path.to_path_buf() }) {
+        Ok(_) => {
+            let text = path.display().to_string();
+            app.remember(window, |prefs| prefs.live_last = text);
+            say(window, format!("Live wallpaper: {}", file_name(&path.display().to_string())));
+        }
+        Err(error) => say(window, format!("{error:#}")),
+    }
+}
+
+/// The files that a slideshow of this folder plays, in name order.
+pub fn playlist_of(folder: &std::path::Path, shuffle: bool, interval_secs: u64) -> seetun_core::live::Playlist {
+    seetun_core::live::Playlist {
+        items: seetun_core::local::live_files(folder).iter().map(|n| folder.join(n)).collect(),
+        shuffle,
+        interval_secs,
+    }
+}
+
+/// Plays every video of a folder, one after the other.
+pub(crate) fn apply_playlist(app: &App, window: &AppWindow, folder: &std::path::Path) {
+    let (display, shuffle, interval) = {
+        let prefs = app.prefs.lock().unwrap();
+        (prefs.display, prefs.live_shuffle, prefs.live_interval)
+    };
+    let playlist = playlist_of(folder, shuffle, interval);
+    if playlist.items.is_empty() {
+        return say(window, "Add some videos to this folder first");
+    }
+    let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i)).map(|m| m.id.clone());
+    match live::send(&Request::ApplyPlaylist { monitor, playlist }) {
+        Ok(_) => say(window, "Slideshow of live wallpapers started"),
+        Err(error) => say(window, format!("{error:#}")),
+    }
+}
+
 fn monitor_id(app: &App, index: i32) -> Option<String> {
     usize::try_from(index).ok().and_then(|i| app.monitors.get(i)).map(|m| m.id.clone())
 }
@@ -201,6 +241,21 @@ mod tests {
         assert_eq!(state_text(&PlayState::Playing), "Live");
         assert_eq!(state_text(&PlayState::Stopped), "Static");
         assert!(state_text(&PlayState::Paused(PauseReason::Fullscreen)).contains("full screen"));
+    }
+
+    #[test]
+    fn slideshow_playlist_skips_non_live_files() {
+        let folder = std::env::temp_dir().join(format!("seetun-playlist-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        for name in ["b.mp4", "a.webm", "c.gif", "d.jpg", "e.txt"] {
+            std::fs::write(folder.join(name), b"x").unwrap();
+        }
+        let list = playlist_of(&folder, true, 90);
+        let names: Vec<_> = list.items.iter().map(|p| p.file_name().unwrap().to_str().unwrap().to_string()).collect();
+        assert_eq!(names, ["a.webm", "b.mp4", "c.gif"]);
+        assert!(list.shuffle);
+        assert_eq!(list.interval_secs, 90);
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! The Library and Favorites screens: the wallpapers kept on disk.
 
 use std::cmp::Reverse;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
@@ -9,6 +10,7 @@ use anyhow::Result;
 use seetun_core::local::{self, DOWNLOADS, FAVORITES};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
+use crate::prefs::Prefs;
 use crate::{gallery, panel, pictures, platform, say, settings, App, AppWindow, Choice, FileTile, Folder, Ui};
 
 const SORTS: [&str; 4] = ["My order", "Name", "Newest", "Stars"];
@@ -38,6 +40,47 @@ fn name_of(path: &Path) -> String {
         .to_string()
 }
 
+/// True on the My Live screen, which has the same layout with videos in it.
+pub(crate) fn live(window: &AppWindow) -> bool {
+    window.global::<Ui>().get_view() == 6
+}
+
+/// The root folder of what is on screen: the library, or the live wallpapers.
+pub(crate) fn root_of(app: &App, window: &AppWindow) -> Result<PathBuf> {
+    if live(window) {
+        let root = app.config.lock().unwrap().live_dir()?;
+        std::fs::create_dir_all(root.join(DOWNLOADS))?;
+        Ok(root)
+    } else {
+        app.library()
+    }
+}
+
+/// The files of a folder that this screen shows.
+fn listing(window: &AppWindow, folder: &Path) -> Vec<String> {
+    if live(window) {
+        local::live_files(folder)
+    } else {
+        local::images(folder)
+    }
+}
+
+fn orders<'a>(prefs: &'a mut Prefs, live: bool) -> &'a mut BTreeMap<String, Vec<String>> {
+    if live {
+        &mut prefs.live_order
+    } else {
+        &mut prefs.order
+    }
+}
+
+fn stars_of(prefs: &Prefs, live: bool) -> &BTreeMap<String, u8> {
+    if live {
+        &prefs.live_ratings
+    } else {
+        &prefs.ratings
+    }
+}
+
 fn favorites(app: &App, window: &AppWindow) -> bool {
     let _ = app;
     window.global::<Ui>().get_view() == 2
@@ -53,15 +96,22 @@ fn open_folder(app: &App, window: &AppWindow, root: &Path) -> String {
     folders.get(index).cloned().unwrap_or_else(|| DOWNLOADS.into())
 }
 
+/// Goes back to the first folder when the screen changes between trees.
+pub(crate) fn reset_folder(app: &App) {
+    let mut state = app.shelf.lock().unwrap();
+    state.folder = 0;
+    state.sort = 0;
+}
+
 /// Reads the folder again and shows it.
 pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
-    let root = match app.library() {
+    let root = match root_of(app, window) {
         Ok(root) => root,
         Err(error) => return say(window, format!("{error:#}")),
     };
     let name = open_folder(app, window, &root);
     let folder = root.join(&name);
-    let files: Vec<PathBuf> = local::images(&folder).iter().map(|f| folder.join(f)).collect();
+    let files: Vec<PathBuf> = listing(window, &folder).iter().map(|f| folder.join(f)).collect();
     app.shelf.lock().unwrap().files = files.clone();
 
     let ui = window.global::<Ui>();
@@ -70,7 +120,7 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
         .into_iter()
         .enumerate()
         .map(|(i, name)| Folder {
-            count: local::images(&root.join(&name)).len() as i32,
+            count: listing(window, &root.join(&name)).len() as i32,
             open: i == open,
             name: name.into(),
         })
@@ -83,7 +133,9 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
         _ => name.into(),
     });
     ui.set_folder_path(folder.display().to_string().into());
-    ui.set_hint(if favorites(app, window) {
+    ui.set_hint(if live(window) {
+        "Drop videos here to add them. Drag to change the order, or drop onto a folder to move one.".into()
+    } else if favorites(app, window) {
         "Drag to change the order. Click a star again to remove it.".into()
     } else {
         "Drag to change the order, or drop onto a folder in the Folders list to move it.".into()
@@ -111,12 +163,14 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
 
 /// Indexes of the files to show, in the order to show them.
 fn ordered(app: &App, window: &AppWindow) -> Vec<usize> {
-    let root = app.config.lock().unwrap().download_dir().unwrap_or_default();
+    let root = root_of(app, window).unwrap_or_default();
     let folder = open_folder(app, window, &root);
-    let prefs = app.prefs.lock().unwrap();
+    let is_live = live(window);
+    let mut prefs = app.prefs.lock().unwrap();
     let state = app.shelf.lock().unwrap();
     let names: Vec<String> = state.files.iter().map(|p| name_of(p)).collect();
-    let stars = |i: usize| prefs.ratings.get(&names[i]).copied().unwrap_or(0);
+    let ratings = stars_of(&prefs, is_live).clone();
+    let stars = |i: usize| ratings.get(&names[i]).copied().unwrap_or(0);
     let mut list: Vec<usize> = (0..names.len()).collect();
     match state.sort {
         1 => list.sort_by_key(|&i| names[i].to_lowercase()),
@@ -129,7 +183,7 @@ fn ordered(app: &App, window: &AppWindow) -> Vec<usize> {
         }),
         3 => list.sort_by_key(|&i| Reverse(stars(i))),
         _ => {
-            if let Some(order) = prefs.order.get(&folder) {
+            if let Some(order) = orders(&mut prefs, is_live).get(&folder) {
                 // Files that were never dragged go last.
                 list.sort_by_key(|&i| order.iter().position(|n| *n == names[i]).unwrap_or(usize::MAX));
             }
@@ -143,11 +197,11 @@ fn ordered(app: &App, window: &AppWindow) -> Vec<usize> {
 /// Puts every file in its place.
 pub(crate) fn render(app: &App, window: &AppWindow) {
     let ui = window.global::<Ui>();
-    if ui.get_view() != 1 && ui.get_view() != 2 {
+    if ![1, 2, 6].contains(&ui.get_view()) {
         return;
     }
     let order = ordered(app, window);
-    let ratings = app.prefs.lock().unwrap().ratings.clone();
+    let ratings = stars_of(&app.prefs.lock().unwrap(), live(window)).clone();
     let (files, sort, filter, width) = {
         let state = app.shelf.lock().unwrap();
         (state.files.clone(), state.sort, state.filter, state.width.max(300.0))
@@ -291,6 +345,9 @@ fn delete_everywhere(app: &App, path: &Path, name: &str) -> Result<()> {
 
 /// Moves an image dropped on the window into Downloads.
 pub(crate) fn import(app: &Arc<App>, window: &AppWindow, path: &Path) {
+    if local::is_live(path) {
+        return import_live(app, window, path);
+    }
     if !local::is_image(path) {
         return say(window, format!("Not an image: {}", name_of(path)));
     }
@@ -306,6 +363,45 @@ pub(crate) fn import(app: &Arc<App>, window: &AppWindow, path: &Path) {
         Err(error) => say(window, format!("{error:#}")),
     }
     if window.global::<Ui>().get_view() == 1 {
+        refresh(app, window);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn import_copies_into_the_selected_folder_and_ignores_other_types() {
+        let root = std::env::temp_dir().join(format!("seetun-live-import-{}", std::process::id()));
+        let source = root.join("incoming");
+        std::fs::create_dir_all(&source).unwrap();
+        std::fs::write(source.join("a.mp4"), b"x").unwrap();
+        std::fs::write(source.join("note.txt"), b"x").unwrap();
+        let folder = root.join("Live").join(DOWNLOADS);
+        let copied = local::transfer(&source.join("a.mp4"), &folder, false).unwrap();
+        assert!(copied.exists() && source.join("a.mp4").exists());
+        assert!(!local::is_live(&source.join("note.txt")));
+        assert_eq!(local::live_files(&folder), vec!["a.mp4".to_string()]);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}
+
+/// Copies a video or animation into the open folder of My Live, leaving the original alone.
+fn import_live(app: &Arc<App>, window: &AppWindow, path: &Path) {
+    let copied = app.config.lock().unwrap().live_dir().and_then(|root| {
+        let folder = if live(window) {
+            root.join(open_folder(app, window, &root))
+        } else {
+            root.join(DOWNLOADS)
+        };
+        local::transfer(path, &folder, false)
+    });
+    match copied {
+        Ok(_) => say(window, format!("Added to My Live: {}", name_of(path))),
+        Err(error) => say(window, format!("{error:#}")),
+    }
+    if live(window) {
         refresh(app, window);
     }
 }
@@ -344,8 +440,9 @@ fn reorder(app: &Arc<App>, window: &AppWindow, index: usize, x: f32, y: f32) {
     };
     let moving = list.remove(from);
     list.insert(to, moving);
-    let root = app.config.lock().unwrap().download_dir().unwrap_or_default();
+    let root = root_of(app, window).unwrap_or_default();
     let folder = open_folder(app, window, &root);
+    let is_live = live(window);
     let names: Vec<String> = {
         let mut state = app.shelf.lock().unwrap();
         state.sort = 0;
@@ -353,7 +450,7 @@ fn reorder(app: &Arc<App>, window: &AppWindow, index: usize, x: f32, y: f32) {
         list.iter().map(|&i| name_of(&state.files[i])).collect()
     };
     app.remember(window, |prefs| {
-        prefs.order.insert(folder, names);
+        orders(prefs, is_live).insert(folder, names);
     });
     render(app, window);
 }
@@ -379,7 +476,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
 
     on!(on_new_folder, |app, window| {
-        let made = app.library().and_then(|root| {
+        let made = root_of(app, window).and_then(|root| {
             let name = local::new_folder(&root)?;
             Ok(local::folders(&root).iter().position(|f| *f == name).unwrap_or(0))
         });
@@ -408,7 +505,14 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_preview_file, |app, window, index| {
         if let Some(path) = file(app, index) {
             let key = path.display().to_string();
-            panel::preview(app, window, &key, &key, None);
+            if live(window) {
+                // A video has no larger picture to load: show its still.
+                let ui = window.global::<Ui>();
+                ui.set_preview_picture(pictures::cached(&key).map(|p| p.image).unwrap_or_default());
+                ui.set_preview_open(true);
+            } else {
+                panel::preview(app, window, &key, &key, None);
+            }
         }
     });
 
@@ -420,13 +524,30 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
 
     on!(on_apply_file, |app, window, index| {
         if let Some(path) = file(app, index) {
-            panel::set_wallpaper(app, window, &path);
+            if live(window) {
+                crate::display::apply_live(app, window, &path);
+            } else {
+                panel::set_wallpaper(app, window, &path);
+            }
         }
     });
 
     on!(on_rate_file, |app, window, index, stars| {
         if let Some(path) = file(app, index) {
             let name = name_of(&path);
+            if live(window) {
+                // Live wallpapers keep their stars only; there are no copies.
+                let same = app.prefs.lock().unwrap().live_ratings.get(&name) == Some(&(stars as u8));
+                app.remember(window, |prefs| {
+                    if same {
+                        prefs.live_ratings.remove(&name);
+                    } else {
+                        prefs.live_ratings.insert(name.clone(), stars as u8);
+                    }
+                });
+                render(app, window);
+                return;
+            }
             if app.prefs.lock().unwrap().ratings.get(&name) == Some(&(stars as u8)) {
                 unrate(app, window, &name);
             } else {
@@ -458,12 +579,18 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             return;
         };
         let name = name_of(&path);
-        match delete_everywhere(app, &path, &name) {
+        let is_live = live(window);
+        let deleted = if is_live { local::delete(&path) } else { delete_everywhere(app, &path, &name) };
+        match deleted {
             Ok(()) => {
                 pictures::forget(&path.display().to_string());
                 app.remember(window, |prefs| {
-                    prefs.ratings.remove(&name);
-                    for order in prefs.order.values_mut() {
+                    if is_live {
+                        prefs.live_ratings.remove(&name);
+                    } else {
+                        prefs.ratings.remove(&name);
+                    }
+                    for order in orders(prefs, is_live).values_mut() {
                         order.retain(|n| *n != name);
                     }
                 });
@@ -492,9 +619,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_finish_rename_folder, |app, window, new_name| {
         let index = window.global::<Ui>().get_renaming_folder();
         window.global::<Ui>().set_renaming_folder(-1);
-        let Ok(root) = app.library() else {
+        let Ok(root) = root_of(app, window) else {
             return;
         };
+        let is_live = live(window);
         let Some(old) = usize::try_from(index)
             .ok()
             .and_then(|i| local::folders(&root).get(i).cloned())
@@ -505,8 +633,9 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             Ok(new) => {
                 // Keep the dragged order under the new name.
                 app.remember(window, |prefs| {
-                    if let Some(order) = prefs.order.remove(&old) {
-                        prefs.order.insert(new.clone(), order);
+                    let orders = orders(prefs, is_live);
+                    if let Some(order) = orders.remove(&old) {
+                        orders.insert(new.clone(), order);
                     }
                 });
                 if let Some(i) = local::folders(&root).iter().position(|f| *f == new) {
@@ -533,19 +662,21 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         match local::rename(&path, &new_name) {
             Ok(renamed) => {
                 let new = name_of(&renamed);
+                let is_live = live(window);
                 pictures::forget(&path.display().to_string());
                 // Keep the Favorites copy and the stars under the new name.
-                if let Ok(root) = app.library() {
+                if let (false, Ok(root)) = (is_live, app.library()) {
                     let copy = root.join(FAVORITES).join(&old);
                     if copy.exists() && copy != path {
                         let _ = local::rename(&copy, &new_name);
                     }
                 }
                 app.remember(window, |prefs| {
-                    if let Some(stars) = prefs.ratings.remove(&old) {
-                        prefs.ratings.insert(new.clone(), stars);
+                    let ratings = if is_live { &mut prefs.live_ratings } else { &mut prefs.ratings };
+                    if let Some(stars) = ratings.remove(&old) {
+                        ratings.insert(new.clone(), stars);
                     }
-                    for order in prefs.order.values_mut() {
+                    for order in orders(prefs, is_live).values_mut() {
                         for name in order.iter_mut().filter(|n| **n == old) {
                             name.clone_from(&new);
                         }
@@ -563,14 +694,14 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
 
     // Dropping on a folder moves the file there.
     on!(on_drop_file, |app, window, index, x, y| {
-        if window.global::<Ui>().get_view() != 1
+        if ![1, 6].contains(&window.global::<Ui>().get_view())
             || !(FOLDERS_LEFT..FOLDERS_LEFT + 220.0).contains(&x)
             || y < FOLDERS_TOP
         {
             return;
         }
         let target = ((y - FOLDERS_TOP) / FOLDER_STEP) as usize;
-        let (Some(path), Ok(root)) = (file(app, index), app.library()) else {
+        let (Some(path), Ok(root)) = (file(app, index), root_of(app, window)) else {
             return;
         };
         if let Some(folder) = local::folders(&root).get(target) {
@@ -591,6 +722,11 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
 
     on!(on_apply_folder, |app, window| {
+        if live(window) {
+            let Ok(root) = root_of(app, window) else { return };
+            let name = open_folder(app, window, &root);
+            return crate::display::apply_playlist(app, window, &root.join(&name));
+        }
         if app.prefs.lock().unwrap().manual_folder || !platform::NAMES.slideshow {
             match platform::open_background_settings() {
                 Ok(()) => say(window, platform::NAMES.settings_hint),
@@ -625,7 +761,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
 
     on!(on_open_explorer, |app, window| {
-        if let Ok(root) = app.library() {
+        if let Ok(root) = root_of(app, window) {
             let folder = root.join(open_folder(app, window, &root));
             let _ = open::that_detached(folder);
         }

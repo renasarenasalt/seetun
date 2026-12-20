@@ -163,7 +163,7 @@ export component Sidebar inherits Rectangle {
                             remove => { Ui.remove-pin(name); }
                         }
                     } }
-                    if Ui.view == 1 || Ui.view == 2: Section { VerticalLayout {
+                    if Ui.view == 1 || Ui.view == 2 || Ui.view == 6: Section { VerticalLayout {
                         Heading { text: "SORT BY"; expanded: root.expanded; }
                         Rectangle { height: 4px; }
                         for sort[i] in Ui.sorts: NavItem {

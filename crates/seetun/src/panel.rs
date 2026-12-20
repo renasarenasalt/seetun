@@ -520,11 +520,17 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
 
     on!(on_go, |app, window, view| {
         close_wheel(app, window);
+        let before = window.global::<Ui>().get_view();
         window.global::<Ui>().set_view(view);
         say(window, "");
+        // My Live and the Library are separate folder trees: start at the first folder.
+        if (view == 6 || view == 1) && before == 6 || view == 6 && before != 6 {
+            shelf::reset_folder(app);
+        }
         match view {
             0 => discover::render(app, window),
             1 | 2 => shelf::refresh(app, window),
+            6 => shelf::refresh(app, window),
             5 => crate::display::refresh(app, window),
             _ => {}
         }

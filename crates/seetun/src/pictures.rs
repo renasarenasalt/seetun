@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use seetun_core::http::Http;
 use slint::{Color, Image, Rgba8Pixel, SharedPixelBuffer, Weak};
 
@@ -108,10 +108,20 @@ fn fetch(http: &Http, folder: &Path, key: &str) -> Result<Loaded> {
                 bytes
             }
         }
+    } else if seetun_core::local::is_live(Path::new(key)) {
+        // A video or animation: its still frame stands for it.
+        let thumb = seetun_media::thumbnail(Path::new(key), SMALL)?;
+        return from_rgba(
+            image::RgbaImage::from_raw(thumb.width, thumb.height, thumb.rgba).context("bad thumbnail")?,
+        );
     } else {
         std::fs::read(key)?
     };
-    let mut rgba = read(&bytes)?;
+    let rgba = read(&bytes)?;
+    from_rgba(rgba)
+}
+
+fn from_rgba(mut rgba: image::RgbaImage) -> Result<Loaded> {
     let ratio = rgba.width() as f32 / rgba.height().max(1) as f32;
     if rgba.width() > SMALL {
         let height = (SMALL * rgba.height() / rgba.width()).max(1);

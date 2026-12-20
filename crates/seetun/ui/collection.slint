@@ -161,12 +161,12 @@ component FileCard inherits Rectangle {
 export component Collection inherits Rectangle {
     // True when the sidebar is open over the folder list.
     in property <bool> menu-open;
-    property <length> pane: Ui.view == 1 ? 220px : 0px;
+    property <length> pane: (Ui.view == 1 || Ui.view == 6) ? 220px : 0px;
     // Where the content starts, clear of the open menu.
     property <length> left-edge: max(self.pane, self.menu-open ? 160px : 0px);
     out property <length> folder-pane-left: self.menu-open ? 168px : 12px;
 
-    if Ui.view == 1: Rectangle {
+    if Ui.view == 1 || Ui.view == 6: Rectangle {
         x: 0px;
         width: 220px;
         Rectangle { x: parent.width - 1px; width: 1px; background: #ffffff1a; }
