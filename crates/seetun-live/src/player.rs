@@ -12,6 +12,8 @@ use windows::core::{implement, Interface, Result as WinResult, BSTR};
 use windows::Win32::Foundation::{HMODULE, HWND, RECT};
 use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_HARDWARE;
 use windows::Win32::Graphics::Direct3D11::{
+    D3D11_CPU_ACCESS_READ, D3D11_MAPPED_SUBRESOURCE, D3D11_MAP_READ, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT,
+    D3D11_USAGE_STAGING, D3D11_BIND_RENDER_TARGET,
     D3D11CreateDevice, ID3D11Device, ID3D11Multithread, ID3D11Texture2D, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
     D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_SDK_VERSION,
 };
@@ -227,6 +229,32 @@ impl Player {
             let border = MFARGB::default();
             self.engine
                 .TransferVideoFrame(&back, Some(&self.source), &target, Some(&border))?;
+            // Debugging aid: SEETUN_LIVE_DUMP=folder saves what is drawn and the frame as decoded.
+            if self.frames == 90 {
+                if let Some(folder) = std::env::var_os("SEETUN_LIVE_DUMP") {
+                    let folder = std::path::PathBuf::from(folder);
+                    let _ = dump_texture(&self.device, &back, &folder.join("drawn.bmp"));
+                    let mut native: Option<ID3D11Texture2D> = None;
+                    let description = D3D11_TEXTURE2D_DESC {
+                        Width: self.video.0,
+                        Height: self.video.1,
+                        MipLevels: 1,
+                        ArraySize: 1,
+                        Format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                        SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
+                        Usage: D3D11_USAGE_DEFAULT,
+                        BindFlags: D3D11_BIND_RENDER_TARGET.0 as u32,
+                        ..Default::default()
+                    };
+                    if self.device.CreateTexture2D(&description, None, Some(&mut native)).is_ok() {
+                        if let Some(native) = native {
+                            let whole = RECT { left: 0, top: 0, right: self.video.0 as i32, bottom: self.video.1 as i32 };
+                            let _ = self.engine.TransferVideoFrame(&native, None, &whole, Some(&border));
+                            let _ = dump_texture(&self.device, &native, &folder.join("native.bmp"));
+                        }
+                    }
+                }
+            }
             swap.Present(1, DXGI_PRESENT(0)).ok()?;
             self.frames += 1;
         }
@@ -273,4 +301,40 @@ fn cover(video_w: u32, video_h: u32, width: i32, height: i32) -> MFVideoNormaliz
             ..whole
         }
     }
+}
+
+/// Writes `texture` (BGRA) as a 32-bit BMP.
+unsafe fn dump_texture(device: &ID3D11Device, texture: &ID3D11Texture2D, path: &Path) -> Result<()> {
+    let mut description = D3D11_TEXTURE2D_DESC::default();
+    texture.GetDesc(&mut description);
+    description.Usage = D3D11_USAGE_STAGING;
+    description.BindFlags = Default::default();
+    description.CPUAccessFlags = D3D11_CPU_ACCESS_READ.0 as u32;
+    description.MiscFlags = Default::default();
+    let mut staging: Option<ID3D11Texture2D> = None;
+    device.CreateTexture2D(&description, None, Some(&mut staging))?;
+    let staging = staging.context("no staging texture")?;
+    let context = device.GetImmediateContext()?;
+    context.CopyResource(&staging, texture);
+    let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
+    context.Map(&staging, 0, D3D11_MAP_READ, 0, Some(&mut mapped))?;
+    let (w, h) = (description.Width as usize, description.Height as usize);
+    let mut out = Vec::with_capacity(54 + w * h * 4);
+    out.extend_from_slice(b"BM");
+    out.extend_from_slice(&((54 + w * h * 4) as u32).to_le_bytes());
+    out.extend_from_slice(&[0; 4]);
+    out.extend_from_slice(&54u32.to_le_bytes());
+    out.extend_from_slice(&40u32.to_le_bytes());
+    out.extend_from_slice(&(w as i32).to_le_bytes());
+    out.extend_from_slice(&(-(h as i32)).to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&32u16.to_le_bytes());
+    out.extend_from_slice(&[0; 24]);
+    for row in 0..h {
+        let line = std::slice::from_raw_parts((mapped.pData as *const u8).add(row * mapped.RowPitch as usize), w * 4);
+        out.extend_from_slice(line);
+    }
+    context.Unmap(&staging, 0);
+    std::fs::write(path, out)?;
+    Ok(())
 }
