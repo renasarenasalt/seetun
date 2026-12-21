@@ -107,7 +107,7 @@ export component Display inherits Flickable {
                 alignment: end;
                 spacing: 6px;
                 Text { text: @tr("Display"); color: Theme.text; font-family: Theme.title-font; font-size: 26px; }
-                Text { text: Ui.live-summary; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+                if Ui.live-running: Text { text: Ui.live-summary; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
             }
             Rectangle {
                 horizontal-stretch: 0;

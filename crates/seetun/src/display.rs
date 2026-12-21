@@ -138,12 +138,20 @@ pub(crate) fn render(app: &App, window: &AppWindow, status: Option<Status>) {
 
 /// Asks the player (without starting it) and shows the answer.
 pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
-    render(app, window, live::status());
-    // Thumbnails of what is shown, loaded once.
+    let status = live::status();
+    // Thumbnails of what is shown (a still frame for a video), loaded once.
+    let playing: Vec<PathBuf> = status
+        .iter()
+        .flat_map(|s| &s.monitors)
+        .filter(|m| m.state != PlayState::Stopped)
+        .filter_map(|m| m.file.clone())
+        .collect();
+    render(app, window, status);
     let missing: Vec<String> = app
         .monitors
         .iter()
         .filter_map(platform::current_wallpaper)
+        .chain(playing)
         .map(|p: PathBuf| p.display().to_string())
         .filter(|key| pictures::cached(key).is_none())
         .collect();
