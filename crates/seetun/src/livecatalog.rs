@@ -306,6 +306,7 @@ pub fn category_query(name: &str) -> &'static str {
     match name {
         "Anime" => "anime",
         "Gaming" => "video_game",
+        "Minimalist" => "minimalist",
         "Nature" => "nature",
         "Space" => "space",
         "Cyberpunk" => "cyberpunk",

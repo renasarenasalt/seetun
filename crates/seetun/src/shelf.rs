@@ -20,6 +20,8 @@ const FILTERS: [u8; 6] = [0, 5, 4, 3, 2, 1];
 const FOLDERS_LEFT: f32 = 68.0;
 const FOLDERS_TOP: f32 = 56.0 + 14.0 + 24.0;
 const FOLDER_STEP: f32 = 52.0;
+/// Between the last row of the pictures and the first of the videos: "New folder" and the heading.
+const SECTION_GAP: f32 = 74.0;
 
 #[derive(Default)]
 pub struct State {
@@ -48,12 +50,31 @@ pub(crate) fn live(window: &AppWindow) -> bool {
 /// The root folder of what is on screen: the library, or the live wallpapers.
 pub(crate) fn root_of(app: &App, window: &AppWindow) -> Result<PathBuf> {
     if live(window) {
-        let root = app.config.lock().unwrap().live_dir()?;
-        std::fs::create_dir_all(root.join(DOWNLOADS))?;
-        Ok(root)
+        live_root(app)
     } else {
         app.library()
     }
+}
+
+/// The folder of the videos of the Library.
+fn live_root(app: &App) -> Result<PathBuf> {
+    let root = app.config.lock().unwrap().live_dir()?;
+    std::fs::create_dir_all(root.join(DOWNLOADS))?;
+    Ok(root)
+}
+
+/// The rows of one list of folders; `open` is the index of the open one, if it is in this list.
+fn folder_rows(root: Result<PathBuf>, videos: bool, open: Option<usize>) -> Vec<Folder> {
+    let Ok(root) = root else { return Vec::new() };
+    local::folders(&root)
+        .into_iter()
+        .enumerate()
+        .map(|(i, name)| {
+            let inside = root.join(&name);
+            let count = if videos { local::live_files(&inside).len() } else { local::images(&inside).len() };
+            Folder { count: count as i32, open: open == Some(i), name: name.into() }
+        })
+        .collect()
 }
 
 /// The files of a folder that this screen shows.
@@ -116,16 +137,11 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
 
     let ui = window.global::<Ui>();
     let open = app.shelf.lock().unwrap().folder;
-    let folders: Vec<Folder> = local::folders(&root)
-        .into_iter()
-        .enumerate()
-        .map(|(i, name)| Folder {
-            count: listing(window, &root.join(&name)).len() as i32,
-            open: i == open,
-            name: name.into(),
-        })
-        .collect();
-    ui.set_folders(ModelRc::new(VecModel::from(folders)));
+    let view = ui.get_view();
+    let pictures = folder_rows(app.library(), false, (view == 1).then_some(open));
+    let videos = folder_rows(live_root(app), true, (view == 6).then_some(open));
+    ui.set_folders(ModelRc::new(VecModel::from(pictures)));
+    ui.set_live_folders(ModelRc::new(VecModel::from(videos)));
     let filter = FILTERS[app.shelf.lock().unwrap().filter];
     ui.set_title(match (favorites(app, window), filter) {
         (true, 0) => FAVORITES.into(),
@@ -455,6 +471,33 @@ fn reorder(app: &Arc<App>, window: &AppWindow, index: usize, x: f32, y: f32) {
     render(app, window);
 }
 
+/// Shows a folder of the pictures (view 1) or of the videos (view 6).
+fn open_in(app: &Arc<App>, window: &AppWindow, view: i32, index: usize) {
+    let ui = window.global::<Ui>();
+    ui.set_view(view);
+    ui.set_renaming_folder(-1);
+    {
+        let mut state = app.shelf.lock().unwrap();
+        state.folder = index;
+        state.sort = 0;
+    }
+    say(window, "");
+    refresh(app, window);
+}
+
+/// Makes a folder in the tree on screen and opens it.
+fn make_folder(app: &Arc<App>, window: &AppWindow) {
+    let made = root_of(app, window).and_then(|root| {
+        let name = local::new_folder(&root)?;
+        Ok(local::folders(&root).iter().position(|f| *f == name).unwrap_or(0))
+    });
+    match made {
+        Ok(index) => app.shelf.lock().unwrap().folder = index,
+        Err(error) => say(window, format!("{error:#}")),
+    }
+    refresh(app, window);
+}
+
 pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     let ui = window.global::<Ui>();
 
@@ -468,23 +511,23 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         }};
     }
 
+    // The Library has two lists of folders: a folder of either one opens its own kind.
     on!(on_open_folder, |app, window, index| {
-        app.shelf.lock().unwrap().folder = index as usize;
-        app.shelf.lock().unwrap().sort = 0;
-        say(window, "");
-        refresh(app, window);
+        open_in(app, window, 1, index as usize);
+    });
+
+    on!(on_open_live_folder, |app, window, index| {
+        open_in(app, window, 6, index as usize);
     });
 
     on!(on_new_folder, |app, window| {
-        let made = root_of(app, window).and_then(|root| {
-            let name = local::new_folder(&root)?;
-            Ok(local::folders(&root).iter().position(|f| *f == name).unwrap_or(0))
-        });
-        match made {
-            Ok(index) => app.shelf.lock().unwrap().folder = index,
-            Err(error) => say(window, format!("{error:#}")),
-        }
-        refresh(app, window);
+        window.global::<Ui>().set_view(1);
+        make_folder(app, window);
+    });
+
+    on!(on_new_live_folder, |app, window| {
+        window.global::<Ui>().set_view(6);
+        make_folder(app, window);
     });
 
     on!(on_pick_sort, |app, window, sort| {
@@ -692,13 +735,21 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
 
     // Dropping on a folder moves the file there.
     on!(on_drop_file, |app, window, index, x, y| {
-        if ![1, 6].contains(&window.global::<Ui>().get_view())
-            || !(FOLDERS_LEFT..FOLDERS_LEFT + 220.0).contains(&x)
-            || y < FOLDERS_TOP
-        {
+        let view = window.global::<Ui>().get_view();
+        if ![1, 6].contains(&view) || !(FOLDERS_LEFT..FOLDERS_LEFT + 220.0).contains(&x) || y < FOLDERS_TOP {
             return;
         }
-        let target = ((y - FOLDERS_TOP) / FOLDER_STEP) as usize;
+        // The videos come after the pictures: their rows, the button and the heading.
+        let above = if view == 6 {
+            let pictures = app.library().map(|root| local::folders(&root).len()).unwrap_or(0);
+            pictures as f32 * FOLDER_STEP + SECTION_GAP
+        } else {
+            0.0
+        };
+        if y < FOLDERS_TOP + above {
+            return;
+        }
+        let target = ((y - FOLDERS_TOP - above) / FOLDER_STEP) as usize;
         let (Some(path), Ok(root)) = (file(app, index), root_of(app, window)) else {
             return;
         };

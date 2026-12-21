@@ -158,7 +158,7 @@ export component LiveMenu inherits Rectangle {
         }
         if root.menu == "category": VerticalLayout {
             spacing: 2px;
-            for category in ["Anime", "Gaming", "Nature", "Space", "Cyberpunk", "Abstract", "Pixel Art"]: MenuRow {
+            for category in ["Anime", "Gaming", "Minimalist", "Nature", "Space", "Cyberpunk", "Abstract", "Pixel Art"]: MenuRow {
                 text: category;
                 checked: Ui.category-picked == category;
                 clicked => { Ui.catalog-category(category); root.picked(); }

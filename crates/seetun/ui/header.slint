@@ -32,6 +32,24 @@ component LiveDrop inherits Button {
     }
 }
 
+// An icon in a group of the top bar; its name shows below while the pointer is on it.
+component HeaderIcon inherits IconButton {
+    size: 36px;
+    width: 40px;
+    tint: Theme.soft;
+    if root.hovered && root.label != "": Rectangle {
+        x: parent.width - self.width;
+        y: parent.height + 14px;
+        width: tip.preferred-width + 20px;
+        height: 26px;
+        border-radius: 13px;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: #060607f2;
+        tip := Text { x: 10px; text: root.label; color: #ffffff; font-size: 11px; vertical-alignment: center; }
+    }
+}
+
 component WindowButton inherits Rectangle {
     in property <string> shape;
     in property <bool> danger;
@@ -226,12 +244,26 @@ export component Header inherits Rectangle {
         y: 8px;
         width: self.preferred-width;
         height: 40px;
-        spacing: 8px;
+        spacing: 10px;
         property <float> shown: Ui.view == 4 ? 1 : 0;
         animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
         visible: self.shown > 0.01;
 
-        LiveDrop { text: "Favorites"; glyph: Icons.star; lit: Ui.catalog-favorites-on; clicked => { root.live-menu = ""; Ui.catalog-show-favorites(); } }
+        Group {
+            width: 48px;
+            Rectangle {
+                x: 4px; y: 2px; width: 40px; height: 36px;
+                border-radius: 18px;
+                background: Ui.catalog-favorites-on ? Ui.accent.with-alpha(0.22) : transparent;
+            }
+            HeaderIcon {
+                x: 4px; y: 2px;
+                label: "Favorites";
+                shape: Icons.star;
+                tint: Ui.catalog-favorites-on ? Ui.accent : Theme.soft;
+                clicked => { root.live-menu = ""; Ui.catalog-show-favorites(); }
+            }
+        }
         LiveDrop { text: "Source"; open: root.live-menu == "source"; clicked => { root.live-menu = root.live-menu == "source" ? "" : "source"; } }
         LiveDrop { text: Ui.category-picked == "" ? "Category" : Ui.category-picked; lit: Ui.category-picked != ""; open: root.live-menu == "category"; clicked => { root.live-menu = root.live-menu == "category" ? "" : "category"; } }
         LiveDrop { text: "Popular"; open: root.live-menu == "popular"; clicked => { root.live-menu = root.live-menu == "popular" ? "" : "popular"; } }
@@ -250,37 +282,41 @@ export component Header inherits Rectangle {
         animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
         visible: self.shown > 0.01;
 
-        PillButton {
-            height: 36px;
-            y: 2px;
-            text: Ui.view == 6 ? "Play folder" : (Ui.slideshow && !Ui.manual-mode ? "Use as slideshow" : "Open settings");
-            shape: Ui.view == 6 ? Icons.live : Icons.monitor;
-            tint: Theme.soft;
-            clicked => { Ui.apply-folder(); }
+        Group {
+            width: apply-row.preferred-width;
+            apply-row := HorizontalLayout {
+                padding: 2px;
+                padding-left: 4px;
+                padding-right: 4px;
+                HeaderIcon {
+                    label: Ui.view == 6 ? "Play this folder on the desktop" : (Ui.slideshow && !Ui.manual-mode ? "Use as slideshow" : "Open wallpaper settings");
+                    shape: Ui.view == 6 ? Icons.live : Icons.monitor;
+                    clicked => { Ui.apply-folder(); }
+                }
+                if Ui.view == 6: HeaderIcon {
+                    label: "Import videos";
+                    shape: Icons.plus;
+                    clicked => { Ui.import-videos(); }
+                }
+            }
         }
-        if Ui.view == 6: PillButton {
-            height: 36px;
-            y: 2px;
-            text: "Import videos";
-            shape: Icons.live;
-            tint: Theme.soft;
-            clicked => { Ui.import-videos(); }
-        }
-        PillButton {
-            height: 36px;
-            y: 2px;
-            text: "Move folder";
-            shape: Icons.folder;
-            tint: Theme.soft;
-            clicked => { Ui.change-folder(); }
-        }
-        PillButton {
-            height: 36px;
-            y: 2px;
-            text: "Open in " + Ui.files-app;
-            shape: Icons.external;
-            tint: Theme.soft;
-            clicked => { Ui.open-explorer(); }
+        Group {
+            width: place-row.preferred-width;
+            place-row := HorizontalLayout {
+                padding: 2px;
+                padding-left: 4px;
+                padding-right: 4px;
+                HeaderIcon {
+                    label: "Move folder";
+                    shape: Icons.folder;
+                    clicked => { Ui.change-folder(); }
+                }
+                HeaderIcon {
+                    label: "Open in " + Ui.files-app;
+                    shape: Icons.external;
+                    clicked => { Ui.open-explorer(); }
+                }
+            }
         }
     }
 

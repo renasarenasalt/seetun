@@ -150,6 +150,8 @@ export global Ui {
     // Library and Favorites
     in property <[FileTile]> files;
     in property <[Folder]> folders;
+    // The video folders of the Library, in their own section.
+    in property <[Folder]> live-folders;
     in property <string> title;
     in property <string> folder-path;
     in property <string> hint;
@@ -290,6 +292,8 @@ export global Ui {
 
     callback open-folder(int);
     callback new-folder();
+    callback open-live-folder(int);
+    callback new-live-folder();
     callback grid-width(length);
     callback preview-file(int);
     callback credit-file(int);

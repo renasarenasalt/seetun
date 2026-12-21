@@ -123,8 +123,7 @@ export component Sidebar inherits Rectangle {
             Rectangle { height: 6px; }
             NavItem { label: "Discover"; shape: Icons.discover; selected: Ui.view == 0; expanded: root.expanded; clicked => { Ui.go(0); } }
             NavItem { label: "Live Wallpapers"; shape: Icons.live; selected: Ui.view == 4; expanded: root.expanded; clicked => { Ui.go(4); } }
-            NavItem { label: "Library"; shape: Icons.folder; selected: Ui.view == 1; expanded: root.expanded; clicked => { Ui.go(1); } }
-            NavItem { label: "Library videos"; shape: Icons.live; selected: Ui.view == 6; expanded: root.expanded; clicked => { Ui.go(6); } }
+            NavItem { label: "Library"; shape: Icons.folder; selected: Ui.view == 1 || Ui.view == 6; expanded: root.expanded; clicked => { if (Ui.view != 1 && Ui.view != 6) { Ui.go(1); } } }
             NavItem { label: "Favorites"; shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }
 
 
@@ -156,6 +155,33 @@ export component Sidebar inherits Rectangle {
                             expanded: root.expanded;
                             removable: true;
                             clicked => { Ui.open-pin(name); }
+                            remove => { Ui.remove-pin(name); }
+                        }
+                    } }
+                    if Ui.view == 4: Section { VerticalLayout {
+                        Heading { text: "CATEGORIES"; expanded: root.expanded; }
+                        Rectangle { height: 6px; }
+                        for entry in [
+                            { label: "Anime", pick: "Anime", shape: Icons.anime },
+                            { label: "Games", pick: "Gaming", shape: Icons.games },
+                            { label: "Minimalist", pick: "Minimalist", shape: Icons.minimalist },
+                            { label: "All", pick: "", shape: Icons.all },
+                        ]: NavItem {
+                            label: entry.label;
+                            shape: entry.shape;
+                            selected: !Ui.catalog-favorites-on && (entry.pick == "" ? (Ui.category-picked == "" && Ui.query-shown == "") : Ui.category-picked == entry.pick);
+                            expanded: root.expanded;
+                            clicked => { Ui.catalog-category(entry.pick); }
+                        }
+                        if Ui.pins.length > 0: Heading { text: "PINNED"; expanded: root.expanded; }
+                        if Ui.pins.length > 0: Rectangle { height: 6px; }
+                        for name in Ui.pins: NavItem {
+                            label: name;
+                            shape: Icons.pin;
+                            selected: Ui.query-shown == name;
+                            expanded: root.expanded;
+                            removable: true;
+                            clicked => { Ui.catalog-search(name); }
                             remove => { Ui.remove-pin(name); }
                         }
                     } }
