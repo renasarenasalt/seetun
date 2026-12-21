@@ -71,8 +71,16 @@ fn folder_rows(root: Result<PathBuf>, videos: bool, open: Option<usize>) -> Vec<
         .enumerate()
         .map(|(i, name)| {
             let inside = root.join(&name);
-            let count = if videos { local::live_files(&inside).len() } else { local::images(&inside).len() };
-            Folder { count: count as i32, open: open == Some(i), name: name.into() }
+            let count = if videos {
+                local::live_files(&inside).len()
+            } else {
+                local::images(&inside).len()
+            };
+            Folder {
+                count: count as i32,
+                open: open == Some(i),
+                name: name.into(),
+            }
         })
         .collect()
 }
@@ -86,7 +94,7 @@ fn listing(window: &AppWindow, folder: &Path) -> Vec<String> {
     }
 }
 
-fn orders<'a>(prefs: &'a mut Prefs, live: bool) -> &'a mut BTreeMap<String, Vec<String>> {
+fn orders(prefs: &mut Prefs, live: bool) -> &mut BTreeMap<String, Vec<String>> {
     if live {
         &mut prefs.live_order
     } else {
@@ -383,26 +391,6 @@ pub(crate) fn import(app: &Arc<App>, window: &AppWindow, path: &Path) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn import_copies_into_the_selected_folder_and_ignores_other_types() {
-        let root = std::env::temp_dir().join(format!("seetun-live-import-{}", std::process::id()));
-        let source = root.join("incoming");
-        std::fs::create_dir_all(&source).unwrap();
-        std::fs::write(source.join("a.mp4"), b"x").unwrap();
-        std::fs::write(source.join("note.txt"), b"x").unwrap();
-        let folder = root.join("Live").join(DOWNLOADS);
-        let copied = local::transfer(&source.join("a.mp4"), &folder, false).unwrap();
-        assert!(copied.exists() && source.join("a.mp4").exists());
-        assert!(!local::is_live(&source.join("note.txt")));
-        assert_eq!(local::live_files(&folder), vec!["a.mp4".to_string()]);
-        std::fs::remove_dir_all(&root).unwrap();
-    }
-}
-
 /// Copies a video or animation into the open folder of My Live, leaving the original alone.
 fn import_live(app: &Arc<App>, window: &AppWindow, path: &Path) {
     let copied = app.config.lock().unwrap().live_dir().and_then(|root| {
@@ -621,7 +609,11 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         };
         let name = name_of(&path);
         let is_live = live(window);
-        let deleted = if is_live { local::delete(&path) } else { delete_everywhere(app, &path, &name) };
+        let deleted = if is_live {
+            local::delete(&path)
+        } else {
+            delete_everywhere(app, &path, &name)
+        };
         match deleted {
             Ok(()) => {
                 pictures::forget(&path.display().to_string());
@@ -713,7 +705,11 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
                     }
                 }
                 app.remember(window, |prefs| {
-                    let ratings = if is_live { &mut prefs.live_ratings } else { &mut prefs.ratings };
+                    let ratings = if is_live {
+                        &mut prefs.live_ratings
+                    } else {
+                        &mut prefs.ratings
+                    };
                     if let Some(stars) = ratings.remove(&old) {
                         ratings.insert(new.clone(), stars);
                     }
@@ -825,4 +821,24 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             let _ = open::that_detached(folder);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn import_copies_into_the_selected_folder_and_ignores_other_types() {
+        let root = std::env::temp_dir().join(format!("seetun-live-import-{}", std::process::id()));
+        let source = root.join("incoming");
+        std::fs::create_dir_all(&source).unwrap();
+        std::fs::write(source.join("a.mp4"), b"x").unwrap();
+        std::fs::write(source.join("note.txt"), b"x").unwrap();
+        let folder = root.join("Live").join(DOWNLOADS);
+        let copied = local::transfer(&source.join("a.mp4"), &folder, false).unwrap();
+        assert!(copied.exists() && source.join("a.mp4").exists());
+        assert!(!local::is_live(&source.join("note.txt")));
+        assert_eq!(local::live_files(&folder), vec!["a.mp4".to_string()]);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 }

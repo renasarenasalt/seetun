@@ -35,7 +35,10 @@ pub fn search(source: &Source, http: &Http, query: &Query) -> Result<Vec<Wallpap
     };
     let posts: Vec<Value> =
         serde_json::from_slice(&body).with_context(|| format!("{} did not answer with JSON", source.name))?;
-    Ok(posts.iter().filter_map(|post| parse_post(post, source, query.min_height)).collect())
+    Ok(posts
+        .iter()
+        .filter_map(|post| parse_post(post, source, query.min_height))
+        .collect())
 }
 
 /// The scheme and host of an address: `https://example.com`.
@@ -100,7 +103,13 @@ pub fn media_of(content: &str, origin: &str) -> Media {
     let mut video = None;
     // Every address in the attributes that hold files.
     let mut pictures: Vec<(String, Option<(u32, u32)>)> = Vec::new();
-    for attribute in ["src=\"", "data-src=\"", "href=\"", "data-orig-file=\"", "data-large-file=\""] {
+    for attribute in [
+        "src=\"",
+        "data-src=\"",
+        "href=\"",
+        "data-orig-file=\"",
+        "data-large-file=\"",
+    ] {
         for part in content.split(attribute).skip(1) {
             let Some(end) = part.find('"') else { continue };
             let url = absolute(&part[..end].replace("&amp;", "&"), origin);
@@ -153,7 +162,9 @@ fn absolute(url: &str, origin: &str) -> Option<String> {
 /// The lowercase file type of an address, without the query.
 fn extension_of(url: &str) -> String {
     let path = url.split(['?', '#']).next().unwrap_or("");
-    path.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default()
+    path.rsplit_once('.')
+        .map(|(_, e)| e.to_ascii_lowercase())
+        .unwrap_or_default()
 }
 
 /// WordPress names its copies `picture-300x200.jpg`: gives (300, 200).
@@ -172,18 +183,24 @@ pub fn robots_allows(robots: &str, path: &str) -> bool {
     let mut last_was_agent = false;
     for line in robots.lines() {
         let line = line.split('#').next().unwrap_or("").trim();
-        let Some((name, value)) = line.split_once(':') else { continue };
+        let Some((name, value)) = line.split_once(':') else {
+            continue;
+        };
         let (name, value) = (name.trim().to_ascii_lowercase(), value.trim());
         match name.as_str() {
             "user-agent" => {
                 // Several agents can share the lines that follow.
-                in_group = if last_was_agent { in_group || value == "*" } else { value == "*" };
+                in_group = if last_was_agent {
+                    in_group || value == "*"
+                } else {
+                    value == "*"
+                };
                 last_was_agent = true;
                 continue;
             }
             "allow" | "disallow" if in_group && !value.is_empty() => {
                 let allow = name == "allow";
-                if path.starts_with(value) && best.map_or(true, |(len, _)| value.len() >= len) {
+                if path.starts_with(value) && best.is_none_or(|(len, _)| value.len() >= len) {
                     best = Some((value.len(), allow));
                 }
             }
@@ -191,7 +208,7 @@ pub fn robots_allows(robots: &str, path: &str) -> bool {
         }
         last_was_agent = false;
     }
-    best.map_or(true, |(_, allow)| allow)
+    best.is_none_or(|(_, allow)| allow)
 }
 
 /// Checks that an answer is a list of posts and returns them.
@@ -215,7 +232,10 @@ mod tests {
     #[test]
     fn finds_the_video_and_the_original_picture() {
         let media = media_of(POST, "https://site.test");
-        assert_eq!(media.video.as_deref(), Some("https://site.test/wp-content/uploads/a.mp4?x=1&y=2"));
+        assert_eq!(
+            media.video.as_deref(),
+            Some("https://site.test/wp-content/uploads/a.mp4?x=1&y=2")
+        );
         let picture = media.picture.unwrap();
         assert_eq!(picture.full, "https://site.test/wp-content/uploads/a.jpg");
         assert_eq!(picture.preview, "https://site.test/wp-content/uploads/a-768x512.jpg");
@@ -223,7 +243,10 @@ mod tests {
 
     #[test]
     fn a_post_without_files_gives_nothing() {
-        let media = media_of("<p>Just words, and a <a href=\"/about\">link</a></p>", "https://site.test");
+        let media = media_of(
+            "<p>Just words, and a <a href=\"/about\">link</a></p>",
+            "https://site.test",
+        );
         assert_eq!(media, Media::default());
     }
 

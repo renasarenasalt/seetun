@@ -33,7 +33,10 @@ pub fn search(source: &Source, http: &Http, query: &Query) -> Result<Vec<Wallpap
             }
         }
     }
-    Ok(posts.iter().filter_map(|post| parse_post(post, source, query.min_height)).collect())
+    Ok(posts
+        .iter()
+        .filter_map(|post| parse_post(post, source, query.min_height))
+        .collect())
 }
 
 /// One page of posts for `text` (all posts when empty); empty past the last page.
@@ -93,7 +96,9 @@ fn between<'a>(text: &'a str, start: &str, end: char) -> Option<&'a str> {
 fn download_links(content: &str) -> Vec<(u32, u32, String)> {
     let mut out = Vec::new();
     for chunk in content.split("wpz-sc-box").skip(1) {
-        let Some(link) = between(chunk, "href=\"", '"') else { continue };
+        let Some(link) = between(chunk, "href=\"", '"') else {
+            continue;
+        };
         if !link.starts_with(&format!("{SITE}/download/")) {
             continue;
         }
@@ -130,7 +135,11 @@ fn pick(sizes: &[(u32, u32, String)], min_height: u32) -> Option<(u32, u32, Stri
     let chosen = if min_height > 0 {
         sizes.iter().filter(|s| s.1 >= min_height).min_by_key(|s| s.1)
     } else {
-        sizes.iter().filter(|s| s.1 <= 2160).max_by_key(|s| s.1).or_else(|| sizes.iter().min_by_key(|s| s.1))
+        sizes
+            .iter()
+            .filter(|s| s.1 <= 2160)
+            .max_by_key(|s| s.1)
+            .or_else(|| sizes.iter().min_by_key(|s| s.1))
     };
     chosen.cloned()
 }
@@ -159,7 +168,10 @@ mod tests {
         let heights: Vec<u32> = sizes.iter().map(|s| s.1).collect();
         assert_eq!(heights, vec![1080, 2160, 4320]);
         assert_eq!(sizes[1].0, 3840);
-        assert_eq!(size_in("Download QHD UltraWide 3440&#215;1440 wallpaper"), Some((3440, 1440)));
+        assert_eq!(
+            size_in("Download QHD UltraWide 3440&#215;1440 wallpaper"),
+            Some((3440, 1440))
+        );
         assert_eq!(size_in("no size here"), None);
     }
 
@@ -186,12 +198,34 @@ mod tests {
         let http = Http::default();
         let source = source();
         for text in ["naruto", "genshin", "chainsawman", ""] {
-            let query = Query { text: text.into(), min_height: 2160, ..Query::default() };
-            let one = search(&source, &http, &Query { page: 1, ..query.clone() }).unwrap();
-            let two = search(&source, &http, &Query { page: 2, ..query.clone() }).unwrap();
+            let query = Query {
+                text: text.into(),
+                min_height: 2160,
+                ..Query::default()
+            };
+            let one = search(
+                &source,
+                &http,
+                &Query {
+                    page: 1,
+                    ..query.clone()
+                },
+            )
+            .unwrap();
+            let two = search(
+                &source,
+                &http,
+                &Query {
+                    page: 2,
+                    ..query.clone()
+                },
+            )
+            .unwrap();
             println!("{text:?}: page1={} page2={}", one.len(), two.len());
             assert!(!one.is_empty(), "no results for {text:?}");
-            assert!(one.iter().all(|w| w.height >= 2160 && w.video_url.contains("/download/")));
+            assert!(one
+                .iter()
+                .all(|w| w.height >= 2160 && w.video_url.contains("/download/")));
         }
     }
 }

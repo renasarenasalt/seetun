@@ -12,13 +12,17 @@ macro_rules! tr {
         $crate::i18n::tr($text)
     };
     ($text:expr, $($arg:expr),+ $(,)?) => {
-        $crate::i18n::fill($crate::i18n::tr($text), &[$($arg.to_string()),+])
+        $crate::i18n::fill($crate::i18n::tr($text), &[$(&$arg as &dyn std::fmt::Display),+])
     };
 }
 
 /// The language to use: the saved choice, or the one of the system.
 pub fn resolve(saved: &str) -> &'static str {
-    let wanted = if saved.is_empty() { sys_locale::get_locale().unwrap_or_default() } else { saved.to_string() };
+    let wanted = if saved.is_empty() {
+        sys_locale::get_locale().unwrap_or_default()
+    } else {
+        saved.to_string()
+    };
     if wanted.to_lowercase().starts_with("es") {
         "es"
     } else {
@@ -45,13 +49,15 @@ pub fn tr(text: &str) -> String {
 }
 
 /// Replaces each `{}` with the next argument.
-pub fn fill(text: String, args: &[String]) -> String {
+pub fn fill(text: String, args: &[&dyn std::fmt::Display]) -> String {
     let mut out = String::with_capacity(text.len() + 16);
     let mut args = args.iter();
     let mut rest = text.as_str();
     while let Some(at) = rest.find("{}") {
         out.push_str(&rest[..at]);
-        out.push_str(args.next().map(String::as_str).unwrap_or(""));
+        if let Some(arg) = args.next() {
+            out.push_str(&arg.to_string());
+        }
         rest = &rest[at + 2..];
     }
     out.push_str(rest);
@@ -131,7 +137,7 @@ mod tests {
 
     #[test]
     fn fills_in_order() {
-        assert_eq!(fill("a {} b {}".into(), &["1".into(), "2".into()]), "a 1 b 2");
+        assert_eq!(fill("a {} b {}".into(), &[&1, &"2"]), "a 1 b 2");
         assert_eq!(fill("no holes".into(), &[]), "no holes");
     }
 

@@ -4,12 +4,13 @@ use std::path::Path;
 
 use anyhow::{bail, Context, Result};
 use windows::core::{HSTRING, PCWSTR};
-use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::Media::MediaFoundation::{
-    IMFAttributes, IMFSourceReader, MFCreateAttributes, MFCreateMediaType, MFCreateSourceReaderFromURL, MFMediaType_Video,
-    MFShutdown, MFStartup, MFVideoFormat_RGB32, MFSTARTUP_FULL, MF_MT_DEFAULT_STRIDE, MF_MT_FRAME_SIZE,
-    MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE, MF_PD_DURATION, MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING, MF_VERSION,
+    IMFAttributes, IMFSourceReader, MFCreateAttributes, MFCreateMediaType, MFCreateSourceReaderFromURL,
+    MFMediaType_Video, MFShutdown, MFStartup, MFVideoFormat_RGB32, MFSTARTUP_FULL, MF_MT_DEFAULT_STRIDE,
+    MF_MT_FRAME_SIZE, MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE, MF_PD_DURATION, MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING,
+    MF_VERSION,
 };
+use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 
 use crate::VideoInfo;
@@ -58,7 +59,9 @@ fn open(path: &Path) -> Result<IMFSourceReader> {
 
 fn size_of(reader: &IMFSourceReader) -> Result<(u32, u32)> {
     unsafe {
-        let native = reader.GetNativeMediaType(FIRST_VIDEO_STREAM, 0).context("the file has no video")?;
+        let native = reader
+            .GetNativeMediaType(FIRST_VIDEO_STREAM, 0)
+            .context("the file has no video")?;
         let packed = native.GetUINT64(&MF_MT_FRAME_SIZE)?;
         Ok(((packed >> 32) as u32, (packed & 0xFFFF_FFFF) as u32))
     }
@@ -142,7 +145,7 @@ fn bgrx_to_rgba(bytes: &[u8], width: u32, height: u32, stride: i32) -> Result<im
     for y in 0..height as usize {
         let source = if stride < 0 { height as usize - 1 - y } else { y };
         let line = &bytes[source * row..source * row + (width * 4) as usize];
-        for pixel in line.chunks_exact(4) {
+        for pixel in line.as_chunks::<4>().0 {
             rgba.extend_from_slice(&[pixel[2], pixel[1], pixel[0], 255]);
         }
     }

@@ -28,11 +28,15 @@ pub fn search(source: &Source, http: &Http, query: &Query) -> Result<Vec<Wallpap
 
 fn fetch_page(http: &Http, text: &str, page: u32) -> Result<Vec<u8>> {
     if text.is_empty() {
-        let url = if page == 1 { format!("{SITE}/tag:anime/") } else { format!("{SITE}/tag:anime/{page}/") };
+        let url = if page == 1 {
+            format!("{SITE}/tag:anime/")
+        } else {
+            format!("{SITE}/tag:anime/{page}/")
+        };
         return http.get(&url, &[]);
     }
     let q = ("q".to_string(), text.to_string());
-    let first = http.get(&format!("{SITE}/search"), &[q.clone()])?;
+    let first = http.get(&format!("{SITE}/search"), std::slice::from_ref(&q))?;
     if page == 1 {
         return Ok(first);
     }
@@ -63,23 +67,35 @@ pub fn parse_items(html: &str, source: &Source) -> Vec<Wallpaper> {
     let mut out = Vec::new();
     for chunk in html.split("<a title=\"").skip(1) {
         let Some(title_end) = chunk.find('"') else { continue };
-        let Some(slug) = between(chunk, "href=/", &[' ', '>']) else { continue };
-        let Some(media) = between(chunk, "src=/i/c/364x205/media/", &[' ', '>']) else { continue };
+        let Some(slug) = between(chunk, "href=/", &[' ', '>']) else {
+            continue;
+        };
+        let Some(media) = between(chunk, "src=/i/c/364x205/media/", &[' ', '>']) else {
+            continue;
+        };
         // The first item is the link, so the slug must be a plain word with dashes.
         if slug.is_empty() || !slug.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
             continue;
         }
-        let Some((id, name)) = media.split_once('/') else { continue };
+        let Some((id, name)) = media.split_once('/') else {
+            continue;
+        };
         if id.is_empty() || !id.chars().all(|c| c.is_ascii_digit()) {
             continue;
         }
-        let label = between(chunk, "<span class=frm>", &['<']).unwrap_or("").trim().to_ascii_uppercase();
+        let label = between(chunk, "<span class=frm>", &['<'])
+            .unwrap_or("")
+            .trim()
+            .to_ascii_uppercase();
         let four_k = label.contains("4K");
         // The picture is named "slug.3840x2160.jpg"; the HD file is 1920x1080.
         let (width, height) = if four_k {
-            name.rsplit('.').nth(1).and_then(|d| d.split_once('x')).map_or((3840, 2160), |(w, h)| {
-                (w.parse().unwrap_or(3840), h.parse().unwrap_or(2160))
-            })
+            name.rsplit('.')
+                .nth(1)
+                .and_then(|d| d.split_once('x'))
+                .map_or((3840, 2160), |(w, h)| {
+                    (w.parse().unwrap_or(3840), h.parse().unwrap_or(2160))
+                })
         } else {
             (1920, 1080)
         };
@@ -136,12 +152,33 @@ mod tests {
         let http = Http::default();
         let source = source();
         for text in ["anime", "scenery", ""] {
-            let one = search(&source, &http, &Query { text: text.into(), page: 1, ..Query::default() }).unwrap();
-            let two = search(&source, &http, &Query { text: text.into(), page: 2, ..Query::default() }).unwrap();
+            let one = search(
+                &source,
+                &http,
+                &Query {
+                    text: text.into(),
+                    page: 1,
+                    ..Query::default()
+                },
+            )
+            .unwrap();
+            let two = search(
+                &source,
+                &http,
+                &Query {
+                    text: text.into(),
+                    page: 2,
+                    ..Query::default()
+                },
+            )
+            .unwrap();
             println!("{text:?}: page1={} page2={}", one.len(), two.len());
             assert!(!one.is_empty(), "no results for {text:?}");
             // The app drops repeats, so a few shared items between pages are fine.
-            assert!(two.iter().any(|x| one.iter().all(|w| w.id != x.id)), "page 2 is the same as page 1");
+            assert!(
+                two.iter().any(|x| one.iter().all(|w| w.id != x.id)),
+                "page 2 is the same as page 1"
+            );
         }
     }
 

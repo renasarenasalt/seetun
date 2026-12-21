@@ -9,6 +9,23 @@ Copy [`plugins/example.toml`](../plugins/example.toml) into the `plugins` folder
 Before you start, read the site's terms. Only write plugins for sites that allow
 applications to search and download their images.
 
+## Adding a source from a link
+
+In Settings, Sources, paste an address and press Add. Two kinds work:
+
+- A link to a plugin file (`.toml`, https only, 64 KB at most). A GitHub `blob`
+  link is turned into the raw file. Seetun checks the file like any other plugin
+  before it installs it.
+- The address of a WordPress site (its root, such as `https://example.com`).
+  Seetun checks the site's `robots.txt`, and only if it allows `/wp-json/` reads
+  the public feed of posts (`/wp-json/wp/v2/posts`) for images (jpg, png, webp)
+  or videos (mp4, webm) that are linked directly in the posts. It then writes a
+  plugin with `parser = "wordpress"` for you. A site whose files sit behind
+  buttons or scripts is refused with an explanation, and sites in a subfolder
+  are not supported.
+
+Only add sites whose terms allow downloading.
+
 ## Fields
 
 | Field | Required | Meaning |

@@ -183,7 +183,9 @@ pub(crate) fn follow_color(app: &App, window: &AppWindow, selected: Option<&str>
     let plain = chosen.unwrap_or(Color::from_rgb_u8(240, 238, 233));
     let synced = app.prefs.lock().unwrap().sync_color;
     let followed = synced.then(|| selected.and_then(pictures::cached)).flatten();
-    let accent = followed.as_ref().map_or(plain, |p| p.color.mix(&Color::from_rgb_u8(255, 255, 255), 0.55));
+    let accent = followed
+        .as_ref()
+        .map_or(plain, |p| p.color.mix(&Color::from_rgb_u8(255, 255, 255), 0.55));
     // A plain accent follows the theme; one that is chosen or taken from the wallpaper does not.
     ui.set_accent_custom(chosen.is_some() || followed.is_some());
     ui.set_accent_base(accent);
@@ -231,7 +233,10 @@ pub(crate) fn install_plugin(app: &Arc<App>, window: &AppWindow, file: &std::pat
         Ok(source) => {
             let (all, _) = seetun_core::source::load_all(&plugin_dir);
             *app.sources.lock().unwrap() = Arc::new(all);
-            say(window, tr!("Plugin installed: {}. Turn it on in Settings, Sources", source.name));
+            say(
+                window,
+                tr!("Plugin installed: {}. Turn it on in Settings, Sources", source.name),
+            );
             show_sources(app, window);
         }
         Err(error) => say(window, format!("{error:#}")),
@@ -472,7 +477,9 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     }
     ui.set_version(env!("CARGO_PKG_VERSION").into());
     ui.set_glass_level(app.prefs.lock().unwrap().glass.min(2) as i32);
-    window.global::<crate::Theme>().set_appearance(app.prefs.lock().unwrap().appearance.clamp(0, 2));
+    window
+        .global::<crate::Theme>()
+        .set_appearance(app.prefs.lock().unwrap().appearance.clamp(0, 2));
     let language = crate::i18n::resolve(&app.prefs.lock().unwrap().language);
     let _ = crate::i18n::use_language(language);
     ui.set_language(language.into());
@@ -775,7 +782,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         let note = if bytes == 0 {
             tr!("It has no downloads on this computer.")
         } else {
-            tr!("{} MB of downloads came from it.", (bytes + 999_999) / 1_000_000)
+            tr!("{} MB of downloads came from it.", bytes.div_ceil(1_000_000))
         };
         let ui = window.global::<Ui>();
         ui.set_removing_note(note.into());
@@ -802,7 +809,14 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         }
         let (all, _) = seetun_core::source::load_all(&plugin_dir);
         *app.sources.lock().unwrap() = Arc::new(all);
-        say(window, if delete { tr!("Plugin removed with {} downloads", removed) } else { tr!("Plugin removed. Its downloads were kept") });
+        say(
+            window,
+            if delete {
+                tr!("Plugin removed with {} downloads", removed)
+            } else {
+                tr!("Plugin removed. Its downloads were kept")
+            },
+        );
         show_sources(app, window);
         discover::restart(app, window);
     });
@@ -829,7 +843,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             return say(window, tr!("Enter a full address that starts with https://"));
         }
         if refused {
-            return say(window, tr!("That site doesn't allow apps. Open it in your browser and drag the file in."));
+            return say(
+                window,
+                tr!("That site doesn't allow apps. Open it in your browser and drag the file in."),
+            );
         }
         say(window, tr!("Looking at that address..."));
         // A plugin file, or a WordPress site, becomes a source; anything else is explained.
@@ -839,13 +856,16 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             let _ = weak.upgrade_in_event_loop(move |window| {
                 let known: Vec<String> = app.sources().iter().map(|s| s.id.clone()).collect();
                 let plugin_dir = app.config_dir.join("plugins");
-                let installed = found
-                    .and_then(|text| seetun_core::source::install_plugin_text(&plugin_dir, text, &known));
+                let installed =
+                    found.and_then(|text| seetun_core::source::install_plugin_text(&plugin_dir, text, &known));
                 match installed {
                     Ok(source) => {
                         let (all, _) = seetun_core::source::load_all(&plugin_dir);
                         *app.sources.lock().unwrap() = Arc::new(all);
-                        say(&window, tr!("Added {}. It is on: search to see what it has", source.name));
+                        say(
+                            &window,
+                            tr!("Added {}. It is on: search to see what it has", source.name),
+                        );
                         show_sources(&app, &window);
                     }
                     Err(error) => say(&window, format!("{error:#}")),
@@ -871,7 +891,9 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_clear_cache, |app, window| {
         match std::fs::remove_dir_all(&app.cache_dir) {
             Ok(()) => say(window, tr!("Cache cleared")),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => say(window, tr!("The cache is already empty")),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                say(window, tr!("The cache is already empty"))
+            }
             Err(error) => say(window, error.to_string()),
         }
     });

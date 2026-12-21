@@ -12,21 +12,44 @@ use serde::{Deserialize, Serialize};
 /// Name of the pipe that `seetun-live` listens on.
 pub const PIPE_NAME: &str = r"\\.\pipe\seetun-live";
 
+/// Where `seetun-live` listens on Linux: a Unix socket in the runtime folder of the user.
+pub fn socket_path() -> PathBuf {
+    match std::env::var_os("XDG_RUNTIME_DIR") {
+        Some(dir) if !dir.is_empty() => PathBuf::from(dir).join("seetun-live.sock"),
+        _ => PathBuf::from(format!(
+            "/tmp/seetun-live-{}.sock",
+            std::env::var("USER").unwrap_or_default()
+        )),
+    }
+}
+
 /// What Seetun (or the tray menu) asks the player to do.
 /// `monitor` is a monitor id; `None` means every monitor.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Request {
     Status,
-    Apply { monitor: Option<String>, file: PathBuf },
-    ApplyPlaylist { monitor: Option<String>, playlist: Playlist },
+    Apply {
+        monitor: Option<String>,
+        file: PathBuf,
+    },
+    ApplyPlaylist {
+        monitor: Option<String>,
+        playlist: Playlist,
+    },
     Pause,
     Resume,
     Next,
-    SetFps { fps: u32 },
-    Clear { monitor: Option<String> },
+    SetFps {
+        fps: u32,
+    },
+    Clear {
+        monitor: Option<String>,
+    },
     /// Plays a file in a small window on top, to see it before using it. Replaces any other preview.
-    Preview { file: PathBuf },
+    Preview {
+        file: PathBuf,
+    },
     ClosePreview,
     Quit,
 }

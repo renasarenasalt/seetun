@@ -31,12 +31,19 @@ Linux)
     curl -fsSL "$release/seetun-linux-x86_64" -o "$tmp/seetun"
     curl -fsSL "$release/seetun-linux-x86_64.sha256" -o "$tmp/seetun.sha256"
     verify "$tmp/seetun"
+    # The live wallpaper player (experimental). Seetun works without it.
+    if curl -fsSL "$release/seetun-live-linux-x86_64" -o "$tmp/seetun-live" && curl -fsSL "$release/seetun-live-linux-x86_64.sha256" -o "$tmp/seetun-live.sha256"; then
+        verify "$tmp/seetun-live"
+    else
+        rm -f "$tmp/seetun-live"
+    fi
     curl -fsSL "$release/seetun-icon.png" -o "$tmp/seetun.png" || true
 
     bin="${HOME}/.local/bin"
     data="${XDG_DATA_HOME:-$HOME/.local/share}"
     mkdir -p "$bin" "$data/applications" "$data/icons/hicolor/512x512/apps"
     install -m 755 "$tmp/seetun" "$bin/seetun"
+    [ -s "$tmp/seetun-live" ] && install -m 755 "$tmp/seetun-live" "$bin/seetun-live"
     [ -s "$tmp/seetun.png" ] && install -m 644 "$tmp/seetun.png" "$data/icons/hicolor/512x512/apps/seetun.png"
     cat > "$data/applications/seetun.desktop" <<DESKTOP
 [Desktop Entry]

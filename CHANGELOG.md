@@ -2,21 +2,18 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
-## Unreleased
-- Live wallpapers: MP4, WebM and GIF videos play behind the desktop icons, on one or every monitor, through a small background player (`seetun-live`) with a tray icon.
-- New Display screen: what each monitor shows, switch between static and live, pause, resume, 30 or 60 FPS.
-- New My Live screen: your videos in folders, with order, stars, drag and drop, and a slideshow of a folder.
-- New Live Wallpapers screen: search anime and game loops from Danbooru (safe rating, landscape videos) with quick topic buttons, plus Wikimedia Commons, NASA and Pixabay (with your key) if you turn them on in Settings. Filter by size, preview, download and apply.
-- Preview: play any live wallpaper in a small window before you use it, from the catalog or My Live (double click or the eye button).
-- The screen that wallpapers go to is chosen on the Display screen, and the buttons at the top right of Library, Favorites and My Live now have names.
-- My Live: set how often the slideshow changes and whether it shuffles, on the Display screen.
-- The player pauses by itself on a locked screen, a full screen app, a maximized window over it, or battery, and frees its memory while paused.
-- A minimized Seetun stops loading and gives its memory back.
-- New provider MotionBgs: fan-made anime, game and nature live wallpapers in 4K and HD, with credit and a link to each page. Wallsflow is listed as a recommendation (it does not allow apps to fetch from it).
-- Seetun now ships only Wallhaven (images) and MotionBgs (live). Danbooru, Wikimedia Commons, NASA and Pixabay were removed; they still work as plugins.
-- New source: LiveWallpapers4Free (public API, 4K and ultrawide MP4 files, with credit). WallpaperWaifu is not integrated: its download link is hidden behind a script.
-- Live Wallpapers filters are dropdowns; Display sits next to Settings; the Settings plugin list no longer shows false remove prompts.
-- Video providers are plugins like the image ones; see docs/PROVIDERS.md.
+## 1.0.0 - 2026-12-21
+- Seetun 1.0. Live wallpapers: MP4 and WebM videos play behind the desktop icons, on one or every monitor, with a small background player (`seetun-live`) and a tray icon on Windows.
+- New Live Wallpapers screen, with the same look as Discover: categories (Anime, Gaming, Minimalist, All), pinned searches, and drop-down menus at the top for source, category, popularity, size and more places. 4K is the default size.
+- Sources for live wallpapers: MotionBgs and LiveWallpapers4Free, both with credit and a link to each page. They are plugins like the image ones; see docs/PROVIDERS.md.
+- Library: one screen with two sections, IMAGES and VIDEOS, each with its own folders. Drag to order, stars, drag and drop between folders, import videos, and use a folder as a slideshow or a playlist.
+- Display screen: what each monitor shows, static or live, pause, resume, 30 or 60 FPS, playlists per monitor and a slideshow of your videos.
+- Preview any live wallpaper in a small window before you use it. The player pauses by itself on a locked screen, a full screen app, a maximized window over it, or battery.
+- Settings, Sources: paste the link of a plugin file (.toml) or of a WordPress site and Seetun adds it. For a site, it reads the public feed only when the site's robots.txt allows it.
+- New light theme, and an automatic one that follows the system, in Settings, Appearance. The dark theme looks as before.
+- New language switch, English or Spanish, in Settings, Appearance. It follows the language of the system until you choose.
+- Linux: live wallpapers through `mpvpaper` (Wayland) or `mpv` (X11), experimental and not tested on every desktop. macOS: everything except live wallpapers; the player does not exist there yet.
+- Search finds more on LiveWallpapers4Free: a long word that finds nothing is shortened (for example "chainsawman").
 
 ## 0.4.1 - 2026-12-19
 - macOS: the window uses Liquid Glass (Clear, Balanced or Frosted, in Settings, Appearance).

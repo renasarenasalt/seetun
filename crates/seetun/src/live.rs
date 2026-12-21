@@ -1,6 +1,7 @@
 //! Talks to `seetun-live`, the resident process that plays live wallpapers.
 //! One JSON line goes in and one comes out through a named pipe.
 
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_imports))]
 use std::io::{BufRead, BufReader, Write};
 use std::time::{Duration, Instant};
 
@@ -26,19 +27,45 @@ fn exchange(request: &Request) -> Result<Response> {
     writer.write_all(live::encode(request).as_bytes())?;
     writer.flush()?;
     let mut line = String::new();
-    BufReader::new(&pipe).read_line(&mut line).context("seetun-live did not answer")?;
+    BufReader::new(&pipe)
+        .read_line(&mut line)
+        .context("seetun-live did not answer")?;
     live::decode_response(&line)
 }
 
-#[cfg(not(windows))]
+/// Linux: the player listens on a Unix socket.
+#[cfg(target_os = "linux")]
+fn exchange(request: &Request) -> Result<Response> {
+    let stream = std::os::unix::net::UnixStream::connect(live::socket_path()).map_err(|_| missing())?;
+    stream.set_read_timeout(Some(Duration::from_secs(5)))?;
+    let mut writer = &stream;
+    writer.write_all(live::encode(request).as_bytes())?;
+    writer.flush()?;
+    let mut line = String::new();
+    BufReader::new(&stream)
+        .read_line(&mut line)
+        .context("seetun-live did not answer")?;
+    live::decode_response(&line)
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 fn exchange(_request: &Request) -> Result<Response> {
-    Err(missing())
+    Err(unsupported())
+}
+
+#[cfg_attr(any(windows, target_os = "linux"), allow(dead_code))]
+fn unsupported() -> anyhow::Error {
+    anyhow!("Live wallpapers (seetun-live) are only available on Windows and Linux so far")
 }
 
 /// Starts `seetun-live --headless` from the folder of this program.
 fn start() -> Result<()> {
     let exe = std::env::current_exe()?;
-    let name = if cfg!(windows) { "seetun-live.exe" } else { "seetun-live" };
+    let name = if cfg!(windows) {
+        "seetun-live.exe"
+    } else {
+        "seetun-live"
+    };
     let service = exe.with_file_name(name);
     if !service.exists() {
         bail!("seetun-live was not found next to Seetun ({})", service.display());
@@ -51,12 +78,19 @@ fn start() -> Result<()> {
         // No console window, and not tied to this process.
         command.creation_flags(0x0800_0000 | 0x0000_0008);
     }
+    command
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
     command.spawn().context("seetun-live could not be started")?;
     Ok(())
 }
 
 /// Sends a request, starting the service first when it is not running.
 pub fn send(request: &Request) -> Result<Response> {
+    if cfg!(not(any(windows, target_os = "linux"))) {
+        return Err(unsupported());
+    }
     match exchange(request) {
         Ok(response) => return unwrap(response),
         Err(_) => start()?,
@@ -112,7 +146,10 @@ mod tests {
 
     #[test]
     fn service_errors_become_errors() {
-        let error = unwrap(Response::Error { message: "Windows cannot play this video".into() }).unwrap_err();
+        let error = unwrap(Response::Error {
+            message: "Windows cannot play this video".into(),
+        })
+        .unwrap_err();
         assert!(error.to_string().contains("cannot play"));
     }
 }

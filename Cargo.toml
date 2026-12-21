@@ -6,7 +6,7 @@ members = ["crates/seetun-core", "crates/seetun", "crates/seetun-live", "crates/
 resolver = "2"
 
 [workspace.package]
-version = "0.4.1"
+version = "1.0.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/renasarenasalt/seetun"

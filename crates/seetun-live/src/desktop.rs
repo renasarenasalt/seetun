@@ -4,9 +4,7 @@
 use anyhow::{bail, Context, Result};
 use windows::core::{w, BOOL, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{
-    ScreenToClient,
-};
+use windows::Win32::Graphics::Gdi::ScreenToClient;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, EnumWindows, FindWindowExW, FindWindowW, RegisterClassW, SendMessageTimeoutW,
@@ -78,7 +76,7 @@ pub fn take_preview_closed() -> bool {
 /// A normal window, `width` by `height` inside, in front of everything, for previews.
 pub fn preview_window(width: i32, height: i32) -> Result<HWND> {
     use windows::Win32::UI::WindowsAndMessaging::{
-        AdjustWindowRect, ShowWindow, SetForegroundWindow, CW_USEDEFAULT, SW_SHOW, WS_CAPTION, WS_EX_TOPMOST,
+        AdjustWindowRect, SetForegroundWindow, ShowWindow, CW_USEDEFAULT, SW_SHOW, WS_CAPTION, WS_EX_TOPMOST,
         WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
     };
     unsafe {
@@ -91,7 +89,12 @@ pub fn preview_window(width: i32, height: i32) -> Result<HWND> {
             ..Default::default()
         });
         let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-        let mut frame = RECT { left: 0, top: 0, right: width, bottom: height };
+        let mut frame = RECT {
+            left: 0,
+            top: 0,
+            right: width,
+            bottom: height,
+        };
         AdjustWindowRect(&mut frame, style, false)?;
         PREVIEW_CLOSED.store(false, std::sync::atomic::Ordering::SeqCst);
         let window = CreateWindowExW(

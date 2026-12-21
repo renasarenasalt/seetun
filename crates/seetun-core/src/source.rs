@@ -326,7 +326,9 @@ impl Source {
                     },
                     kind: self.kind,
                     video_url: from(&fields.video, &fields.video_template),
-                    duration_secs: optional(&fields.duration).parse::<f64>().map_or(0, |s| s.max(0.0) as u32),
+                    duration_secs: optional(&fields.duration)
+                        .parse::<f64>()
+                        .map_or(0, |s| s.max(0.0) as u32),
                     size_bytes: optional(&fields.size).parse().unwrap_or(0),
                 };
                 let video_ok = self.kind == MediaKind::Image
@@ -448,7 +450,7 @@ pub fn install_plugin(plugin_dir: &Path, file: &Path, known: &[String]) -> Resul
 /// Like `install_plugin`, for a plugin whose text is already in memory.
 pub fn install_plugin_text(plugin_dir: &Path, text: String, known: &[String]) -> Result<Source> {
     let source = Source::parse(&text)?;
-    if known.iter().any(|id| *id == source.id) {
+    if known.contains(&source.id) {
         bail!("a source called \"{}\" is already installed", source.id);
     }
     std::fs::create_dir_all(plugin_dir)?;

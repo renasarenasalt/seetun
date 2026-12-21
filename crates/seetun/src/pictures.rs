@@ -111,9 +111,7 @@ fn fetch(http: &Http, folder: &Path, key: &str) -> Result<Loaded> {
     } else if seetun_core::local::is_live(Path::new(key)) {
         // A video or animation: its still frame stands for it.
         let thumb = seetun_media::thumbnail(Path::new(key), SMALL)?;
-        return from_rgba(
-            image::RgbaImage::from_raw(thumb.width, thumb.height, thumb.rgba).context("bad thumbnail")?,
-        );
+        return from_rgba(image::RgbaImage::from_raw(thumb.width, thumb.height, thumb.rgba).context("bad thumbnail")?);
     } else {
         std::fs::read(key)?
     };

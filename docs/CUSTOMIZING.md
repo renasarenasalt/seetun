@@ -29,7 +29,8 @@ wikimedia-commons = false
 [keys]
 # my-source = "your-key"
 
-# Leave a value out to keep the design's own.
+# Leave a value out to keep the design's own. These colors are the dark theme:
+# the light theme keeps its own colors.
 [theme]
 background = "#0e0e10"   # window
 panel = "#161618"        # main panel

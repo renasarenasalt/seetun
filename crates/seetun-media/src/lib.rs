@@ -26,7 +26,9 @@ pub struct Thumb {
 }
 
 fn is_gif(path: &Path) -> bool {
-    path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("gif"))
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("gif"))
 }
 
 /// Size and duration of a video. A GIF reports its first frame's size and no duration.
@@ -61,8 +63,8 @@ pub fn thumbnail(path: &Path, max_width: u32) -> Result<Thumb> {
 
 fn first_gif_frame(path: &Path) -> Result<image::RgbaImage> {
     let bytes = std::fs::read(path).with_context(|| format!("cannot read {}", path.display()))?;
-    let picture = image::load_from_memory_with_format(&bytes, image::ImageFormat::Gif)
-        .context("this GIF cannot be read")?;
+    let picture =
+        image::load_from_memory_with_format(&bytes, image::ImageFormat::Gif).context("this GIF cannot be read")?;
     Ok(picture.into_rgba8())
 }
 

@@ -50,7 +50,9 @@ fn video_source_requires_the_video_pointer() {
     let without = SOURCE.replace("video = \"/file\"\n", "");
     assert!(Source::parse(&without).is_err());
     // An image source does not need it.
-    let image = SOURCE.replace("kind = \"video\"\n", "").replace("video = \"/file\"\n", "");
+    let image = SOURCE
+        .replace("kind = \"video\"\n", "")
+        .replace("video = \"/file\"\n", "");
     assert_eq!(Source::parse(&image).unwrap().kind, MediaKind::Image);
 }
 
@@ -123,7 +125,9 @@ fn download_removes_part_file_on_failure() {
     assert!(!dest.exists());
     assert!(!folder.join("clip.mp4.part").exists());
     // Plain http is refused before any request.
-    assert!(Http::default().download_to("http://example.com/a.mp4", &dest, 1024).is_err());
+    assert!(Http::default()
+        .download_to("http://example.com/a.mp4", &dest, 1024)
+        .is_err());
 }
 
 #[test]
@@ -175,7 +179,10 @@ fn nasa_video_results_parse() {
         first.video_url,
         "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.mp4"
     );
-    assert_eq!(first.page_url, "https://images.nasa.gov/details/GSFC_20140421_EarthOrbit_m11525");
+    assert_eq!(
+        first.page_url,
+        "https://images.nasa.gov/details/GSFC_20140421_EarthOrbit_m11525"
+    );
     assert!(first.preview_url.starts_with("https://images-assets.nasa.gov/"));
     assert_eq!(first.author, "Goddard Space Flight Center");
     assert!(first.license.starts_with("NASA media"));
@@ -185,7 +192,10 @@ fn nasa_video_results_parse() {
 fn nasa_ids_with_spaces_are_escaped_in_addresses() {
     let json = serde_json::from_str(include_str!("data/nasa-video.json")).unwrap();
     let results = bundled("nasa-video").results(&json, &query());
-    let spaced = results.iter().find(|w| w.id.contains(' ')).expect("the fixture has an id with spaces");
+    let spaced = results
+        .iter()
+        .find(|w| w.id.contains(' '))
+        .expect("the fixture has an id with spaces");
     assert!(!spaced.video_url.contains(' '));
     assert!(spaced.video_url.contains("%20"));
 }
@@ -213,8 +223,14 @@ fn pixabay_results_parse_and_need_a_key() {
     let results = source.results(&json, &query());
     assert_eq!(results.len(), 1, "the hit without a medium video is skipped");
     let first = &results[0];
-    assert_eq!(first.video_url, "https://cdn.pixabay.com/video/2020/01/01/31377-medium.mp4");
-    assert_eq!((first.width, first.height, first.duration_secs, first.size_bytes), (1920, 1080, 14, 9_000_000));
+    assert_eq!(
+        first.video_url,
+        "https://cdn.pixabay.com/video/2020/01/01/31377-medium.mp4"
+    );
+    assert_eq!(
+        (first.width, first.height, first.duration_secs, first.size_bytes),
+        (1920, 1080, 14, 9_000_000)
+    );
     assert_eq!(first.author, "ExampleUser");
     assert_eq!(first.license, "Pixabay Content License");
 }
@@ -285,6 +301,9 @@ fn plugins_install_and_remove_without_touching_built_in_sources() {
     assert_eq!(downloads_of(&base, "my-booru").len(), 1);
     remove_plugin(&plugins, "my-booru").unwrap();
     assert!(!load_all(&plugins).0.iter().any(|s| s.id == "my-booru"));
-    assert!(base.join("my-booru-1.mp4").exists(), "removing a plugin keeps downloads unless asked");
+    assert!(
+        base.join("my-booru-1.mp4").exists(),
+        "removing a plugin keeps downloads unless asked"
+    );
     std::fs::remove_dir_all(&base).unwrap();
 }

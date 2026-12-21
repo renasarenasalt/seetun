@@ -7,8 +7,8 @@
 mod windows;
 #[cfg(windows)]
 pub use self::windows::{
-    current_wallpaper, set_live_startup, already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
-    trim_memory,
+    already_running, current_wallpaper, monitors, open_background_settings, pick_folder, set_live_startup,
+    set_slideshow, set_startup, set_wallpaper, trim_memory,
 };
 
 #[cfg(target_os = "linux")]
@@ -58,9 +58,18 @@ pub fn pick_videos() -> Vec<std::path::PathBuf> {
         .output();
     #[cfg(all(unix, not(target_os = "macos")))]
     let output = Command::new("zenity")
-        .args(["--file-selection", "--multiple", "--separator=\n", "--title=Choose videos"])
+        .args([
+            "--file-selection",
+            "--multiple",
+            "--separator=\n",
+            "--title=Choose videos",
+        ])
         .output()
-        .or_else(|_| Command::new("kdialog").args(["--getopenfilename", ".", "--multiple", "--separate-output"]).output());
+        .or_else(|_| {
+            Command::new("kdialog")
+                .args(["--getopenfilename", ".", "--multiple", "--separate-output"])
+                .output()
+        });
     #[cfg(not(any(windows, unix)))]
     let output: std::io::Result<std::process::Output> = Err(std::io::ErrorKind::Unsupported.into());
     let Ok(output) = output else { return Vec::new() };

@@ -13,13 +13,15 @@ use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::{WTSRegisterSessionNotification, NOTIFY_FOR_THIS_SESSION};
 use windows::Win32::System::Threading::{CreateEventW, SetEvent};
-use windows::Win32::UI::Shell::{Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW};
+use windows::Win32::UI::Shell::{
+    Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW, GetCursorPos,
     GetMessageW, LoadIconW, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu,
     TranslateMessage, IDI_APPLICATION, MF_CHECKED, MF_POPUP, MF_SEPARATOR, MF_STRING, MSG, TPM_BOTTOMALIGN,
-    TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_DISPLAYCHANGE, WM_LBUTTONDBLCLK, WM_RBUTTONUP,
-    WNDCLASSW, WS_EX_TOOLWINDOW, WS_POPUP,
+    TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_DISPLAYCHANGE, WM_LBUTTONDBLCLK, WM_RBUTTONUP, WNDCLASSW,
+    WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 pub struct Job {
@@ -108,6 +110,7 @@ pub fn remove_icon() {
     }
 }
 
+#[allow(clippy::manual_dangling_ptr)] // MAKEINTRESOURCE(1): a resource id, not a pointer
 unsafe fn icon_data(window: HWND) -> NOTIFYICONDATAW {
     let instance = GetModuleHandleW(None).unwrap_or_default();
     let icon = LoadIconW(Some(instance.into()), PCWSTR(1usize as *const u16))
@@ -187,7 +190,11 @@ unsafe fn show_menu(window: HWND) {
     let Ok(rates) = CreatePopupMenu() else { return };
     for choice in FPS_CHOICES {
         let label = windows::core::HSTRING::from(format!("{choice} fps"));
-        let flags = if choice == fps { MF_STRING | MF_CHECKED } else { MF_STRING };
+        let flags = if choice == fps {
+            MF_STRING | MF_CHECKED
+        } else {
+            MF_STRING
+        };
         let _ = AppendMenuW(rates, flags, ID_FPS + choice as usize, &label);
     }
     let _ = AppendMenuW(menu, MF_STRING, ID_OPEN, w!("Open Seetun"));
@@ -202,7 +209,15 @@ unsafe fn show_menu(window: HWND) {
     let _ = GetCursorPos(&mut at);
     // Without this the menu would not close when the user clicks elsewhere.
     let _ = SetForegroundWindow(window);
-    let _ = TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN, at.x, at.y, Some(0), window, None);
+    let _ = TrackPopupMenu(
+        menu,
+        TPM_RIGHTBUTTON | TPM_BOTTOMALIGN,
+        at.x,
+        at.y,
+        Some(0),
+        window,
+        None,
+    );
     let _ = DestroyMenu(menu);
 }
 

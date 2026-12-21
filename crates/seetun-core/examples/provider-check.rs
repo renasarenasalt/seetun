@@ -39,7 +39,11 @@ fn main() -> anyhow::Result<()> {
             w.size_bytes / (1024 * 1024),
             w.author,
             w.license,
-            if w.kind == MediaKind::Video { &w.video_url } else { &w.image_url }
+            if w.kind == MediaKind::Video {
+                &w.video_url
+            } else {
+                &w.image_url
+            }
         );
     }
     if download {

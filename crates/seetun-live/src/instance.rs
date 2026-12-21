@@ -1,7 +1,7 @@
 //! Only one player runs at a time: a named mutex tells a second launch to exit.
 
 use windows::core::w;
-use windows::Win32::Foundation::{GetLastError, HANDLE, ERROR_ALREADY_EXISTS};
+use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE};
 use windows::Win32::System::Threading::CreateMutexW;
 
 /// Keeps the mutex alive for as long as the process runs.

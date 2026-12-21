@@ -218,9 +218,12 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
             let config = app.config.lock().unwrap();
             // Only sources that know the amoled tag can answer an amoled search.
             (
-                all
-                    .iter()
-                    .filter(|s| s.kind == seetun_core::source::MediaKind::Image && config.is_enabled(s) && (!amoled || s.has_category("amoled")))
+                all.iter()
+                    .filter(|s| {
+                        s.kind == seetun_core::source::MediaKind::Image
+                            && config.is_enabled(s)
+                            && (!amoled || s.has_category("amoled"))
+                    })
                     .collect(),
                 config.keys.clone(),
             )

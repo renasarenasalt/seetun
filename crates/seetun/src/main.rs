@@ -219,7 +219,11 @@ fn keep_memory_low(window: &AppWindow) {
             };
             use slint::winit_030::WinitWindowAccessor;
             let minimized = window.window().is_minimized()
-                || window.window().with_winit_window(|w| w.is_minimized()).flatten().unwrap_or(false);
+                || window
+                    .window()
+                    .with_winit_window(|w| w.is_minimized())
+                    .flatten()
+                    .unwrap_or(false);
             VISIBLE.store(!minimized, Ordering::Relaxed);
             let idle = now_ms().saturating_sub(LAST_ACTIVITY.load(Ordering::Relaxed)) > 15_000;
             if minimized || idle {
@@ -430,7 +434,7 @@ fn drop_files(window: &AppWindow, app: &Arc<App>) {
                 window.global::<Ui>().set_dropping(false);
                 // A .toml file is a plugin; anything else is a wallpaper or a video.
                 if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("toml")) {
-                    panel::install_plugin(&app, &window, &path);
+                    panel::install_plugin(&app, &window, path);
                     return EventResult::Propagate;
                 }
                 shelf::import(&app, &window, path);

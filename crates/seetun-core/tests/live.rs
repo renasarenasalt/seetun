@@ -28,7 +28,9 @@ fn every_request_kind_round_trips() {
         Request::SetFps { fps: 24 },
         Request::Clear { monitor: None },
         Request::Quit,
-        Request::Preview { file: "C:\\clips\\a.mp4".into() },
+        Request::Preview {
+            file: "C:\\clips\\a.mp4".into(),
+        },
         Request::ClosePreview,
         Request::ApplyPlaylist {
             monitor: None,
@@ -75,10 +77,14 @@ fn settings_default_to_30_fps_and_all_pauses() {
 fn settings_file_round_trips() {
     let dir = std::env::temp_dir().join(format!("seetun-live-test-{}", std::process::id()));
     let file = dir.join("live.toml");
-    let mut s = LiveSettings::default();
-    s.fps = 60;
-    s.assignments
-        .insert(r"\\?\DISPLAY#X#1".into(), Assignment::File(PathBuf::from(r"C:\v\a.mp4")));
+    let mut s = LiveSettings {
+        fps: 60,
+        ..Default::default()
+    };
+    s.assignments.insert(
+        r"\\?\DISPLAY#X#1".into(),
+        Assignment::File(PathBuf::from(r"C:\v\a.mp4")),
+    );
     s.assignments.insert(
         "m2".into(),
         Assignment::Playlist(Playlist {
@@ -123,10 +129,12 @@ fn decide_precedence_is_user_locked_fullscreen_maximized_battery() {
 
 #[test]
 fn disabled_rules_do_not_pause() {
-    let mut s = LiveSettings::default();
-    s.pause_maximized = false;
-    s.pause_fullscreen = false;
-    s.pause_battery = false;
+    let s = LiveSettings {
+        pause_maximized: false,
+        pause_fullscreen: false,
+        pause_battery: false,
+        ..Default::default()
+    };
     let c = Conditions {
         fullscreen_app: true,
         maximized_window: true,

@@ -31,7 +31,14 @@ pub fn download_video(http: &Http, wallpaper: &Wallpaper, folder: &Path) -> Resu
             return Ok(existing);
         }
     }
-    let guess = if wallpaper.video_url.to_ascii_lowercase().split('?').next().unwrap_or("").ends_with(".webm") {
+    let guess = if wallpaper
+        .video_url
+        .to_ascii_lowercase()
+        .split('?')
+        .next()
+        .unwrap_or("")
+        .ends_with(".webm")
+    {
         "webm"
     } else {
         "mp4"

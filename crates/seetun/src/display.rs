@@ -33,7 +33,10 @@ pub fn state_text(state: &PlayState) -> String {
 
 /// "3440 x 1440" and the name shown on the card.
 pub fn monitor_label(index: usize, monitor: &Monitor) -> (String, String) {
-    (format!("Display {}", index + 1), format!("{} x {}", monitor.width, monitor.height))
+    (
+        format!("Display {}", index + 1),
+        format!("{} x {}", monitor.width, monitor.height),
+    )
 }
 
 fn file_name(path: &str) -> String {
@@ -54,7 +57,9 @@ fn summary(status: &Option<Status>) -> String {
 
 /// Folders of My Live that hold videos, with how many.
 pub fn playlist_folders(app: &App) -> Vec<(String, usize)> {
-    let Ok(root) = app.config.lock().unwrap().live_dir() else { return Vec::new() };
+    let Ok(root) = app.config.lock().unwrap().live_dir() else {
+        return Vec::new();
+    };
     seetun_core::local::folders(&root)
         .into_iter()
         .map(|name| {
@@ -155,12 +160,21 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
 /// Applies one live wallpaper to the screen chosen in the side menu, or to all.
 pub(crate) fn apply_live(app: &App, window: &AppWindow, path: &std::path::Path) {
     let display = app.prefs.lock().unwrap().display;
-    let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i)).map(|m| m.id.clone());
-    match live::send(&Request::Apply { monitor, file: path.to_path_buf() }) {
+    let monitor = display
+        .checked_sub(1)
+        .and_then(|i| app.monitors.get(i))
+        .map(|m| m.id.clone());
+    match live::send(&Request::Apply {
+        monitor,
+        file: path.to_path_buf(),
+    }) {
         Ok(_) => {
             let text = path.display().to_string();
             app.remember(window, |prefs| prefs.live_last = text);
-            say(window, tr!("Live wallpaper: {}", file_name(&path.display().to_string())));
+            say(
+                window,
+                tr!("Live wallpaper: {}", file_name(&path.display().to_string())),
+            );
         }
         Err(error) => say(window, format!("{error:#}")),
     }
@@ -168,8 +182,16 @@ pub(crate) fn apply_live(app: &App, window: &AppWindow, path: &std::path::Path) 
 
 /// Plays a file in the preview window of the player, which is started if needed.
 pub(crate) fn preview_file(window: &AppWindow, path: &std::path::Path) {
-    match live::send(&Request::Preview { file: path.to_path_buf() }) {
-        Ok(_) => say(window, tr!("Preview: {} (close its window when done)", file_name(&path.display().to_string()))),
+    match live::send(&Request::Preview {
+        file: path.to_path_buf(),
+    }) {
+        Ok(_) => say(
+            window,
+            tr!(
+                "Preview: {} (close its window when done)",
+                file_name(&path.display().to_string())
+            ),
+        ),
         Err(error) => say(window, format!("{error:#}")),
     }
 }
@@ -177,7 +199,10 @@ pub(crate) fn preview_file(window: &AppWindow, path: &std::path::Path) {
 /// The files that a slideshow of this folder plays, in name order.
 pub fn playlist_of(folder: &std::path::Path, shuffle: bool, interval_secs: u64) -> seetun_core::live::Playlist {
     seetun_core::live::Playlist {
-        items: seetun_core::local::live_files(folder).iter().map(|n| folder.join(n)).collect(),
+        items: seetun_core::local::live_files(folder)
+            .iter()
+            .map(|n| folder.join(n))
+            .collect(),
         shuffle,
         interval_secs,
     }
@@ -193,7 +218,10 @@ pub(crate) fn apply_playlist(app: &App, window: &AppWindow, folder: &std::path::
     if playlist.items.is_empty() {
         return say(window, tr!("Add some videos to this folder first"));
     }
-    let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i)).map(|m| m.id.clone());
+    let monitor = display
+        .checked_sub(1)
+        .and_then(|i| app.monitors.get(i))
+        .map(|m| m.id.clone());
     match live::send(&Request::ApplyPlaylist { monitor, playlist }) {
         Ok(_) => say(window, tr!("Slideshow of live wallpapers started")),
         Err(error) => say(window, format!("{error:#}")),
@@ -201,7 +229,10 @@ pub(crate) fn apply_playlist(app: &App, window: &AppWindow, folder: &std::path::
 }
 
 fn monitor_id(app: &App, index: i32) -> Option<String> {
-    usize::try_from(index).ok().and_then(|i| app.monitors.get(i)).map(|m| m.id.clone())
+    usize::try_from(index)
+        .ok()
+        .and_then(|i| app.monitors.get(i))
+        .map(|m| m.id.clone())
 }
 
 pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
@@ -234,7 +265,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             window.global::<Ui>().invoke_go(6);
             return;
         }
-        match live::send(&Request::Apply { monitor: Some(id), file: PathBuf::from(&last) }) {
+        match live::send(&Request::Apply {
+            monitor: Some(id),
+            file: PathBuf::from(&last),
+        }) {
             Ok(_) => say(window, tr!("Live: {}", file_name(&last))),
             Err(error) => say(window, format!("{error:#}")),
         }
@@ -276,7 +310,9 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         let Some((name, _)) = lists.iter().find(|(n, _)| *n == chosen).or_else(|| lists.first()) else {
             return say(window, tr!("Add videos to a folder of Library videos first"));
         };
-        let Ok(root) = app.config.lock().unwrap().live_dir() else { return };
+        let Ok(root) = app.config.lock().unwrap().live_dir() else {
+            return;
+        };
         let (shuffle, interval) = {
             let prefs = app.prefs.lock().unwrap();
             (prefs.live_shuffle, prefs.live_interval)
@@ -328,7 +364,11 @@ mod tests {
             std::fs::write(folder.join(name), b"x").unwrap();
         }
         let list = playlist_of(&folder, true, 90);
-        let names: Vec<_> = list.items.iter().map(|p| p.file_name().unwrap().to_str().unwrap().to_string()).collect();
+        let names: Vec<_> = list
+            .items
+            .iter()
+            .map(|p| p.file_name().unwrap().to_str().unwrap().to_string())
+            .collect();
         assert_eq!(names, ["a.webm", "b.mp4", "c.gif"]);
         assert!(list.shuffle);
         assert_eq!(list.interval_secs, 90);
@@ -337,7 +377,11 @@ mod tests {
 
     #[test]
     fn cards_are_labelled_by_position_and_size() {
-        let monitor = Monitor { id: "x".into(), width: 3440, height: 1440 };
+        let monitor = Monitor {
+            id: "x".into(),
+            width: 3440,
+            height: 1440,
+        };
         assert_eq!(monitor_label(1, &monitor), ("Display 2".into(), "3440 x 1440".into()));
     }
 }

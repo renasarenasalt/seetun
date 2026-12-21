@@ -39,6 +39,19 @@
     Move-Item $download $exe -Force
     Remove-Item $checksumFile
 
+    # The live wallpaper player. Seetun still works without it, so a failure here is not fatal.
+    try {
+        $live = Join-Path $env:TEMP 'seetun-live-download.exe'
+        Invoke-WebRequest "$release/seetun-live.exe" -OutFile $live -UseBasicParsing
+        Invoke-WebRequest "$release/seetun-live.exe.sha256" -OutFile "$live.sha256" -UseBasicParsing
+        $liveExpected = (Get-Content "$live.sha256" -Raw).Trim().Split(' ')[0]
+        if ((Get-FileHash $live -Algorithm SHA256).Hash -eq $liveExpected) {
+            Get-Process -Name seetun-live -ErrorAction SilentlyContinue | Stop-Process -Force
+            Move-Item $live (Join-Path $folder 'seetun-live.exe') -Force
+        }
+        Remove-Item $live, "$live.sha256" -ErrorAction SilentlyContinue
+    } catch { Write-Host 'The live wallpaper player could not be downloaded.' }
+
     # Add the folder to the user's PATH, keeping the existing entries as they are.
     $key = Get-Item 'HKCU:\Environment'
     $path = $key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')

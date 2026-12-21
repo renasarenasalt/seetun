@@ -25,10 +25,12 @@ jobs:
         shell: powershell
         run: |
           $built = Resolve-Path target/release/seetun.exe
+          $builtLive = Resolve-Path target/release/seetun-live.exe
           function Invoke-WebRequest {
             param($Uri, $OutFile, [switch]$UseBasicParsing)
-            if ($Uri.EndsWith('.sha256')) { Set-Content $OutFile "$((Get-FileHash $built).Hash)  seetun.exe" }
-            else { Copy-Item $built $OutFile }
+            $source = if ($Uri -like '*seetun-live*') { $builtLive } else { $built }
+            if ($Uri.EndsWith('.sha256')) { Set-Content $OutFile "$((Get-FileHash $source).Hash)  seetun.exe" }
+            else { Copy-Item $source $OutFile }
           }
           Get-Content install.ps1 -Raw | Invoke-Expression
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Seetun\seetun.exe")) { throw 'not installed' }
@@ -89,10 +91,13 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/rel" "$RUNNER_TEMP/home"
           cp target/release/seetun "$RUNNER_TEMP/rel/seetun-linux-x86_64"
+          cp target/release/seetun-live "$RUNNER_TEMP/rel/seetun-live-linux-x86_64"
           cp crates/seetun/assets/icon.png "$RUNNER_TEMP/rel/seetun-icon.png"
           (cd "$RUNNER_TEMP/rel" && sha256sum seetun-linux-x86_64 | sed 's/seetun-linux-x86_64/seetun/' > seetun-linux-x86_64.sha256)
+          (cd "$RUNNER_TEMP/rel" && sha256sum seetun-live-linux-x86_64 | sed 's/seetun-live-linux-x86_64/seetun-live/' > seetun-live-linux-x86_64.sha256)
           HOME="$RUNNER_TEMP/home" SEETUN_RELEASE_URL="file://$RUNNER_TEMP/rel" sh install.sh
           test -x "$RUNNER_TEMP/home/.local/bin/seetun"
+          test -x "$RUNNER_TEMP/home/.local/bin/seetun-live"
           test -f "$RUNNER_TEMP/home/.local/share/applications/seetun.desktop"
           HOME="$RUNNER_TEMP/home" sh uninstall.sh
           test ! -e "$RUNNER_TEMP/home/.local/bin/seetun"
@@ -104,7 +109,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: seetun-linux
-          path: target/release/seetun
+          path: |
+            target/release/seetun
+            target/release/seetun-live
 
   macos:
     runs-on: macos-latest

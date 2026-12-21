@@ -31,13 +31,15 @@ Made by [renas](https://github.com/renasarenasalt).
 - Preview, download with a credit file, and set as wallpaper
 - Library with folders, drag and drop, renaming, favorites and star ratings
 - Sources can be switched on and off, and new ones added with a plugin file
+- Live wallpapers: MP4 and WebM videos behind your desktop icons, on one or every monitor, with playlists, a slideshow and automatic pausing (Windows; experimental on Linux)
+- Light, dark and automatic themes, in English or Spanish
 - Offline mode, shuffle, start with the system and automatic updates
 
 The wallpapers in these screenshots belong to their authors.
 
 ## Status
 
-Early work. Windows is the most tested. Linux and macOS arrived in 0.4.0 and are built and checked automatically, but have had little testing on real machines.
+Version 1.0. Windows is the most tested. Linux and macOS are built and checked automatically on every change, but have had little testing on real machines.
 
 ![Library](docs/images/library.png)
 
@@ -46,9 +48,10 @@ Early work. Windows is the most tested. Linux and macOS arrived in 0.4.0 and are
 | Interface, search, library, favorites, ratings | Working on Windows, Linux and macOS |
 | Set wallpaper, start with the system | Windows, Linux (GNOME, KDE, XFCE, Cinnamon, MATE, `feh`, `swww`) and macOS |
 | Slideshow folder | Windows only |
+| Live wallpapers | Windows. Linux is experimental: it needs `mpvpaper` (Wayland) or `mpv` (X11), has no tray icon and does not pause for full screen apps. Not on macOS yet |
 | Self update | Windows and Linux. On macOS, install the new disk image |
 | Wallpapers.com and Wallpaper Abyss | Listed, not connected yet |
-| Added web pages | The link is saved; searching one needs a plugin |
+| Added links | A plugin file or a WordPress site, in Settings, Sources |
 
 ## Install
 

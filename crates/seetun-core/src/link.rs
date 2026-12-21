@@ -47,7 +47,10 @@ pub fn raw_address(link: &str) -> String {
     if let Some(rest) = link.strip_prefix("https://github.com/") {
         let parts: Vec<&str> = rest.splitn(4, '/').collect();
         if parts.len() == 4 && parts[2] == "blob" {
-            return format!("https://raw.githubusercontent.com/{}/{}/{}", parts[0], parts[1], parts[3]);
+            return format!(
+                "https://raw.githubusercontent.com/{}/{}/{}",
+                parts[0], parts[1], parts[3]
+            );
         }
     }
     link.to_string()
@@ -85,7 +88,11 @@ fn wordpress_site(http: &Http, host: &str) -> Result<String> {
     if videos + pictures == 0 {
         bail!("{host} is a WordPress site, but its posts have no images or videos that Seetun can read");
     }
-    let kind = if videos * 2 >= videos + pictures { MediaKind::Video } else { MediaKind::Image };
+    let kind = if videos * 2 >= videos + pictures {
+        MediaKind::Video
+    } else {
+        MediaKind::Image
+    };
     let text = plugin_text(host, kind);
     Source::parse(&text)?;
     Ok(text)
@@ -164,8 +171,14 @@ mod tests {
     #[test]
     fn bad_addresses_are_explained() {
         let http = Http::default();
-        assert!(plugin_from_link(&http, "http://a.b/").unwrap_err().to_string().contains("https://"));
-        assert!(plugin_from_link(&http, "https://localhost").unwrap_err().to_string().contains("https://"));
+        assert!(plugin_from_link(&http, "http://a.b/")
+            .unwrap_err()
+            .to_string()
+            .contains("https://"));
+        assert!(plugin_from_link(&http, "https://localhost")
+            .unwrap_err()
+            .to_string()
+            .contains("https://"));
     }
 
     #[test]
@@ -173,13 +186,28 @@ mod tests {
     fn live_a_wordpress_site_and_a_site_without_a_feed() {
         let http = Http::default();
         // Its videos are behind download buttons, not in the posts: it has its own reader.
-        let error = plugin_from_link(&http, "https://livewallpapers4free.com/some/page").unwrap_err().to_string();
+        let error = plugin_from_link(&http, "https://livewallpapers4free.com/some/page")
+            .unwrap_err()
+            .to_string();
         assert!(error.contains("Seetun can read"), "{error}");
         let text = plugin_from_link(&http, "https://wptavern.com/").unwrap();
         let source = Source::parse(&text).unwrap();
         println!("kind {:?}", source.kind);
-        let found = source.search(&http, &crate::source::Query { page: 1, ..Default::default() }, None).unwrap();
-        println!("generic reader found {} results; first: {:?}", found.len(), found.first().map(|w| (&w.preview_url, &w.image_url, &w.page_url)));
+        let found = source
+            .search(
+                &http,
+                &crate::source::Query {
+                    page: 1,
+                    ..Default::default()
+                },
+                None,
+            )
+            .unwrap();
+        println!(
+            "generic reader found {} results; first: {:?}",
+            found.len(),
+            found.first().map(|w| (&w.preview_url, &w.image_url, &w.page_url))
+        );
         assert!(!found.is_empty());
         let error = plugin_from_link(&http, "https://example.com").unwrap_err().to_string();
         println!("{error}");

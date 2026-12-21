@@ -300,8 +300,7 @@ impl App {
     fn assign(&mut self, monitor: &Option<String>, assignment: Assignment) -> Result<()> {
         let mut done = Vec::new();
         for wall in self.targets(monitor)? {
-            wall.start(assignment.clone())
-                .map_err(|e| anyhow!("{e:#}"))?;
+            wall.start(assignment.clone()).map_err(|e| anyhow!("{e:#}"))?;
             done.push(wall.monitor.id.clone());
         }
         for id in done {
@@ -436,7 +435,7 @@ impl App {
                         player.resume();
                     }
                     wall.state = PlayState::Playing;
-                } else if wall.retry_at.map_or(true, |at| Instant::now() >= at) {
+                } else if wall.retry_at.is_none_or(|at| Instant::now() >= at) {
                     // Released while paused, or lost: open it again where it was.
                     let Some(file) = wall.file.clone().or_else(|| first_file(&wall.source)) else {
                         return;
@@ -480,7 +479,7 @@ impl App {
             if wall.state != PlayState::Playing {
                 continue;
             }
-            if wall.change_at.map_or(false, |at| now >= at) {
+            if wall.change_at.is_some_and(|at| now >= at) {
                 if let Err(error) = wall.advance() {
                     log(&format!("playlist: {error:#}"));
                 }

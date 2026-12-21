@@ -103,7 +103,9 @@ pub fn tile_caption(w: &Wallpaper) -> String {
 /// True when the video is already in the downloads folder of My Live.
 pub fn is_downloaded(folder: &Path, w: &Wallpaper) -> bool {
     let stem = library::file_stem(w);
-    ["mp4", "webm"].iter().any(|e| folder.join(format!("{stem}.{e}")).exists())
+    ["mp4", "webm"]
+        .iter()
+        .any(|e| folder.join(format!("{stem}.{e}")).exists())
 }
 
 fn downloads(app: &App) -> Option<std::path::PathBuf> {
@@ -128,7 +130,12 @@ fn render(app: &App, window: &AppWindow) {
             y: (i / columns) as f32 * (card_h + GAP),
             w: card_w,
             h: card_h,
-            title: if w.id.is_empty() { w.source_name.clone() } else { w.id.clone() }.into(),
+            title: if w.id.is_empty() {
+                w.source_name.clone()
+            } else {
+                w.id.clone()
+            }
+            .into(),
             caption: tile_caption(w).into(),
             downloaded: folder.as_deref().is_some_and(|f| is_downloaded(f, w)),
             busy: state.busy.contains(&key(w)),
@@ -149,7 +156,11 @@ fn render(app: &App, window: &AppWindow) {
         .iter()
         .filter(|s| s.kind == MediaKind::Video && config.is_enabled(s))
         .collect();
-    let mut providers = vec![Choice { label: tr!("All").into(), note: Default::default(), selected: state.provider == 0 }];
+    let mut providers = vec![Choice {
+        label: tr!("All").into(),
+        note: Default::default(),
+        selected: state.provider == 0,
+    }];
     providers.extend(videos.iter().enumerate().map(|(i, s)| Choice {
         label: s.name.clone().into(),
         note: Default::default(),
@@ -159,7 +170,11 @@ fn render(app: &App, window: &AppWindow) {
     let sizes: Vec<Choice> = SIZES
         .iter()
         .enumerate()
-        .map(|(i, (label, _))| Choice { label: (*label).into(), note: Default::default(), selected: state.size == i })
+        .map(|(i, (label, _))| Choice {
+            label: (*label).into(),
+            note: Default::default(),
+            selected: state.size == i,
+        })
         .collect();
     ui.set_catalog_sizes(ModelRc::new(VecModel::from(sizes)));
 }
@@ -183,7 +198,11 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
         state.loading = true;
         state.page += 1;
         (
-            Query { text: state.text.trim().to_string(), page: state.page, ..Query::default() },
+            Query {
+                text: state.text.trim().to_string(),
+                page: state.page,
+                ..Query::default()
+            },
             SIZES[state.size].1,
             state.generation,
         )
@@ -194,7 +213,10 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
         let (sources, keys) = {
             let config = app.config.lock().unwrap();
             let provider = app.catalog.lock().unwrap().provider;
-            let chosen: Vec<Source> = chosen_sources(&app.sources(), &config, provider).into_iter().cloned().collect();
+            let chosen: Vec<Source> = chosen_sources(&app.sources(), &config, provider)
+                .into_iter()
+                .cloned()
+                .collect();
             (chosen, config.keys.clone())
         };
         let (mut found, mut problems) = (Vec::new(), Vec::new());
@@ -223,7 +245,11 @@ fn fetch(app: &Arc<App>, window: &AppWindow, fresh: bool) {
                 found.retain(|w| !seen.contains(&key(w)));
                 state.results.append(&mut found);
                 state.notice = if state.results.is_empty() {
-                    if problems.is_empty() { "Nothing found. Try another word.".into() } else { problems.join("  |  ") }
+                    if problems.is_empty() {
+                        "Nothing found. Try another word.".into()
+                    } else {
+                        problems.join("  |  ")
+                    }
                 } else {
                     problems.join("  |  ")
                 };
@@ -273,7 +299,10 @@ fn show_favorites(app: &Arc<App>, window: &AppWindow) {
 }
 
 fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
-    let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
+    let Some(item) = usize::try_from(index)
+        .ok()
+        .and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned())
+    else {
         return;
     };
     let Some(folder) = downloads(app) else { return };
@@ -284,12 +313,20 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
     render(app, window);
     let (app, weak) = (app.clone(), window.as_weak());
     thread::spawn(move || {
-        let result = std::fs::create_dir_all(&folder).map_err(Into::into).and_then(|()| library::download_video(&app.http, &item, &folder));
+        let result = std::fs::create_dir_all(&folder)
+            .map_err(Into::into)
+            .and_then(|()| library::download_video(&app.http, &item, &folder));
         let _ = weak.upgrade_in_event_loop(move |window| {
             app.catalog.lock().unwrap().busy.remove(&key(&item));
             match result {
                 Ok(path) => {
-                    say(&window, tr!("Saved to your library: {}", path.file_name().and_then(|n| n.to_str()).unwrap_or_default()));
+                    say(
+                        &window,
+                        tr!(
+                            "Saved to your library: {}",
+                            path.file_name().and_then(|n| n.to_str()).unwrap_or_default()
+                        ),
+                    );
                     if then_apply {
                         display::apply_live(&app, &window, &path);
                     }
@@ -356,7 +393,7 @@ pub fn prune_previews(folder: &Path, keep: usize) {
         .filter(|e| e.path().is_file())
         .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
         .collect();
-    files.sort_by(|a, b| b.0.cmp(&a.0));
+    files.sort_by_key(|f| std::cmp::Reverse(f.0));
     // A video and its credit file count as one.
     let mut seen = 0;
     for (_, path) in files {
@@ -373,7 +410,10 @@ pub fn prune_previews(folder: &Path, keep: usize) {
 
 /// Plays the item in the preview window: from My Live when it is there, else from the cache.
 fn preview(app: &Arc<App>, window: &AppWindow, index: i32) {
-    let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
+    let Some(item) = usize::try_from(index)
+        .ok()
+        .and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned())
+    else {
         return;
     };
     if item.size_bytes > PREVIEW_LIMIT {
@@ -433,10 +473,17 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
     // The credit: who made it, under which license, and the page it came from.
     on!(on_catalog_credit, |app, window, index| {
-        let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
+        let Some(item) = usize::try_from(index)
+            .ok()
+            .and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned())
+        else {
             return;
         };
-        let author = if item.author.is_empty() { "author not stated" } else { item.author.as_str() };
+        let author = if item.author.is_empty() {
+            "author not stated"
+        } else {
+            item.author.as_str()
+        };
         say(window, format!("{} · {} · {}", item.source_name, author, item.license));
         if item.page_url.starts_with("https://") {
             let _ = open::that_detached(&item.page_url);
@@ -447,7 +494,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
     on!(on_catalog_favorite, |app, window, index| {
         load_favorites(app);
-        let Some(item) = usize::try_from(index).ok().and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned()) else {
+        let Some(item) = usize::try_from(index)
+            .ok()
+            .and_then(|i| app.catalog.lock().unwrap().results.get(i).cloned())
+        else {
             return;
         };
         {
@@ -512,7 +562,10 @@ mod tests {
     #[test]
     fn tile_text_includes_resolution_size_and_author() {
         let text = tile_caption(&video("a"));
-        assert!(text.contains("1920x1080") && text.contains("1:15") && text.contains("42 MB") && text.contains("NASA"), "{text}");
+        assert!(
+            text.contains("1920x1080") && text.contains("1:15") && text.contains("42 MB") && text.contains("NASA"),
+            "{text}"
+        );
     }
 
     #[test]
@@ -525,7 +578,11 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(30));
         }
         prune_previews(&folder, 2);
-        let mut left: Vec<String> = std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
+        let mut left: Vec<String> = std::fs::read_dir(&folder)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().into_string().unwrap())
+            .collect();
         left.sort();
         assert_eq!(left, ["v2.credit.txt", "v2.mp4", "v3.credit.txt", "v3.mp4"]);
         std::fs::remove_dir_all(&folder).unwrap();

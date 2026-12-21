@@ -14,7 +14,7 @@ case "$(uname -s)" in
 Linux)
     data="${XDG_DATA_HOME:-$HOME/.local/share}"
     config="${XDG_CONFIG_HOME:-$HOME/.config}"
-    rm -f "$HOME/.local/bin/seetun" \
+    rm -f "$HOME/.local/bin/seetun" "$HOME/.local/bin/seetun-live" \
           "$data/applications/seetun.desktop" \
           "$data/icons/hicolor/512x512/apps/seetun.png" \
           "$config/autostart/seetun.desktop"
