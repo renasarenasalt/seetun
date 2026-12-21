@@ -304,7 +304,7 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
 /// The search that a category button sends. Sources answer one word best.
 pub fn category_query(name: &str) -> &'static str {
     match name {
-        "Anime" => "scenery",
+        "Anime" => "anime",
         "Gaming" => "video_game",
         "Nature" => "nature",
         "Space" => "space",
@@ -317,7 +317,12 @@ pub fn category_query(name: &str) -> &'static str {
 
 /// Searches the catalog; the search bar at the top shows the words.
 pub(crate) fn search(app: &Arc<App>, window: &AppWindow, text: String) {
-    window.global::<Ui>().set_query_shown(text.clone().into());
+    let ui = window.global::<Ui>();
+    ui.set_query_shown(text.clone().into());
+    // Words typed or picked by hand are no longer the category.
+    if category_query(&ui.get_category_picked()) != text {
+        ui.set_category_picked("".into());
+    }
     app.catalog.lock().unwrap().text = text;
     fetch(app, window, true);
 }

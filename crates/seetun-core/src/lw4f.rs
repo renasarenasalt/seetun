@@ -18,13 +18,33 @@ const PER_PAGE: u32 = 24;
 
 pub fn search(source: &Source, http: &Http, query: &Query) -> Result<Vec<Wallpaper>> {
     let page = query.page.max(1);
+    let text = query.text.trim();
+    let mut posts = fetch(http, text, page)?;
+    // The site matches whole words: "chainsawman" finds nothing but "chainsaw" does.
+    // A long single word that finds nothing is shortened until it does.
+    let single_word = !text.is_empty() && !text.contains(char::is_whitespace);
+    if posts.is_empty() && single_word && text.chars().count() >= 6 && (page == 1 || fetch(http, text, 1)?.is_empty()) {
+        let letters: Vec<char> = text.chars().collect();
+        for keep in (5..letters.len()).rev() {
+            let shorter: String = letters[..keep].iter().collect();
+            posts = fetch(http, &shorter, page)?;
+            if !posts.is_empty() {
+                break;
+            }
+        }
+    }
+    Ok(posts.iter().filter_map(|post| parse_post(post, source, query.min_height)).collect())
+}
+
+/// One page of posts for `text` (all posts when empty); empty past the last page.
+fn fetch(http: &Http, text: &str, page: u32) -> Result<Vec<Value>> {
     let mut params = vec![
         ("per_page".to_string(), PER_PAGE.to_string()),
         ("page".to_string(), page.to_string()),
         ("_fields".to_string(), "id,slug,link,title,content".to_string()),
     ];
-    if !query.text.trim().is_empty() {
-        params.push(("search".to_string(), query.text.trim().to_string()));
+    if !text.is_empty() {
+        params.push(("search".to_string(), text.to_string()));
     }
     let body = match http.get(&format!("{SITE}/wp-json/wp/v2/posts"), &params) {
         Ok(body) => body,
@@ -32,8 +52,7 @@ pub fn search(source: &Source, http: &Http, query: &Query) -> Result<Vec<Wallpap
         Err(_) if page > 1 => return Ok(Vec::new()),
         Err(error) => return Err(error),
     };
-    let posts: Vec<Value> = serde_json::from_slice(&body).context("LiveWallpapers4Free did not answer with JSON")?;
-    Ok(posts.iter().filter_map(|post| parse_post(post, source, query.min_height)).collect())
+    serde_json::from_slice(&body).context("LiveWallpapers4Free did not answer with JSON")
 }
 
 /// One search result, or `None` when the post has no usable video link.
@@ -166,7 +185,7 @@ mod tests {
     fn live_search_finds_wallpapers_and_the_next_page() {
         let http = Http::default();
         let source = source();
-        for text in ["naruto", "genshin", ""] {
+        for text in ["naruto", "genshin", "chainsawman", ""] {
             let query = Query { text: text.into(), min_height: 2160, ..Query::default() };
             let one = search(&source, &http, &Query { page: 1, ..query.clone() }).unwrap();
             let two = search(&source, &http, &Query { page: 2, ..query.clone() }).unwrap();
