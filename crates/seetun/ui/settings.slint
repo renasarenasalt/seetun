@@ -126,7 +126,7 @@ export component Settings inherits Flickable {
                     if source.url != "": Centered { PillButton { text: "Open"; clicked => { Ui.open-link(source.url); } } }
                     if source.removable: Centered { PillButton { text: "Remove"; clicked => { Ui.remove-source(source.id); } } }
                 }
-                if Ui.removing-source == source.id: Row {
+                if Ui.removing-source != "" && Ui.removing-source == source.id: Row {
                     title: "Remove " + source.name + "?";
                     about: Ui.removing-note;
                     Centered { HorizontalLayout {

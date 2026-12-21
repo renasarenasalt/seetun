@@ -160,13 +160,8 @@ pub struct Fields {
 }
 
 /// Sources that ship with the app.
-const BUNDLED: [&str; 7] = [
+const BUNDLED: [&str; 2] = [
     include_str!("../sources/wallhaven.toml"),
-    include_str!("../sources/wikimedia-commons.toml"),
-    include_str!("../sources/nasa-video.toml"),
-    include_str!("../sources/wikimedia-commons-video.toml"),
-    include_str!("../sources/pixabay-video.toml"),
-    include_str!("../sources/danbooru-video.toml"),
     include_str!("../sources/motionbgs.toml"),
 ];
 

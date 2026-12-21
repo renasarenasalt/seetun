@@ -127,10 +127,6 @@ export component Sidebar inherits Rectangle {
             NavItem { label: "Library videos"; shape: Icons.live; selected: Ui.view == 6; expanded: root.expanded; clicked => { Ui.go(6); } }
             NavItem { label: "Favorites"; shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }
 
-            Rectangle { height: 6px; }
-            Heading { text: "SCREENS"; expanded: root.expanded; }
-            Rectangle { height: 6px; }
-            NavItem { label: "Display"; shape: Icons.monitor; selected: Ui.view == 5; expanded: root.expanded; clicked => { Ui.go(5); } }
 
             Flickable {
                 vertical-stretch: 1;
@@ -189,6 +185,7 @@ export component Sidebar inherits Rectangle {
                 }
             }
 
+            NavItem { label: "Display"; shape: Icons.monitor; selected: Ui.view == 5; expanded: root.expanded; clicked => { Ui.go(5); } }
             NavItem { label: "Settings"; shape: Icons.settings; selected: Ui.view == 3; expanded: root.expanded; clicked => { Ui.go(3); } }
         }
     }

@@ -491,7 +491,7 @@ mod tests {
     fn video(id: &str) -> Wallpaper {
         Wallpaper {
             id: id.into(),
-            source_id: "nasa-video".into(),
+            source_id: "motionbgs".into(),
             source_name: "NASA".into(),
             width: 1920,
             height: 1080,
@@ -554,10 +554,6 @@ mod tests {
         let chosen = chosen_sources(&sources, &config, 0);
         assert!(!chosen.is_empty());
         assert!(chosen.iter().all(|s| s.kind == MediaKind::Video));
-        assert!(chosen.iter().any(|s| s.id == "danbooru-video"));
-        // NASA is off until the user turns it on.
-        assert!(!chosen.iter().any(|s| s.id == "nasa-video"));
-        // Pixabay is off until the user turns it on.
-        assert!(!chosen.iter().any(|s| s.id == "pixabay-video"));
+        assert!(chosen.iter().any(|s| s.id == "motionbgs"));
     }
 }

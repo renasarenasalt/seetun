@@ -1,5 +1,5 @@
 //! Searches a bundled source for real and downloads its first video.
-//! `cargo run -p seetun-core --example provider-check -- nasa-video "earth" [--download]`
+//! `cargo run -p seetun-core --example provider-check -- motionbgs "earth" [--download]`
 //! Needs the network. A key for sources that want one: environment variable `SEETUN_KEY`.
 
 use std::path::Path;
@@ -11,7 +11,7 @@ use seetun_core::Query;
 
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
-    let id = args.next().unwrap_or_else(|| "nasa-video".into());
+    let id = args.next().unwrap_or_else(|| "motionbgs".into());
     let text = args.next().unwrap_or_else(|| "earth".into());
     let download = args.any(|a| a == "--download");
     let (sources, _) = load_all(Path::new("/nonexistent"));

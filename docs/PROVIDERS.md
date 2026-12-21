@@ -93,3 +93,7 @@ that need no key.
 - Pages read: `https://motionbgs.com/search?q=...` (or the tag page it redirects to) and the file at `/dl/4k/<id>/` or `/dl/hd/<id>/`, only when you search or download.
 - The site's terms page does not state a license for the wallpapers; its DMCA page says the art is fan-made and does not name an owner per file. Seetun therefore labels every file "belongs to its creators, personal use, with credit" and keeps the link to the MotionBgs page in the credit file.
 - This reader depends on the layout of the site. If the site changes, the source returns nothing until the reader is updated. Turn it off or remove it in Settings.
+
+## Removed from the bundle
+
+Danbooru, Wikimedia Commons (images and video), NASA and Pixabay video no longer ship with Seetun. Their TOML files live in `crates/seetun-core/tests/data/sources/` as plugin examples: copy one into the plugins folder (or drop it on the window) to use it again.

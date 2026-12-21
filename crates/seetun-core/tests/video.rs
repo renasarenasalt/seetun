@@ -147,9 +147,21 @@ fn existing_image_sources_still_parse() {
     assert_eq!(library::file_name(&results[0]), "wallhaven-abc123.png");
 }
 
+/// The provider files that used to ship with the app are kept as test data, because
+/// they show the plugin format on real answers.
 fn bundled(id: &str) -> Source {
-    let (sources, _) = load_all(Path::new("/nonexistent"));
-    sources.into_iter().find(|s| s.id == id).unwrap()
+    let text = match id {
+        "wikimedia-commons" => include_str!("data/sources/wikimedia-commons.toml"),
+        "nasa-video" => include_str!("data/sources/nasa-video.toml"),
+        "wikimedia-commons-video" => include_str!("data/sources/wikimedia-commons-video.toml"),
+        "pixabay-video" => include_str!("data/sources/pixabay-video.toml"),
+        "danbooru-video" => include_str!("data/sources/danbooru-video.toml"),
+        _ => {
+            let (sources, _) = load_all(Path::new("/nonexistent"));
+            return sources.into_iter().find(|s| s.id == id).unwrap();
+        }
+    };
+    Source::parse(text).unwrap()
 }
 
 #[test]
@@ -256,7 +268,7 @@ fn plugins_install_and_remove_without_touching_built_in_sources() {
     let plugins = base.join("plugins");
     std::fs::create_dir_all(&base).unwrap();
     let file = base.join("mine.toml");
-    let text = include_str!("../sources/danbooru-video.toml").replace("id = \"danbooru-video\"", "id = \"my-booru\"");
+    let text = include_str!("data/sources/danbooru-video.toml").replace("id = \"danbooru-video\"", "id = \"my-booru\"");
     std::fs::write(&file, &text).unwrap();
     let known: Vec<String> = load_all(&plugins).0.iter().map(|s| s.id.clone()).collect();
     let installed = install_plugin(&plugins, &file, &known).unwrap();
@@ -265,8 +277,8 @@ fn plugins_install_and_remove_without_touching_built_in_sources() {
     // Installing twice, or over a built-in source, is refused.
     let known: Vec<String> = load_all(&plugins).0.iter().map(|s| s.id.clone()).collect();
     assert!(install_plugin(&plugins, &file, &known).is_err());
-    assert!(is_bundled("danbooru-video") && !is_bundled("my-booru"));
-    assert!(remove_plugin(&plugins, "danbooru-video").is_err());
+    assert!(is_bundled("wallhaven") && !is_bundled("my-booru"));
+    assert!(remove_plugin(&plugins, "wallhaven").is_err());
     // Downloads are found by the source's prefix, and the plugin goes away alone.
     std::fs::write(base.join("my-booru-1.mp4"), b"abc").unwrap();
     std::fs::write(base.join("other-2.mp4"), b"abc").unwrap();

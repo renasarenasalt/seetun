@@ -54,6 +54,7 @@ component CardView inherits Rectangle {
 }
 
 export component LiveCatalog inherits Flickable {
+    property <string> menu;
     content-height: max(self.height, body.preferred-height);
     changed width => { Ui.catalog-width(self.width - 32px); }
     init => { Ui.catalog-width(self.width - 32px); }
@@ -67,6 +68,7 @@ export component LiveCatalog inherits Flickable {
 
         Text { text: "Live Wallpapers"; color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
         Text { text: "Search with the bar at the top, or pick a topic. One word works best: a series, a character or a place."; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+        // One compact bar. Each button opens a short list of choices right below it.
         HorizontalLayout {
             spacing: 6px;
             alignment: start;
@@ -77,78 +79,118 @@ export component LiveCatalog inherits Flickable {
                 tint: Ui.catalog-favorites-on ? Ui.accent : Theme.soft;
                 clicked => { Ui.catalog-show-favorites(); }
             }
-            Rectangle { width: 6px; }
-            for provider[i] in Ui.catalog-providers: PillButton {
-                text: provider.label;
-                tint: provider.selected && !Ui.catalog-favorites-on ? Ui.accent : Theme.soft;
-                clicked => { Ui.catalog-pick-provider(i); }
+            PillButton {
+                text: "Source";
+                tint: root.menu == "source" ? Ui.accent : Theme.soft;
+                clicked => { root.menu = root.menu == "source" ? "" : "source"; }
             }
-            Rectangle { width: 12px; }
-            for size[i] in Ui.catalog-sizes: PillButton {
-                text: size.label;
-                tint: size.selected ? Ui.accent : Theme.soft;
-                clicked => { Ui.catalog-pick-size(i); }
+            PillButton {
+                text: Ui.category-picked == "" ? "Category" : Ui.category-picked;
+                tint: root.menu == "category" || Ui.category-picked != "" ? Ui.accent : Theme.soft;
+                clicked => { root.menu = root.menu == "category" ? "" : "category"; }
             }
-        }
-        HorizontalLayout {
-            spacing: 6px;
-            alignment: start;
-            height: 30px;
-            for category in ["Anime", "Gaming", "Nature", "Space", "Cyberpunk", "Abstract", "Pixel Art"]: PillButton {
-                text: category;
-                height: 30px;
-                pad: 12px;
-                base: Ui.category-picked == category ? #f0eee9 : Theme.field;
-                tint: Ui.category-picked == category ? #000000 : Theme.soft;
-                clicked => { Ui.catalog-category(category); }
+            PillButton {
+                text: "Popular";
+                tint: root.menu == "popular" ? Ui.accent : Theme.soft;
+                clicked => { root.menu = root.menu == "popular" ? "" : "popular"; }
             }
-        }
-        HorizontalLayout {
-            spacing: 6px;
-            alignment: start;
-            height: 30px;
-            Text { text: "Popular:"; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
-            for topic in ["Scenery", "Genshin Impact", "Honkai: Star Rail", "Blue Archive", "Elden Ring", "Touhou", "Hatsune Miku", "Pokemon", "Cyberpunk", "Zelda"]: PillButton {
-                text: topic;
-                height: 30px;
-                pad: 12px;
-                tint: Theme.soft;
-                clicked => { Ui.catalog-search(topic); }
+            PillButton {
+                text: "Size";
+                tint: root.menu == "size" ? Ui.accent : Theme.soft;
+                clicked => { root.menu = root.menu == "size" ? "" : "size"; }
+            }
+            PillButton {
+                text: "More places";
+                shape: Icons.external;
+                tint: root.menu == "places" ? Ui.accent : Theme.soft;
+                clicked => { root.menu = root.menu == "places" ? "" : "places"; }
             }
         }
-        for tip in [
-            { title: "Recommended: Animated Scenes Vol.1 by YUQIWORKS", note: "12 anime loops, 2560x1440. Their license does not allow redistributing the files, so buy the pack and drop its videos on Library videos.", link: "https://yuqiworks.itch.io/animated-scenes-vol1" },
-            { title: "Wallsflow", note: "Free for personal use; the creators own the wallpapers. The site does not allow apps to fetch from it, so download in your browser and drop the MP4 on Library videos.", link: "https://wallsflow.com/" },
-        ]: Rectangle {
-            height: 52px;
-            border-radius: Theme.radius;
+        if root.menu != "": Rectangle {
             background: #16161a;
+            border-radius: Theme.radius;
             border-width: 1px;
             border-color: #26262c;
-            HorizontalLayout {
-                padding: 12px;
-                spacing: 12px;
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    alignment: center;
-                    Text { text: tip.title; color: Theme.text; font-size: 13px; }
-                    Text { text: tip.note; color: Theme.muted; font-size: 11px; overflow: elide; }
+            height: menu-body.preferred-height + 20px;
+            menu-body := VerticalLayout {
+                padding: 10px;
+                spacing: 6px;
+                alignment: start;
+                if root.menu == "source": HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    height: 30px;
+                    for provider[i] in Ui.catalog-providers: PillButton {
+                        text: provider.label;
+                        height: 30px;
+                        pad: 12px;
+                        tint: provider.selected && !Ui.catalog-favorites-on ? Ui.accent : Theme.soft;
+                        clicked => { Ui.catalog-pick-provider(i); root.menu = ""; }
+                    }
                 }
-                PillButton { text: "Open page"; shape: Icons.external; height: 28px; clicked => { Ui.open-link(tip.link); } }
-            }
-        }
-        HorizontalLayout {
-            spacing: 6px;
-            alignment: start;
-            height: 30px;
-            Text { text: "More anime and game places (they do not allow apps, so download in your browser and use Import videos):"; color: Theme.muted; font-size: 11px; vertical-alignment: center; }
-            for place in [{ name: "MoeWalls", link: "https://moewalls.com/" }, { name: "DesktopHut", link: "https://www.desktophut.com/" }, { name: "WallpaperWaifu", link: "https://wallpaperwaifu.com/" }]: PillButton {
-                text: place.name;
-                shape: Icons.external;
-                height: 30px;
-                pad: 12px;
-                tint: Theme.soft;
-                clicked => { Ui.open-link(place.link); }
+                if root.menu == "size": HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    height: 30px;
+                    for size[i] in Ui.catalog-sizes: PillButton {
+                        text: size.label;
+                        height: 30px;
+                        pad: 12px;
+                        tint: size.selected ? Ui.accent : Theme.soft;
+                        clicked => { Ui.catalog-pick-size(i); root.menu = ""; }
+                    }
+                }
+                if root.menu == "category": HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    height: 30px;
+                    for category in ["Anime", "Gaming", "Nature", "Space", "Cyberpunk", "Abstract", "Pixel Art"]: PillButton {
+                        text: category;
+                        height: 30px;
+                        pad: 12px;
+                        base: Ui.category-picked == category ? #f0eee9 : Theme.field;
+                        tint: Ui.category-picked == category ? #000000 : Theme.soft;
+                        clicked => { Ui.catalog-category(category); root.menu = ""; }
+                    }
+                }
+                if root.menu == "popular": VerticalLayout {
+                    spacing: 6px;
+                    for row in [["Scenery", "Genshin Impact", "Honkai: Star Rail", "Blue Archive", "Elden Ring"], ["Touhou", "Hatsune Miku", "Pokemon", "Cyberpunk", "Zelda"]]: HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        height: 30px;
+                        for topic in row: PillButton {
+                            text: topic;
+                            height: 30px;
+                            pad: 12px;
+                            tint: Theme.soft;
+                            clicked => { Ui.catalog-search(topic); root.menu = ""; }
+                        }
+                    }
+                }
+                if root.menu == "places": VerticalLayout {
+                    spacing: 6px;
+                    Text { text: "These sites do not let apps fetch from them. Download in your browser, then use Import videos on Library videos."; color: Theme.muted; font-size: 11px; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        height: 30px;
+                        for place in [
+                            { name: "MoeWalls", link: "https://moewalls.com/" },
+                            { name: "DesktopHut", link: "https://www.desktophut.com/" },
+                            { name: "WallpaperWaifu", link: "https://wallpaperwaifu.com/" },
+                            { name: "Wallsflow", link: "https://wallsflow.com/" },
+                            { name: "Animated Scenes Vol.1 (paid pack)", link: "https://yuqiworks.itch.io/animated-scenes-vol1" },
+                        ]: PillButton {
+                            text: place.name;
+                            shape: Icons.external;
+                            height: 30px;
+                            pad: 12px;
+                            tint: Theme.soft;
+                            clicked => { Ui.open-link(place.link); }
+                        }
+                    }
+                }
             }
         }
         if Ui.catalog-notice != "": Text { text: Ui.catalog-notice; color: Theme.muted; wrap: word-wrap; }

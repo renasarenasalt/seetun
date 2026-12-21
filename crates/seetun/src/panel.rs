@@ -28,29 +28,6 @@ pub struct State {
 
 const RESOLUTIONS: [(&str, u32, u32); 3] = [("1080p", 1920, 1080), ("Ultrawide", 3440, 1440), ("4K", 3840, 2160)];
 const MAX_COLORS: usize = 8;
-/// Sources named in the design that the app cannot search yet.
-const NOT_BUILT: [(&str, &str); 2] = [
-    ("Wallpapers.com", "Not connected yet"),
-    ("Wallpaper Abyss (Alphacoders)", "Not connected yet"),
-];
-/// Sites whose terms do not allow apps: the button opens them in the browser.
-const BROWSER_SITES: [(&str, &str, &str); 3] = [
-    (
-        "4K Wallpapers",
-        "Their terms don't allow apps · download there, then drag the file into Seetun",
-        "https://4kwallpapers.com/anime/",
-    ),
-    (
-        "HDQwalls",
-        "Their terms don't allow apps · download there, then drag the file into Seetun",
-        "https://hdqwalls.com/category/anime-wallpapers",
-    ),
-    (
-        "Pinterest",
-        "Doesn't allow automated access · pins are often reposts",
-        "https://www.pinterest.com/scarlxrd18/anime-wallpaper/",
-    ),
-];
 const LOGOS: [&str; 4] = [
     "M12 2l10 10-10 10L2 12zM12 7l5 5-5 5-5-5z",
     "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15.5 8.5C15 7.4 13.7 7 12 7c-2 0-3.3 1-3.3 2.4 0 3.4 6.8 1.7 6.8 5.1 0 1.5-1.4 2.5-3.5 2.5-1.8 0-3.1-.6-3.6-1.8",
@@ -232,18 +209,9 @@ fn show_sources(app: &App, window: &AppWindow) {
             row(&s.id, &s.name, &about, group, config.is_enabled(s), true, "")
         })
     };
-    rows.extend(real("wallhaven", "ANIME AND GAMES"));
-    for (name, about) in NOT_BUILT {
-        rows.push(row("", name, about, "", false, false, ""));
-    }
-    rows.extend(real("wikimedia-commons", "CALM AND SPACE"));
-    for (i, (name, about, url)) in BROWSER_SITES.iter().enumerate() {
-        let group = if i == 0 { "OPENS IN YOUR BROWSER" } else { "" };
-        rows.push(row("", name, about, group, false, true, url));
-    }
-    let plugins = all
-        .iter()
-        .filter(|s| s.id != "wallhaven" && s.id != "wikimedia-commons");
+    rows.extend(real("wallhaven", "BUILT IN"));
+    rows.extend(real("motionbgs", ""));
+    let plugins = all.iter().filter(|s| !seetun_core::source::is_bundled(&s.id));
     for (i, s) in plugins.enumerate() {
         let group = if i == 0 { "PLUGINS" } else { "" };
         let mut one = row(&s.id, &s.name, &s.description, group, config.is_enabled(s), true, "");
