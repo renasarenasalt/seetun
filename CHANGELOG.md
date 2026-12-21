@@ -2,6 +2,11 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
+## Unreleased
+
+- Display screen redesigned: choose a monitor, a large picture of what it shows now, Single or Slideshow, the player controls together, and collections of Library videos.
+- macOS: live wallpapers (experimental). `seetun-live` now runs on macOS and draws the video behind the desktop icons. It ships inside Seetun.app.
+
 ## 1.0.0 - 2026-12-21
 - Seetun 1.0. Live wallpapers: MP4 and WebM videos play behind the desktop icons, on one or every monitor, with a small background player (`seetun-live`) and a tray icon on Windows.
 - New Live Wallpapers screen, with the same look as Discover: categories (Anime, Gaming, Minimalist, All), pinned searches, and drop-down menus at the top for source, category, popularity, size and more places. 4K is the default size.

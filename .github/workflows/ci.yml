@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "macos-*"]
   pull_request:
 
 jobs:
@@ -133,6 +133,7 @@ jobs:
           (cd "$RUNNER_TEMP/rel" && shasum -a 256 Seetun-macos-arm64.dmg | sed 's/Seetun-macos-arm64.dmg/Seetun.dmg/' > Seetun-macos-arm64.dmg.sha256)
           HOME="$RUNNER_TEMP/home" SEETUN_RELEASE_URL="file://$RUNNER_TEMP/rel" sh install.sh
           test -x "$RUNNER_TEMP/home/Applications/Seetun.app/Contents/MacOS/seetun"
+          test -x "$RUNNER_TEMP/home/Applications/Seetun.app/Contents/MacOS/seetun-live"
           HOME="$RUNNER_TEMP/home" sh uninstall.sh
           test ! -e "$RUNNER_TEMP/home/Applications/Seetun.app"
       - name: Start the program

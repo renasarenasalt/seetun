@@ -28,9 +28,17 @@ fn main() -> anyhow::Result<()> {
     linux::run()
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(target_os = "macos")]
+mod macos;
+
+#[cfg(target_os = "macos")]
+fn main() -> anyhow::Result<()> {
+    macos::run()
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 fn main() {
-    eprintln!("seetun-live only runs on Windows and Linux");
+    eprintln!("seetun-live only runs on Windows, Linux and macOS");
 }
 
 #[cfg(windows)]

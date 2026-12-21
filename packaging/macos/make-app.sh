@@ -8,6 +8,8 @@ app="$out/Seetun.app"
 rm -rf "$out"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp target/release/seetun "$app/Contents/MacOS/seetun"
+# The live wallpaper player lives next to the app: Seetun starts it from there.
+cp target/release/seetun-live "$app/Contents/MacOS/seetun-live"
 
 # Icon. Seetun.icon is made in Icon Composer (light, dark and tinted looks);
 # actool turns it into Assets.car for current macOS and an .icns for older ones.

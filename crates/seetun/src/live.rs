@@ -1,7 +1,7 @@
 //! Talks to `seetun-live`, the resident process that plays live wallpapers.
 //! One JSON line goes in and one comes out through a named pipe.
 
-#[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_imports))]
+#[cfg_attr(not(any(windows, unix)), allow(unused_imports))]
 use std::io::{BufRead, BufReader, Write};
 use std::time::{Duration, Instant};
 
@@ -33,8 +33,8 @@ fn exchange(request: &Request) -> Result<Response> {
     live::decode_response(&line)
 }
 
-/// Linux: the player listens on a Unix socket.
-#[cfg(target_os = "linux")]
+/// Linux and macOS: the player listens on a Unix socket.
+#[cfg(unix)]
 fn exchange(request: &Request) -> Result<Response> {
     let stream = std::os::unix::net::UnixStream::connect(live::socket_path()).map_err(|_| missing())?;
     stream.set_read_timeout(Some(Duration::from_secs(5)))?;
@@ -48,14 +48,14 @@ fn exchange(request: &Request) -> Result<Response> {
     live::decode_response(&line)
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(any(windows, unix)))]
 fn exchange(_request: &Request) -> Result<Response> {
     Err(unsupported())
 }
 
-#[cfg_attr(any(windows, target_os = "linux"), allow(dead_code))]
+#[cfg_attr(any(windows, unix), allow(dead_code))]
 fn unsupported() -> anyhow::Error {
-    anyhow!("Live wallpapers (seetun-live) are only available on Windows and Linux so far")
+    anyhow!("Live wallpapers (seetun-live) are only available on Windows, Linux and macOS")
 }
 
 /// Starts `seetun-live --headless` from the folder of this program.
@@ -88,7 +88,7 @@ fn start() -> Result<()> {
 
 /// Sends a request, starting the service first when it is not running.
 pub fn send(request: &Request) -> Result<Response> {
-    if cfg!(not(any(windows, target_os = "linux"))) {
+    if cfg!(not(any(windows, unix))) {
         return Err(unsupported());
     }
     match exchange(request) {

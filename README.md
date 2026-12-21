@@ -48,7 +48,7 @@ Version 1.0. Windows is the most tested. Linux and macOS are built and checked a
 | Interface, search, library, favorites, ratings | Working on Windows, Linux and macOS |
 | Set wallpaper, start with the system | Windows, Linux (GNOME, KDE, XFCE, Cinnamon, MATE, `feh`, `swww`) and macOS |
 | Slideshow folder | Windows only |
-| Live wallpapers | Windows. Linux is experimental: it needs `mpvpaper` (Wayland) or `mpv` (X11), has no tray icon and does not pause for full screen apps. Not on macOS yet |
+| Live wallpapers | Windows. Linux is experimental: it needs `mpvpaper` (Wayland) or `mpv` (X11), has no tray icon and does not pause for full screen apps. macOS is experimental and written without a Mac at hand: it draws the video behind the icons with AVFoundation, has no menu bar icon, ignores the frame rate setting and does not pause for full screen apps; video pictures in the library need `ffmpeg` |
 | Self update | Windows and Linux. On macOS, install the new disk image |
 | Wallpapers.com and Wallpaper Abyss | Listed, not connected yet |
 | Added links | A plugin file or a WordPress site, in Settings, Sources |
