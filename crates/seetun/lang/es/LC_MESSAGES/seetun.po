@@ -1,0 +1,626 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "(click to change)"
+msgstr "(clic para cambiar)"
+
+msgid "1 hour"
+msgstr "1 hora"
+
+msgid "30 FPS"
+msgstr "30 FPS"
+
+msgid "60 FPS"
+msgstr "60 FPS"
+
+msgid "A different welcome screen every time"
+msgstr "Una pantalla de bienvenida distinta cada vez"
+
+msgid "AMOLED wallpapers: pure black backgrounds"
+msgstr "Fondos AMOLED: negro puro"
+
+msgid "About Seetun"
+msgstr "Acerca de Seetun"
+
+msgid "Abstract"
+msgstr "Abstracto"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Add a site or a plugin link"
+msgstr "Añade un sitio o el enlace de un plugin"
+
+msgid "Add to favorites"
+msgstr "Añadir a favoritos"
+
+msgid "All"
+msgstr "Todo"
+
+msgid "All changes"
+msgstr "Todos los cambios"
+
+msgid "Anime"
+msgstr "Anime"
+
+msgid "App icon"
+msgstr "Icono de la app"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Arrow keys move between wallpapers, and Escape closes whatever is open."
+msgstr "Las flechas del teclado te mueven entre fondos y Escape cierra lo que esté abierto."
+
+msgid "As Feed"
+msgstr "Como Feed"
+
+msgid "As List"
+msgstr "Como lista"
+
+msgid "As Stack"
+msgstr "Como pila"
+
+msgid "As Vertical"
+msgstr "Como vertical"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Automatic updates"
+msgstr "Actualizaciones automáticas"
+
+msgid "Balanced"
+msgstr "Equilibrado"
+
+msgid "CATEGORIES"
+msgstr "CATEGORÍAS"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "Change Library Location..."
+msgstr "Cambiar ubicación de la biblioteca..."
+
+msgid "Change a wallpaper every:"
+msgstr "Cambiar de fondo cada:"
+
+msgid "Changelog"
+msgstr "Novedades"
+
+msgid "Check for Updates..."
+msgstr "Buscar actualizaciones..."
+
+msgid "Check now"
+msgstr "Buscar ahora"
+
+msgid "Clear"
+msgstr "Claro"
+
+msgid "Clear cache"
+msgstr "Vaciar caché"
+
+msgid "Click to add your own quote"
+msgstr "Haz clic para añadir tu propia frase"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Close Window"
+msgstr "Cerrar ventana"
+
+msgid "Close preview"
+msgstr "Cerrar vista previa"
+
+msgid "Confirm delete"
+msgstr "Confirmar borrado"
+
+msgid "Credit"
+msgstr "Créditos"
+
+msgid "Cyberpunk"
+msgstr "Cyberpunk"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Dark, light, or the one your system uses"
+msgstr "Oscuro, claro o el que use tu sistema"
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Delete them too"
+msgstr "Borrarlas también"
+
+msgid "Delete this wallpaper?"
+msgstr "¿Borrar este fondo?"
+
+msgid "Desktop preview with taskbar"
+msgstr "Vista previa del escritorio con la barra de tareas"
+
+msgid "Discover"
+msgstr "Descubrir"
+
+msgid "Display"
+msgstr "Pantalla"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Download and install new versions for you"
+msgstr "Descarga e instala las versiones nuevas por ti"
+
+msgid "Download folder"
+msgstr "Carpeta de descargas"
+
+msgid "Downloaded"
+msgstr "Descargado"
+
+msgid "Downloading..."
+msgstr "Descargando..."
+
+msgid "Downloads"
+msgstr "Descargas"
+
+msgid "Drop a plugin .toml file on this window to install it, or open the folder"
+msgstr "Suelta un archivo .toml de plugin en esta ventana para instalarlo, o abre la carpeta"
+
+msgid "Drop images here"
+msgstr "Suelta imágenes aquí"
+
+msgid "Edit welcome message"
+msgstr "Editar mensaje de bienvenida"
+
+msgid "Every picture keeps its credit, so you always know who made it."
+msgstr "Cada imagen conserva su crédito, así siempre sabes quién la hizo."
+
+msgid "Favorites"
+msgstr "Favoritos"
+
+msgid "Feed"
+msgstr "Feed"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Folder name"
+msgstr "Nombre de la carpeta"
+
+msgid "Frosted"
+msgstr "Esmerilado"
+
+msgid "Games"
+msgstr "Juegos"
+
+msgid "Gaming"
+msgstr "Juegos"
+
+msgid "General"
+msgstr "General"
+
+msgid "Got it"
+msgstr "Entendido"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Horizon"
+msgstr "Horizonte"
+
+msgid "Hover a wallpaper to preview it, rate it with stars, download it or set it as your wallpaper."
+msgstr "Pasa el cursor sobre un fondo para verlo, puntúalo con estrellas, descárgalo o ponlo como fondo."
+
+msgid "How much of what is behind the window shows through"
+msgstr "Cuánto de lo que hay detrás de la ventana se transparenta"
+
+msgid "IMAGES"
+msgstr "IMÁGENES"
+
+msgid "Import videos"
+msgstr "Importar videos"
+
+msgid "It searches several free sources at once, so you browse one gallery instead of many sites. Wallpapers that fit your screen come first."
+msgstr "Busca en varias fuentes gratuitas a la vez, así exploras una sola galería en vez de muchos sitios. Los fondos que encajan con tu pantalla van primero."
+
+msgid "Keep"
+msgstr "Conservar"
+
+msgid "Keep downloads"
+msgstr "Conservar las descargas"
+
+msgid "Keep menu open"
+msgstr "Mantener el menú abierto"
+
+msgid "Keep what you like"
+msgstr "Guarda lo que te guste"
+
+msgid "LIBRARY"
+msgstr "BIBLIOTECA"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Larger Wallpapers"
+msgstr "Fondos más grandes"
+
+msgid "Less popular"
+msgstr "Menos populares"
+
+msgid "Library"
+msgstr "Biblioteca"
+
+msgid "Library holds what you downloaded, in folders you can arrange. Favorites shows your starred ones. Settings has the sources, the download folder and the Changelog."
+msgstr "La biblioteca guarda lo que descargaste, en carpetas que puedes ordenar. Favoritos muestra los que marcaste con estrella. Ajustes tiene las fuentes, la carpeta de descargas y las novedades."
+
+msgid "License"
+msgstr "Licencia"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Live"
+msgstr "En vivo"
+
+msgid "Live Wallpapers"
+msgstr "Fondos en vivo"
+
+msgid "Load more"
+msgstr "Cargar más"
+
+msgid "Loading..."
+msgstr "Cargando..."
+
+msgid "Made by renas"
+msgstr "Hecho por renas"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Minimalist"
+msgstr "Minimalista"
+
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgid "Monogram"
+msgstr "Monograma"
+
+msgid "Moon"
+msgstr "Luna"
+
+msgid "More places"
+msgstr "Más sitios"
+
+msgid "More popular"
+msgstr "Más populares"
+
+msgid "Move folder"
+msgstr "Mover carpeta"
+
+msgid "Nature"
+msgstr "Naturaleza"
+
+msgid "New folder"
+msgstr "Nueva carpeta"
+
+msgid "New name"
+msgstr "Nombre nuevo"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Next similar"
+msgstr "Siguiente similar"
+
+msgid "Offline mode"
+msgstr "Modo sin conexión"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open Library"
+msgstr "Abrir biblioteca"
+
+msgid "Open Library in Finder"
+msgstr "Abrir la biblioteca en Finder"
+
+msgid "Open Seetun when you sign in"
+msgstr "Abrir Seetun al iniciar sesión"
+
+msgid "Open in {}"
+msgstr "Abrir en {}"
+
+msgid "Open plugin folder"
+msgstr "Abrir carpeta de plugins"
+
+msgid "Open source site"
+msgstr "Abrir el sitio de origen"
+
+msgid "Open source, GPL-3.0"
+msgstr "Código abierto, GPL-3.0"
+
+msgid "Open wallpaper settings"
+msgstr "Abrir ajustes de fondo de pantalla"
+
+msgid "PINNED"
+msgstr "FIJADAS"
+
+msgid "Paste the link of a plugin file (.toml) or of a WordPress site. Seetun reads the site's public feed if its robots.txt allows it. Only add sites whose terms allow downloading."
+msgstr "Pega el enlace de un archivo de plugin (.toml) o de un sitio WordPress. Seetun lee el feed público del sitio si su robots.txt lo permite. Añade solo sitios cuyas condiciones permitan descargar."
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Pin this search"
+msgstr "Fijar esta búsqueda"
+
+msgid "Pixel Art"
+msgstr "Pixel art"
+
+msgid "Play on all monitors"
+msgstr "Reproducir en todos los monitores"
+
+msgid "Play playlist"
+msgstr "Reproducir playlist"
+
+msgid "Play this folder on the desktop"
+msgstr "Reproducir esta carpeta en el escritorio"
+
+msgid "Playlists are the folders of Library videos. Pick one, then send it to a monitor:"
+msgstr "Las playlists son las carpetas de videos de la biblioteca. Elige una y envíala a un monitor:"
+
+msgid "Plugins"
+msgstr "Plugins"
+
+msgid "Popular"
+msgstr "Popular"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "Previews kept to load faster"
+msgstr "Miniaturas guardadas para cargar más rápido"
+
+msgid "Previous similar"
+msgstr "Similar anterior"
+
+msgid "Prism"
+msgstr "Prisma"
+
+msgid "Quit Seetun"
+msgstr "Salir de Seetun"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Remove from favorites"
+msgstr "Quitar de favoritos"
+
+msgid "Remove {}"
+msgstr "Quitar {}"
+
+msgid "Remove {}?"
+msgstr "¿Quitar {}?"
+
+msgid "Rename"
+msgstr "Renombrar"
+
+msgid "Rename folder"
+msgstr "Renombrar carpeta"
+
+msgid "Report a Problem"
+msgstr "Informar de un problema"
+
+msgid "Resolution"
+msgstr "Resolución"
+
+msgid "Restart to update"
+msgstr "Reiniciar para actualizar"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "SORT BY"
+msgstr "ORDENAR POR"
+
+msgid "STARS"
+msgstr "ESTRELLAS"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save name"
+msgstr "Guardar nombre"
+
+msgid "Saved for offline use"
+msgstr "Guardado para usar sin conexión"
+
+msgid "Saved page"
+msgstr "Página guardada"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Search with the bar at the top, or pick a topic. One word works best: a series, a character or a place."
+msgstr "Busca con la barra de arriba o elige un tema. Una sola palabra funciona mejor: una serie, un personaje o un lugar."
+
+msgid "Seetun finds wallpapers for your desktop, with a focus on anime and games, and sets them with one click."
+msgstr "Seetun encuentra fondos para tu escritorio, con foco en anime y juegos, y los pone con un clic."
+
+msgid "Seetun on GitHub"
+msgstr "Seetun en GitHub"
+
+msgid "Set as live wallpaper"
+msgstr "Poner como fondo en vivo"
+
+msgid "Set as wallpaper"
+msgstr "Poner como fondo"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Settings..."
+msgstr "Ajustes..."
+
+msgid "Shuffle"
+msgstr "Aleatorio"
+
+msgid "Shuffle Now"
+msgstr "Mezclar ahora"
+
+msgid "Shuffle now"
+msgstr "Mezclar ahora"
+
+msgid "Shuffle wallpapers on open"
+msgstr "Mezclar fondos al abrir"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Skip"
+msgstr "Omitir"
+
+msgid "Slideshow of your videos"
+msgstr "Presentación de tus videos"
+
+msgid "Smaller Wallpapers"
+msgstr "Fondos más pequeños"
+
+msgid "Source"
+msgstr "Fuente"
+
+msgid "Sources"
+msgstr "Fuentes"
+
+msgid "Space"
+msgstr "Espacio"
+
+msgid "Stack"
+msgstr "Pila"
+
+msgid "Start"
+msgstr "Empezar"
+
+msgid "Static"
+msgstr "Estático"
+
+msgid "Stop fetching and use only what you have saved"
+msgstr "Deja de buscar y usa solo lo que tienes guardado"
+
+msgid "Stop player"
+msgstr "Detener reproductor"
+
+msgid "Sync app color with wallpaper"
+msgstr "Sincronizar el color de la app con el fondo"
+
+msgid "The language of the whole app"
+msgstr "El idioma de toda la app"
+
+msgid "The side menu switches between Anime, Games and Minimalist. The colored dots filter by color, and the phone button finds pure black AMOLED wallpapers."
+msgstr "El menú lateral cambia entre Anime, Juegos y Minimalista. Los puntos de color filtran por color y el botón del teléfono busca fondos AMOLED de negro puro."
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "They don't let apps fetch from them: download in your browser, then Import videos."
+msgstr "No dejan que las apps descarguen de ellos: descarga en tu navegador y luego usa Importar videos."
+
+msgid "They move into your Downloads folder"
+msgstr "Se mueven a tu carpeta de Descargas"
+
+msgid "Thumbnail cache"
+msgstr "Caché de miniaturas"
+
+msgid "Try a search"
+msgstr "Prueba una búsqueda"
+
+msgid "Type in the search box at the top, or start from one of these:"
+msgstr "Escribe en la barra de búsqueda de arriba, o empieza con una de estas:"
+
+msgid "Unpin menu"
+msgstr "Soltar menú"
+
+msgid "Updates"
+msgstr "Actualizaciones"
+
+msgid "Uploaded by"
+msgstr "Subido por"
+
+msgid "Use as slideshow"
+msgstr "Usar como presentación"
+
+msgid "VIDEOS"
+msgstr "VIDEOS"
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "View"
+msgstr "Ver"
+
+msgid "Wallpaper"
+msgstr "Fondo"
+
+msgid "Wallpaper manager for anime and games"
+msgstr "Gestor de fondos para anime y juegos"
+
+msgid "Wallpapers go to"
+msgstr "Los fondos van a"
+
+msgid "Welcome"
+msgstr "Bienvenido"
+
+msgid "Welcome to Seetun"
+msgstr "Bienvenido a Seetun"
+
+msgid "What changed"
+msgstr "Qué hay de nuevo"
+
+msgid "Window"
+msgstr "Ventana"
+
+msgid "Window glass"
+msgstr "Cristal de la ventana"
+
+msgid "Write your quote"
+msgstr "Escribe tu frase"
+
+msgid "YOUR OWN"
+msgstr "LOS TUYOS"
+
+msgid "Your Downloads and folders stay available without internet"
+msgstr "Tus descargas y carpetas siguen disponibles sin internet"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Zoom in"
+msgstr "Acercar"
+
+msgid "Zoom out"
+msgstr "Alejar"
+
+msgid "current"
+msgstr "actual"
+
+msgid "{} min"
+msgstr "{} min"
+
+msgid "{} of 3"
+msgstr "{} de 3"

@@ -32,7 +32,7 @@ export component Button inherits Rectangle {
     border-radius: self.height / 2;
     border-width: root.bordered ? 1px : 0px;
     border-color: Theme.line;
-    background: touch.has-hover && root.active ? root.base.mix(#ffffff, 0.9) : root.base;
+    background: touch.has-hover && root.active ? root.base.mix(Theme.ink, 0.9) : root.base;
     opacity: root.active ? 1 : 0.4;
     accessible-role: button;
     accessible-label: root.label;
@@ -61,7 +61,7 @@ export component IconButton inherits Button {
     in property <string> shape;
     in property <length> size: 36px;
     in property <length> icon-size: 18px;
-    in property <color> tint: #ffffff;
+    in property <color> tint: Theme.ink;
     in property <bool> filled;
 
     width: self.size;
@@ -80,7 +80,7 @@ export component IconButton inherits Button {
 export component PillButton inherits Button {
     in property <string> text;
     in property <string> shape;
-    in property <color> tint: #ffffff;
+    in property <color> tint: Theme.ink;
     in property <length> pad: 16px;
 
     base: Theme.field;
@@ -116,8 +116,8 @@ export component Toggle inherits Rectangle {
     height: 24px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: #ffffff33;
-    background: root.checked ? #f0eee9 : Theme.field;
+    border-color: Theme.ink.with-alpha(0.2);
+    background: root.checked ? Theme.accent-fill : Theme.field;
     opacity: root.active ? 1 : 0.35;
     accessible-role: switch;
     accessible-label: root.label;
@@ -151,7 +151,7 @@ export component Field inherits Rectangle {
     height: 36px;
     border-radius: self.height / 2;
     border-width: 1px;
-    border-color: #ffffff33;
+    border-color: Theme.ink.with-alpha(0.2);
     background: Theme.field;
     forward-focus: input;
 
@@ -172,7 +172,7 @@ export component Field inherits Rectangle {
         width: parent.width - 28px;
         height: parent.height;
         text <=> root.text;
-        color: #ffffff;
+        color: Theme.ink;
         vertical-alignment: center;
         single-line: true;
         accessible-label: root.placeholder;

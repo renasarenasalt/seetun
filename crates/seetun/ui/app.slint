@@ -23,7 +23,7 @@ component Body inherits Rectangle {
     // On macOS the glass shows through; a little of the dark base keeps the text readable.
     Rectangle { background: Ui.glass ? Theme.background.with-alpha(Ui.glass-level == 0 ? 0.18 : Ui.glass-level == 1 ? 0.5 : 0.8) : transparent; }
     // Soft light from the top, as in the design.
-    Rectangle { background: @linear-gradient(180deg, #ffffff14 0%, #ffffff03 14%, #ffffff00 100%); }
+    Rectangle { background: @linear-gradient(180deg, Theme.ink.with-alpha(0.08) 0%, Theme.ink.with-alpha(0.012) 14%, Theme.ink.with-alpha(0) 100%); }
     Rectangle { width: parent.width; height: 260px; background: @radial-gradient(circle, #8a8b8f14 0%, #8a8b8f00 100%); }
 
     keys := FocusScope {
@@ -53,7 +53,7 @@ component Body inherits Rectangle {
             height: parent.height - 64px;
             border-radius: 10px;
             border-width: 1px;
-            border-color: #ffffff33;
+            border-color: Theme.ink.with-alpha(0.2);
             background: Theme.panel;
             clip: true;
             property <length> covered: self.x - 68px;
@@ -102,7 +102,7 @@ component Body inherits Rectangle {
             border-radius: 14px;
             border-width: 1px;
             border-color: Theme.line;
-            background: #060607e6;
+            background: Theme.popup;
             message := Text {
                 x: 14px;
                 width: parent.width - 28px;
@@ -201,46 +201,46 @@ export component MacWindow inherits Window {
     MenuBar {
         Menu {
             title: "Seetun";
-            MenuItem { role: MenuItemRole.about; title: "About Seetun"; activated => { Ui.open-link("https://github.com/renasarenasalt/seetun"); } }
-            MenuItem { role: MenuItemRole.preferences; title: "Settings..."; activated => { Ui.go(3); } }
-            MenuItem { role: MenuItemRole.quit; title: "Quit Seetun"; activated => { Ui.window-close(); } }
+            MenuItem { role: MenuItemRole.about; title: @tr("About Seetun"); activated => { Ui.open-link("https://github.com/renasarenasalt/seetun"); } }
+            MenuItem { role: MenuItemRole.preferences; title: @tr("Settings..."); activated => { Ui.go(3); } }
+            MenuItem { role: MenuItemRole.quit; title: @tr("Quit Seetun"); activated => { Ui.window-close(); } }
         }
         Menu {
-            title: "File";
-            MenuItem { title: "Open Library in Finder"; shortcut: @keys(Control + O); activated => { Ui.open-explorer(); } }
-            MenuItem { title: "Change Library Location..."; activated => { Ui.change-folder(); } }
+            title: @tr("File");
+            MenuItem { title: @tr("Open Library in Finder"); shortcut: @keys(Control + O); activated => { Ui.open-explorer(); } }
+            MenuItem { title: @tr("Change Library Location..."); activated => { Ui.change-folder(); } }
             MenuSeparator { }
-            MenuItem { title: "Check for Updates..."; activated => { Ui.check-update(); } }
+            MenuItem { title: @tr("Check for Updates..."); activated => { Ui.check-update(); } }
             MenuSeparator { }
-            MenuItem { title: "Close Window"; shortcut: @keys(Control + W); activated => { Ui.window-close(); } }
+            MenuItem { title: @tr("Close Window"); shortcut: @keys(Control + W); activated => { Ui.window-close(); } }
         }
         Menu {
-            title: "View";
-            MenuItem { title: "Discover"; shortcut: @keys(Control + "1"); activated => { Ui.go(0); } }
-            MenuItem { title: "Library"; shortcut: @keys(Control + "2"); activated => { Ui.go(1); } }
-            MenuItem { title: "Favorites"; shortcut: @keys(Control + "3"); activated => { Ui.go(2); } }
+            title: @tr("View");
+            MenuItem { title: @tr("Discover"); shortcut: @keys(Control + "1"); activated => { Ui.go(0); } }
+            MenuItem { title: @tr("Library"); shortcut: @keys(Control + "2"); activated => { Ui.go(1); } }
+            MenuItem { title: @tr("Favorites"); shortcut: @keys(Control + "3"); activated => { Ui.go(2); } }
             MenuSeparator { }
-            MenuItem { title: "As Stack"; activated => { Ui.set-mode(0); } }
-            MenuItem { title: "As Vertical"; activated => { Ui.set-mode(1); } }
-            MenuItem { title: "As Feed"; activated => { Ui.set-mode(2); } }
-            MenuItem { title: "As List"; activated => { Ui.set-mode(3); } }
+            MenuItem { title: @tr("As Stack"); activated => { Ui.set-mode(0); } }
+            MenuItem { title: @tr("As Vertical"); activated => { Ui.set-mode(1); } }
+            MenuItem { title: @tr("As Feed"); activated => { Ui.set-mode(2); } }
+            MenuItem { title: @tr("As List"); activated => { Ui.set-mode(3); } }
             MenuSeparator { }
-            MenuItem { title: "Smaller Wallpapers"; shortcut: @keys(Control + "-"); activated => { Ui.zoom(1); } }
-            MenuItem { title: "Larger Wallpapers"; shortcut: @keys(Control + "+"); activated => { Ui.zoom(-1); } }
+            MenuItem { title: @tr("Smaller Wallpapers"); shortcut: @keys(Control + "-"); activated => { Ui.zoom(1); } }
+            MenuItem { title: @tr("Larger Wallpapers"); shortcut: @keys(Control + "+"); activated => { Ui.zoom(-1); } }
         }
         Menu {
-            title: "Wallpaper";
-            MenuItem { title: "Shuffle Now"; shortcut: @keys(Control + R); activated => { Ui.shuffle-now(); } }
+            title: @tr("Wallpaper");
+            MenuItem { title: @tr("Shuffle Now"); shortcut: @keys(Control + R); activated => { Ui.shuffle-now(); } }
         }
         Menu {
-            title: "Window";
-            MenuItem { title: "Minimize"; shortcut: @keys(Control + M); activated => { Ui.window-minimize(); } }
-            MenuItem { title: "Zoom"; activated => { Ui.window-maximize(); } }
+            title: @tr("Window");
+            MenuItem { title: @tr("Minimize"); shortcut: @keys(Control + M); activated => { Ui.window-minimize(); } }
+            MenuItem { title: @tr("Zoom"); activated => { Ui.window-maximize(); } }
         }
         Menu {
-            title: "Help";
-            MenuItem { title: "Seetun on GitHub"; activated => { Ui.open-link("https://github.com/renasarenasalt/seetun"); } }
-            MenuItem { title: "Report a Problem"; activated => { Ui.open-link("https://github.com/renasarenasalt/seetun/issues"); } }
+            title: @tr("Help");
+            MenuItem { title: @tr("Seetun on GitHub"); activated => { Ui.open-link("https://github.com/renasarenasalt/seetun"); } }
+            MenuItem { title: @tr("Report a Problem"); activated => { Ui.open-link("https://github.com/renasarenasalt/seetun/issues"); } }
         }
     }
 

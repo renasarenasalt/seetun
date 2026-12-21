@@ -52,6 +52,10 @@ pub struct Prefs {
     pub welcomed: bool,
     /// macOS: how much glass shows through. 0 clear, 1 balanced, 2 frosted.
     pub glass: usize,
+    /// 0 follows the system, 1 dark, 2 light.
+    pub appearance: i32,
+    /// "en" or "es"; empty follows the language of the system.
+    pub language: String,
     /// Live wallpaper applied last, so the Display screen can bring it back.
     pub live_last: String,
     /// Order chosen by dragging in My Live, by folder name.
@@ -102,6 +106,8 @@ impl Default for Prefs {
             seen_version: String::new(),
             welcomed: true,
             glass: 1,
+            appearance: 0,
+            language: String::new(),
             live_last: String::new(),
             live_order: BTreeMap::new(),
             live_ratings: BTreeMap::new(),

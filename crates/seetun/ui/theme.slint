@@ -1,18 +1,39 @@
 // Colors and shapes used by the whole interface.
-// The values here are the design's own; the [theme] section of settings.toml
+// The dark values are the design's own; the [theme] section of settings.toml
 // replaces the ones a user wants to change (see docs/CUSTOMIZING.md).
+// The light theme is part of the design and does not read that section.
+import { Palette } from "std-widgets.slint";
+
 export global Theme {
-    in property <color> background: #0a0a0b;
-    in property <color> panel: #141415;
-    in property <color> text: #d9d9d6;
-    in property <color> muted: #97999b;
+    // 0 follows the system, 1 dark, 2 light. Chosen in Settings, Appearance.
+    in property <int> appearance: 0;
+    out property <bool> light: self.appearance == 2 || (self.appearance == 0 && Palette.color-scheme == ColorScheme.light);
+
+    in property <color> dark-background: #0a0a0b;
+    in property <color> dark-panel: #141415;
+    in property <color> dark-text: #d9d9d6;
+    in property <color> dark-muted: #97999b;
     in property <color> accent: #f0eee9;
     in property <length> radius: 10px;
+
+    out property <color> background: self.light ? #efeeea : self.dark-background;
+    out property <color> panel: self.light ? #fbfaf8 : self.dark-panel;
+    out property <color> text: self.light ? #1d1d20 : self.dark-text;
+    out property <color> muted: self.light ? #6a6c70 : self.dark-muted;
+
     // Fixed tones of the design.
-    out property <color> soft: #c8c9c7;
-    out property <color> field: #060607;
-    out property <color> line: #ffffff24;
-    out property <color> line-soft: #ffffff1f;
-    out property <color> hover: #ffffff1a;
+    // `ink` is the color of text and icons; the white of the dark theme.
+    out property <color> ink: self.light ? #17171a : #ffffff;
+    out property <color> soft: self.light ? #3f4144 : #c8c9c7;
+    out property <color> field: self.light ? #ffffff : #060607;
+    out property <color> line: self.light ? #00000026 : #ffffff24;
+    out property <color> line-soft: self.light ? #0000001f : #ffffff1f;
+    out property <color> hover: self.light ? #0000001a : #ffffff1a;
+    // Menus and notes that float over the screens, and the dialogs.
+    out property <color> popup: self.light ? #fffffff5 : #060607f2;
+    out property <color> popup-solid: self.light ? #fffffffa : #0a0a0cf7;
+    // Selected buttons: a pale pill with black text, or the other way round.
+    out property <color> accent-fill: self.light ? #1d1d20 : #f0eee9;
+    out property <color> accent-ink: self.light ? #ffffff : #000000;
     out property <string> title-font: "Chakra Petch";
 }

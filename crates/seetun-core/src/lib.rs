@@ -11,6 +11,7 @@ pub mod config;
 pub mod http;
 pub mod library;
 pub mod live;
+pub mod link;
 pub mod lw4f;
 pub mod motionbgs;
 pub mod local;
@@ -18,3 +19,4 @@ pub mod source;
 
 pub use config::{Config, Theme};
 pub use source::{Query, Source, Wallpaper};
+pub mod wordpress;

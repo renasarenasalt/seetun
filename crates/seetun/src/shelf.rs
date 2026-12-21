@@ -145,16 +145,16 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
     let filter = FILTERS[app.shelf.lock().unwrap().filter];
     ui.set_title(match (favorites(app, window), filter) {
         (true, 0) => FAVORITES.into(),
-        (true, stars) => format!("{stars}-star favorites").into(),
+        (true, stars) => tr!("{}-star favorites", stars).into(),
         _ => name.into(),
     });
     ui.set_folder_path(folder.display().to_string().into());
     ui.set_hint(if live(window) {
-        "Drop videos here to add them. Drag to change the order, or drop onto a folder to move one.".into()
+        tr!("Drop videos here to add them. Drag to change the order, or drop onto a folder to move one.").into()
     } else if favorites(app, window) {
-        "Drag to change the order. Click a star again to remove it.".into()
+        tr!("Drag to change the order. Click a star again to remove it.").into()
     } else {
-        "Drag to change the order, or drop onto a folder in the Folders list to move it.".into()
+        tr!("Drag to change the order, or drop onto a folder in the Folders list to move it.").into()
     });
     ui.set_renaming(-1);
     ui.set_deleting(-1);
@@ -365,7 +365,7 @@ pub(crate) fn import(app: &Arc<App>, window: &AppWindow, path: &Path) {
         return import_live(app, window, path);
     }
     if !local::is_image(path) {
-        return say(window, format!("Not an image: {}", name_of(path)));
+        return say(window, tr!("Not an image: {}", name_of(path)));
     }
     let moved = app.library().and_then(|root| {
         let folder = root.join(DOWNLOADS);
@@ -375,7 +375,7 @@ pub(crate) fn import(app: &Arc<App>, window: &AppWindow, path: &Path) {
         local::transfer(path, &folder, true).map(|_| ())
     });
     match moved {
-        Ok(()) => say(window, format!("Moved to Downloads: {}", name_of(path))),
+        Ok(()) => say(window, tr!("Moved to Downloads: {}", name_of(path))),
         Err(error) => say(window, format!("{error:#}")),
     }
     if window.global::<Ui>().get_view() == 1 {
@@ -414,7 +414,7 @@ fn import_live(app: &Arc<App>, window: &AppWindow, path: &Path) {
         local::transfer(path, &folder, false)
     });
     match copied {
-        Ok(_) => say(window, format!("Added to My Live: {}", name_of(path))),
+        Ok(_) => say(window, tr!("Added to My Live: {}", name_of(path))),
         Err(error) => say(window, format!("{error:#}")),
     }
     if live(window) {
@@ -635,7 +635,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
                         order.retain(|n| *n != name);
                     }
                 });
-                say(window, format!("Deleted: {name}"));
+                say(window, tr!("Deleted: {}", name));
             }
             Err(error) => say(window, format!("{error:#}")),
         }
@@ -756,7 +756,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         if let Some(folder) = local::folders(&root).get(target) {
             if path.parent() != Some(root.join(folder).as_path()) {
                 match local::transfer(&path, &root.join(folder), true) {
-                    Ok(_) => say(window, format!("Moved to {folder}")),
+                    Ok(_) => say(window, tr!("Moved to {}", folder)),
                     Err(error) => say(window, format!("{error:#}")),
                 }
                 refresh(app, window);
@@ -788,10 +788,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         };
         let name = open_folder(app, window, &root);
         if local::images(&root.join(&name)).is_empty() {
-            return say(window, "Add some wallpapers to this folder first");
+            return say(window, tr!("Add some wallpapers to this folder first"));
         }
         match platform::set_slideshow(&root.join(&name)) {
-            Ok(()) => say(window, format!("Slideshow now uses {name}")),
+            Ok(()) => say(window, tr!("Slideshow now uses {}", name)),
             Err(error) => say(window, format!("{error:#}")),
         }
     });
@@ -802,7 +802,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             import_live(app, window, file);
         }
         if !files.is_empty() {
-            say(window, format!("Added {} video(s) to your library", files.len()));
+            say(window, tr!("Added {} video(s) to your library", files.len()));
         }
     });
 

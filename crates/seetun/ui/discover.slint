@@ -16,6 +16,7 @@ component Action inherits IconButton {
     size: 36px;
     icon-size: 18px;
     base: #060607d1;
+    tint: #ffffff;
     bordered: true;
 }
 
@@ -82,7 +83,7 @@ component Card inherits Rectangle {
         spacing: 4px;
         Text {
             text: root.tile.title;
-            color: #ffffff;
+            color: Theme.ink;
             font-weight: 700;
             font-size: 16px;
             overflow: elide;
@@ -147,10 +148,10 @@ component Card inherits Rectangle {
                 height: 36px;
                 spacing: 6px;
                 animate x { duration: 140ms; easing: ease-out; }
-                Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.preview-tile(root.index); } }
-                Action { label: "Download"; shape: Icons.download; clicked => { Ui.download-tile(root.index); } }
-                Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.credit-tile(root.index); } }
-                Action { label: "Set as wallpaper"; shape: Icons.monitor; clicked => { Ui.apply-tile(root.index); } }
+                Action { label: @tr("Preview"); shape: Icons.eye; clicked => { Ui.preview-tile(root.index); } }
+                Action { label: @tr("Download"); shape: Icons.download; clicked => { Ui.download-tile(root.index); } }
+                Action { label: @tr("Credit"); shape: Icons.copyright; clicked => { Ui.credit-tile(root.index); } }
+                Action { label: @tr("Set as wallpaper"); shape: Icons.monitor; clicked => { Ui.apply-tile(root.index); } }
             }
         }
     }
@@ -270,7 +271,7 @@ export component Discover inherits Rectangle {
             width: parent.width;
             height: 60px;
             border-radius: 14px;
-            label: "Edit welcome message";
+            label: @tr("Edit welcome message");
             clicked => {
                 name.text = Ui.hello;
                 line.text = Ui.quote;
@@ -283,14 +284,14 @@ export component Discover inherits Rectangle {
                 alignment: start;
                 Text {
                     text: Ui.hello;
-                    color: #ffffff;
+                    color: Theme.ink;
                     font-family: Theme.title-font;
                     font-weight: 700;
                     font-size: 26px;
                     overflow: elide;
                 }
                 Text {
-                    text: Ui.quote == "" ? "Click to add your own quote" : "“" + Ui.quote + "”";
+                    text: Ui.quote == "" ? @tr("Click to add your own quote") : "“" + Ui.quote + "”";
                     color: Ui.quote == "" ? #77787c : Theme.soft;
                     font-size: 13px;
                     overflow: elide;
@@ -303,7 +304,7 @@ export component Discover inherits Rectangle {
             width: parent.width - 12px;
             height: 34px;
             visible: root.editing;
-            placeholder: "Welcome";
+            placeholder: @tr("Welcome");
             accepted => { Ui.save-hello(name.text, line.text); root.editing = false; }
             escaped => { root.editing = false; }
         }
@@ -313,17 +314,17 @@ export component Discover inherits Rectangle {
             width: parent.width - 88px;
             height: 34px;
             visible: root.editing;
-            placeholder: "Write your quote";
+            placeholder: @tr("Write your quote");
             accepted => { Ui.save-hello(name.text, line.text); root.editing = false; }
             escaped => { root.editing = false; }
         }
         if root.editing: IconButton {
-            x: parent.width - 70px; y: 47px; size: 32px; label: "Save"; shape: Icons.check;
+            x: parent.width - 70px; y: 47px; size: 32px; label: @tr("Save"); shape: Icons.check;
             base: Theme.field; bordered: true;
             clicked => { Ui.save-hello(name.text, line.text); root.editing = false; }
         }
         if root.editing: IconButton {
-            x: parent.width - 32px; y: 47px; size: 32px; label: "Cancel"; shape: Icons.close;
+            x: parent.width - 32px; y: 47px; size: 32px; label: @tr("Cancel"); shape: Icons.close;
             base: Theme.field; bordered: true;
             clicked => { root.editing = false; }
         }
@@ -348,7 +349,7 @@ export component Discover inherits Rectangle {
             background: Ui.mode == i ? Ui.accent.with-alpha(0.22) : transparent;
             IconButton {
                 size: 36px;
-                label: i == 0 ? "Stack" : i == 1 ? "Vertical" : i == 2 ? "Feed" : "List";
+                label: i == 0 ? @tr("Stack") : i == 1 ? @tr("Vertical") : i == 2 ? @tr("Feed") : @tr("List");
                 shape: shape;
                 tint: Ui.mode == i ? Ui.accent : Theme.soft;
                 clicked => { Ui.set-mode(i); }
@@ -356,8 +357,8 @@ export component Discover inherits Rectangle {
         }
     }
 
-    if Ui.can-up: Round { x: root.width / 2 - 22px; y: 10px; label: "More popular"; shape: Icons.chevron-up; clicked => { Ui.step(-1, 0); } }
-    if Ui.can-down: Round { x: root.width / 2 - 22px; y: root.height - 54px; label: "Less popular"; shape: Icons.chevron-down; clicked => { Ui.step(1, 0); } }
-    if Ui.can-left: Round { x: root.covered + 8px; y: root.height / 2 - 22px; label: "Previous similar"; shape: Icons.chevron-left; clicked => { Ui.step(0, -1); } }
-    if Ui.can-right: Round { x: root.width - 52px; y: root.height / 2 - 22px; label: "Next similar"; shape: Icons.chevron-right; clicked => { Ui.step(0, 1); } }
+    if Ui.can-up: Round { x: root.width / 2 - 22px; y: 10px; label: @tr("More popular"); shape: Icons.chevron-up; clicked => { Ui.step(-1, 0); } }
+    if Ui.can-down: Round { x: root.width / 2 - 22px; y: root.height - 54px; label: @tr("Less popular"); shape: Icons.chevron-down; clicked => { Ui.step(1, 0); } }
+    if Ui.can-left: Round { x: root.covered + 8px; y: root.height / 2 - 22px; label: @tr("Previous similar"); shape: Icons.chevron-left; clicked => { Ui.step(0, -1); } }
+    if Ui.can-right: Round { x: root.width - 52px; y: root.height / 2 - 22px; label: @tr("Next similar"); shape: Icons.chevron-right; clicked => { Ui.step(0, 1); } }
 }

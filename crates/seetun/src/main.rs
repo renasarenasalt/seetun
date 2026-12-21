@@ -10,6 +10,8 @@
 // No console window in release builds on Windows.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+#[macro_use]
+mod i18n;
 mod changelog;
 mod discover;
 mod display;

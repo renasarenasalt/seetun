@@ -8,6 +8,7 @@ component Action inherits IconButton {
     size: 30px;
     icon-size: 16px;
     base: #060607d1;
+    tint: #ffffff;
     bordered: true;
 }
 
@@ -67,7 +68,7 @@ component FileCard inherits Rectangle {
             Action {
                 x: 0px;
                 y: 0px;
-                label: "Delete";
+                label: @tr("Delete");
                 shape: Icons.trash;
                 tint: #ff8a8a;
                 clicked => { Ui.start-delete(root.index); }
@@ -91,10 +92,10 @@ component FileCard inherits Rectangle {
                 width: 132px;
                 height: 30px;
                 spacing: 4px;
-                Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.preview-file(root.index); } }
-                Action { label: "Rename"; shape: Icons.edit; clicked => { Ui.start-rename(root.index); } }
-                Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.credit-file(root.index); } }
-                Action { label: "Set as wallpaper"; shape: Icons.monitor; clicked => { Ui.apply-file(root.index); } }
+                Action { label: @tr("Preview"); shape: Icons.eye; clicked => { Ui.preview-file(root.index); } }
+                Action { label: @tr("Rename"); shape: Icons.edit; clicked => { Ui.start-rename(root.index); } }
+                Action { label: @tr("Credit"); shape: Icons.copyright; clicked => { Ui.credit-file(root.index); } }
+                Action { label: @tr("Set as wallpaper"); shape: Icons.monitor; clicked => { Ui.apply-file(root.index); } }
             }
         }
     }
@@ -118,7 +119,7 @@ component FileCard inherits Rectangle {
             x: 8px;
             y: parent.height / 2 - 34px;
             width: parent.width - 16px;
-            text: "Delete this wallpaper?";
+            text: @tr("Delete this wallpaper?");
             color: #ffffff;
             font-size: 13px;
             horizontal-alignment: center;
@@ -127,7 +128,7 @@ component FileCard inherits Rectangle {
         Action {
             x: parent.width / 2 - 36px;
             y: parent.height / 2 - 8px;
-            label: "Confirm delete";
+            label: @tr("Confirm delete");
             shape: Icons.check;
             tint: #ff8a8a;
             clicked => { Ui.confirm-delete(); }
@@ -135,26 +136,26 @@ component FileCard inherits Rectangle {
         Action {
             x: parent.width / 2 + 6px;
             y: parent.height / 2 - 8px;
-            label: "Keep";
+            label: @tr("Keep");
             shape: Icons.close;
             clicked => { Ui.cancel-delete(); }
         }
     }
     if Ui.renaming == root.index: Rectangle {
-        background: #060607c7;
+        background: Theme.field.with-alpha(0.82);
         name := Field {
             x: 8px;
             y: (parent.height - self.height) / 2;
             width: parent.width - 84px;
             height: 32px;
             text: root.file.name;
-            placeholder: "New name";
+            placeholder: @tr("New name");
             init => { self.focus-input(); self.select-text(); }
             accepted(text) => { Ui.finish-rename(text); }
             escaped => { Ui.cancel-rename(); }
         }
-        Action { x: parent.width - 72px; y: (parent.height - 30px) / 2; label: "Save name"; shape: Icons.check; clicked => { Ui.finish-rename(name.text); } }
-        Action { x: parent.width - 38px; y: (parent.height - 30px) / 2; label: "Cancel"; shape: Icons.close; clicked => { Ui.cancel-rename(); } }
+        Action { x: parent.width - 72px; y: (parent.height - 30px) / 2; label: @tr("Save name"); shape: Icons.check; clicked => { Ui.finish-rename(name.text); } }
+        Action { x: parent.width - 38px; y: (parent.height - 30px) / 2; label: @tr("Cancel"); shape: Icons.close; clicked => { Ui.cancel-rename(); } }
     }
 }
 
@@ -174,13 +175,13 @@ component FolderRow inherits Rectangle {
         bordered: root.folder.open;
         label: root.folder.name;
         clicked => { root.opened(); }
-        Icon { x: root.menu-open ? 11px : 14px; y: 13px; shape: Icons.folder; color: #ffffff; }
+        Icon { x: root.menu-open ? 11px : 14px; y: 13px; shape: Icons.folder; color: Theme.ink; }
         if !root.menu-open && !root.editing: Text {
             x: 46px;
             width: parent.width - (root.folder.open && root.index > 0 ? 112px : 84px);
             height: parent.height;
             text: root.folder.name;
-            color: #ffffff;
+            color: Theme.ink;
             vertical-alignment: center;
             overflow: elide;
         }
@@ -198,13 +199,13 @@ component FolderRow inherits Rectangle {
         if !root.menu-open && root.folder.open && root.index > 0 && !root.editing: Action {
             x: parent.width - 70px;
             y: (parent.height - 30px) / 2;
-            label: "Rename folder";
+            label: @tr("Rename folder");
             shape: Icons.edit;
             clicked => { Ui.start-rename-folder(root.index); }
         }
     }
     if root.editing && !root.menu-open: Rectangle {
-        background: #060607;
+        background: Theme.field;
         border-radius: 23px;
         border-width: 1px;
         border-color: Theme.line;
@@ -214,13 +215,13 @@ component FolderRow inherits Rectangle {
             width: parent.width - 84px;
             height: 32px;
             text: root.folder.name;
-            placeholder: "Folder name";
+            placeholder: @tr("Folder name");
             init => { self.focus-input(); }
             accepted(text) => { Ui.finish-rename-folder(text); }
             escaped => { Ui.cancel-rename-folder(); }
         }
-        Action { x: parent.width - 72px; y: (parent.height - 30px) / 2; label: "Save name"; shape: Icons.check; clicked => { Ui.finish-rename-folder(name.text); } }
-        Action { x: parent.width - 38px; y: (parent.height - 30px) / 2; label: "Cancel"; shape: Icons.close; clicked => { Ui.cancel-rename-folder(); } }
+        Action { x: parent.width - 72px; y: (parent.height - 30px) / 2; label: @tr("Save name"); shape: Icons.check; clicked => { Ui.finish-rename-folder(name.text); } }
+        Action { x: parent.width - 38px; y: (parent.height - 30px) / 2; label: @tr("Cancel"); shape: Icons.close; clicked => { Ui.cancel-rename-folder(); } }
     }
 }
 
@@ -236,9 +237,9 @@ component PaneHeading inherits Text {
 component NewFolder inherits Button {
     in property <bool> menu-open;
     height: 44px;
-    label: "New folder";
+    label: @tr("New folder");
     Icon { x: root.menu-open ? 11px : 14px; y: 12px; shape: Icons.plus; color: Theme.soft; }
-    if !root.menu-open: Text { x: 46px; height: parent.height; text: "New folder"; color: Theme.soft; vertical-alignment: center; }
+    if !root.menu-open: Text { x: 46px; height: parent.height; text: @tr("New folder"); color: Theme.soft; vertical-alignment: center; }
 }
 
 export component Collection inherits Rectangle {
@@ -253,7 +254,7 @@ export component Collection inherits Rectangle {
     if Ui.view == 1 || Ui.view == 6: Rectangle {
         x: 0px;
         width: 220px;
-        Rectangle { x: parent.width - 1px; width: 1px; background: #ffffff1a; }
+        Rectangle { x: parent.width - 1px; width: 1px; background: Theme.ink.with-alpha(0.1); }
         Flickable {
             width: parent.width - 1px;
             height: parent.height;
@@ -266,7 +267,7 @@ export component Collection inherits Rectangle {
                 padding-right: root.menu-open ? 6px : 12px;
                 spacing: 6px;
                 alignment: start;
-                PaneHeading { text: "IMAGES"; faded: root.menu-open; }
+                PaneHeading { text: @tr("IMAGES"); faded: root.menu-open; }
                 for folder[i] in Ui.folders: FolderRow {
                     folder: folder;
                     index: i;
@@ -274,7 +275,7 @@ export component Collection inherits Rectangle {
                     opened => { Ui.open-folder(i); }
                 }
                 NewFolder { menu-open: root.menu-open; clicked => { Ui.new-folder(); } }
-                PaneHeading { text: "VIDEOS"; faded: root.menu-open; }
+                PaneHeading { text: @tr("VIDEOS"); faded: root.menu-open; }
                 for folder[i] in Ui.live-folders: FolderRow {
                     folder: folder;
                     index: i;
@@ -326,15 +327,15 @@ export component Collection inherits Rectangle {
                 modes := HorizontalLayout {
                     padding: 3px;
                     PillButton {
-                        height: 34px; border-width: 0px; text: "Automatic";
-                        base: Ui.manual-mode ? transparent : #f0eee9;
-                        tint: Ui.manual-mode ? Theme.soft : #000000;
+                        height: 34px; border-width: 0px; text: @tr("Automatic");
+                        base: Ui.manual-mode ? transparent : Theme.accent-fill;
+                        tint: Ui.manual-mode ? Theme.soft : Theme.accent-ink;
                         clicked => { Ui.set-manual(false); }
                     }
                     PillButton {
-                        height: 34px; border-width: 0px; text: "Manual";
-                        base: Ui.manual-mode ? #f0eee9 : transparent;
-                        tint: Ui.manual-mode ? #000000 : Theme.soft;
+                        height: 34px; border-width: 0px; text: @tr("Manual");
+                        base: Ui.manual-mode ? Theme.accent-fill : transparent;
+                        tint: Ui.manual-mode ? Theme.accent-ink : Theme.soft;
                         clicked => { Ui.set-manual(true); }
                     }
                 }

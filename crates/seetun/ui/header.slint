@@ -12,6 +12,21 @@ component Group inherits Rectangle {
     background: Theme.field;
 }
 
+// The names of the categories of the live catalog; the key is what Rust searches with.
+export global Cats {
+    pure public function name(key: string) -> string {
+        if (key == "Anime") { return @tr("Anime"); }
+        if (key == "Gaming") { return @tr("Gaming"); }
+        if (key == "Minimalist") { return @tr("Minimalist"); }
+        if (key == "Nature") { return @tr("Nature"); }
+        if (key == "Space") { return @tr("Space"); }
+        if (key == "Cyberpunk") { return @tr("Cyberpunk"); }
+        if (key == "Abstract") { return @tr("Abstract"); }
+        if (key == "Pixel Art") { return @tr("Pixel Art"); }
+        return key;
+    }
+}
+
 component LiveDrop inherits Button {
     in property <string> text;
     in property <bool> open;
@@ -26,9 +41,9 @@ component LiveDrop inherits Button {
         padding-left: 14px;
         padding-right: 14px;
         spacing: 8px;
-        if root.glyph != "": VerticalLayout { alignment: center; Icon { size: 14px; shape: root.glyph; color: root.lit ? Ui.accent : #ffffff; } }
-        Text { text: root.text; color: root.lit ? Ui.accent : #ffffff; vertical-alignment: center; }
-        if root.glyph == "": VerticalLayout { alignment: center; Icon { size: 14px; shape: root.open ? Icons.chevron-up : Icons.chevron-down; color: #ffffff; } }
+        if root.glyph != "": VerticalLayout { alignment: center; Icon { size: 14px; shape: root.glyph; color: root.lit ? Ui.accent : Theme.ink; } }
+        Text { text: root.text; color: root.lit ? Ui.accent : Theme.ink; vertical-alignment: center; }
+        if root.glyph == "": VerticalLayout { alignment: center; Icon { size: 14px; shape: root.open ? Icons.chevron-up : Icons.chevron-down; color: Theme.ink; } }
     }
 }
 
@@ -45,8 +60,8 @@ component HeaderIcon inherits IconButton {
         border-radius: 13px;
         border-width: 1px;
         border-color: Theme.line;
-        background: #060607f2;
-        tip := Text { x: 10px; text: root.label; color: #ffffff; font-size: 11px; vertical-alignment: center; }
+        background: Theme.popup;
+        tip := Text { x: 10px; text: root.label; color: Theme.ink; font-size: 11px; vertical-alignment: center; }
     }
 }
 
@@ -57,7 +72,7 @@ component WindowButton inherits Rectangle {
     width: 46px;
     height: 34px;
     border-radius: 8px;
-    background: touch.has-hover ? (root.danger ? #e5484d : #ffffff1c) : transparent;
+    background: touch.has-hover ? (root.danger ? #e5484d : Theme.ink.with-alpha(0.11)) : transparent;
     Icon {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
@@ -87,7 +102,7 @@ export component Header inherits Rectangle {
         y: 6px;
         size: 44px;
         icon-size: 22px;
-        label: root.menu-pinned ? "Unpin menu" : "Keep menu open";
+        label: root.menu-pinned ? @tr("Unpin menu") : @tr("Keep menu open");
         shape: Ui.logo == 2 ? Icons.monogram : Ui.logo == 3 ? Icons.horizon : Ui.logo == 4 ? Icons.moon : Ui.logo == 1 ? Icons.prism : "";
         tint: Ui.accent;
         clicked => { root.menu-pinned = !root.menu-pinned; }
@@ -99,7 +114,7 @@ export component Header inherits Rectangle {
             // One blink every 2.4 s, and only while Seetun looks for pages.
             property <int> tick;
             property <int> frame: self.tick == 22 || self.tick == 28 ? 1 : self.tick == 23 || self.tick == 27 ? 2 : self.tick >= 24 && self.tick <= 26 ? 3 : 0;
-            source: [@image-url("../assets/mark.png"), @image-url("../assets/blink1.png"), @image-url("../assets/blink2.png"), @image-url("../assets/blink3.png")][self.frame];
+            source: [@image-url("../assets/mark.png"), @image-url("../assets/blink1.png"), @image-url("../assets/blink2.png"), @image-url("../assets/blink3.png")][self.frame]; colorize: Theme.text;
             image-fit: contain;
             Timer {
                 running: Ui.searching;
@@ -120,14 +135,14 @@ export component Header inherits Rectangle {
             width: parent.width - 80px;
             border-width: 0px;
             background: transparent;
-            placeholder: "Search";
+            placeholder: @tr("Search");
             text: Ui.query-shown;
             accepted(text) => { Ui.search(text); }
         }
         IconButton {
             x: parent.width - 42px;
             y: 2px;
-            label: "Pin this search";
+            label: @tr("Pin this search");
             shape: Icons.pin;
             icon-size: 16px;
             tint: Theme.muted;
@@ -154,7 +169,7 @@ export component Header inherits Rectangle {
             }
             IconButton {
                 x: 4px; y: 2px; size: 36px; width: 40px;
-                label: "AMOLED wallpapers: pure black backgrounds";
+                label: @tr("AMOLED wallpapers: pure black backgrounds");
                 shape: Icons.amoled;
                 tint: Ui.amoled-on ? Ui.accent : Theme.soft;
                 clicked => { Ui.toggle-amoled(); }
@@ -179,7 +194,7 @@ export component Header inherits Rectangle {
                         height: 20px;
                         border-radius: 10px;
                         border-width: swatch.selected ? 1px : 0px;
-                        border-color: #ffffff;
+                        border-color: Theme.ink;
                     }
                     Rectangle {
                         x: (parent.width - self.width) / 2;
@@ -188,7 +203,7 @@ export component Header inherits Rectangle {
                         height: 14px;
                         border-radius: 7px;
                         border-width: 1px;
-                        border-color: i == 0 ? transparent : #ffffff59;
+                        border-color: i == 0 ? transparent : Theme.ink.with-alpha(0.35);
                         background: i == 0 ? @conic-gradient(#ff6b76 0deg, #ff9a5c 72deg, #4fe0a0 144deg, #4cc3ff 216deg, #b992ff 288deg, #ff6b76 360deg) : swatch.fill;
                     }
                     if swatch.removable && Ui.wheel-open: Button {
@@ -197,7 +212,7 @@ export component Header inherits Rectangle {
                         width: 13px;
                         height: 13px;
                         base: #ffffff;
-                        label: "Remove " + swatch.label;
+                        label: @tr("Remove {}", swatch.label);
                         clicked => { Ui.remove-swatch(i); }
                         Icon { x: 3px; y: 3px; size: 7px; shape: Icons.close; color: #000000; }
                     }
@@ -209,30 +224,30 @@ export component Header inherits Rectangle {
             width: 128px;
             IconButton {
                 x: 4px; y: 2px; size: 36px; width: 40px;
-                label: "Sync app color with wallpaper";
+                label: @tr("Sync app color with wallpaper");
                 shape: Icons.drop;
                 tint: Ui.sync-on ? Ui.accent : Theme.soft;
                 clicked => { Ui.toggle-sync(); }
             }
-            IconButton { x: 44px; y: 2px; width: 40px; label: "Zoom out"; shape: Icons.minus; tint: Theme.soft; clicked => { Ui.zoom(1); } }
-            IconButton { x: 84px; y: 2px; width: 40px; label: "Zoom in"; shape: Icons.plus; tint: Theme.soft; clicked => { Ui.zoom(-1); } }
+            IconButton { x: 44px; y: 2px; width: 40px; label: @tr("Zoom out"); shape: Icons.minus; tint: Theme.soft; clicked => { Ui.zoom(1); } }
+            IconButton { x: 84px; y: 2px; width: 40px; label: @tr("Zoom in"); shape: Icons.plus; tint: Theme.soft; clicked => { Ui.zoom(-1); } }
         }
 
         Button {
             base: Theme.field;
             bordered: true;
             height: 40px;
-            label: "Resolution";
+            label: @tr("Resolution");
             width: resolution.preferred-width;
             clicked => { root.resolution-open = !root.resolution-open; }
             resolution := HorizontalLayout {
                 padding-left: 16px;
                 padding-right: 16px;
                 spacing: 10px;
-                Text { text: Ui.resolution-label; color: #ffffff; vertical-alignment: center; }
+                Text { text: Ui.resolution-label; color: Theme.ink; vertical-alignment: center; }
                 VerticalLayout {
                     alignment: center;
-                    Icon { size: 14px; shape: root.resolution-open ? Icons.chevron-up : Icons.chevron-down; color: #ffffff; }
+                    Icon { size: 14px; shape: root.resolution-open ? Icons.chevron-up : Icons.chevron-down; color: Theme.ink; }
                 }
             }
         }
@@ -258,17 +273,17 @@ export component Header inherits Rectangle {
             }
             HeaderIcon {
                 x: 4px; y: 2px;
-                label: "Favorites";
+                label: @tr("Favorites");
                 shape: Icons.star;
                 tint: Ui.catalog-favorites-on ? Ui.accent : Theme.soft;
                 clicked => { root.live-menu = ""; Ui.catalog-show-favorites(); }
             }
         }
-        LiveDrop { text: "Source"; open: root.live-menu == "source"; clicked => { root.live-menu = root.live-menu == "source" ? "" : "source"; } }
-        LiveDrop { text: Ui.category-picked == "" ? "Category" : Ui.category-picked; lit: Ui.category-picked != ""; open: root.live-menu == "category"; clicked => { root.live-menu = root.live-menu == "category" ? "" : "category"; } }
-        LiveDrop { text: "Popular"; open: root.live-menu == "popular"; clicked => { root.live-menu = root.live-menu == "popular" ? "" : "popular"; } }
-        LiveDrop { text: "Size"; open: root.live-menu == "size"; clicked => { root.live-menu = root.live-menu == "size" ? "" : "size"; } }
-        LiveDrop { text: "More places"; open: root.live-menu == "places"; clicked => { root.live-menu = root.live-menu == "places" ? "" : "places"; } }
+        LiveDrop { text: @tr("Source"); open: root.live-menu == "source"; clicked => { root.live-menu = root.live-menu == "source" ? "" : "source"; } }
+        LiveDrop { text: Ui.category-picked == "" ? @tr("Category") : Cats.name(Ui.category-picked); lit: Ui.category-picked != ""; open: root.live-menu == "category"; clicked => { root.live-menu = root.live-menu == "category" ? "" : "category"; } }
+        LiveDrop { text: @tr("Popular"); open: root.live-menu == "popular"; clicked => { root.live-menu = root.live-menu == "popular" ? "" : "popular"; } }
+        LiveDrop { text: @tr("Size"); open: root.live-menu == "size"; clicked => { root.live-menu = root.live-menu == "size" ? "" : "size"; } }
+        LiveDrop { text: @tr("More places"); open: root.live-menu == "places"; clicked => { root.live-menu = root.live-menu == "places" ? "" : "places"; } }
     }
 
     // Library and Favorites: apply the folder, change where it lives, show it in the file manager.
@@ -289,12 +304,12 @@ export component Header inherits Rectangle {
                 padding-left: 4px;
                 padding-right: 4px;
                 HeaderIcon {
-                    label: Ui.view == 6 ? "Play this folder on the desktop" : (Ui.slideshow && !Ui.manual-mode ? "Use as slideshow" : "Open wallpaper settings");
+                    label: Ui.view == 6 ? @tr("Play this folder on the desktop") : (Ui.slideshow && !Ui.manual-mode ? @tr("Use as slideshow") : @tr("Open wallpaper settings"));
                     shape: Ui.view == 6 ? Icons.live : Icons.monitor;
                     clicked => { Ui.apply-folder(); }
                 }
                 if Ui.view == 6: HeaderIcon {
-                    label: "Import videos";
+                    label: @tr("Import videos");
                     shape: Icons.plus;
                     clicked => { Ui.import-videos(); }
                 }
@@ -307,12 +322,12 @@ export component Header inherits Rectangle {
                 padding-left: 4px;
                 padding-right: 4px;
                 HeaderIcon {
-                    label: "Move folder";
+                    label: @tr("Move folder");
                     shape: Icons.folder;
                     clicked => { Ui.change-folder(); }
                 }
                 HeaderIcon {
-                    label: "Open in " + Ui.files-app;
+                    label: @tr("Open in {}", Ui.files-app);
                     shape: Icons.external;
                     clicked => { Ui.open-explorer(); }
                 }

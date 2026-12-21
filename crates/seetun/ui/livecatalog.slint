@@ -8,6 +8,7 @@ component Action inherits IconButton {
     size: 36px;
     icon-size: 18px;
     base: #060607d1;
+    tint: #ffffff;
     bordered: true;
 }
 
@@ -40,16 +41,16 @@ component CardView inherits Rectangle {
             y: parent.height - 46px;
             height: 36px;
             spacing: 6px;
-            Action { label: "Preview"; shape: Icons.eye; clicked => { Ui.catalog-preview(root.index); } }
-            Action { label: root.card.downloaded ? "Downloaded" : "Download"; shape: root.card.downloaded ? Icons.check : Icons.download; clicked => { Ui.catalog-download(root.index); } }
-            Action { label: root.card.favorite ? "Remove from favorites" : "Add to favorites"; shape: Icons.star; clicked => { Ui.catalog-favorite(root.index); } }
-            Action { label: "Credit"; shape: Icons.copyright; clicked => { Ui.catalog-credit(root.index); } }
-            Action { label: "Set as live wallpaper"; shape: Icons.live; clicked => { Ui.catalog-apply(root.index); } }
+            Action { label: @tr("Preview"); shape: Icons.eye; clicked => { Ui.catalog-preview(root.index); } }
+            Action { label: root.card.downloaded ? @tr("Downloaded") : @tr("Download"); shape: root.card.downloaded ? Icons.check : Icons.download; clicked => { Ui.catalog-download(root.index); } }
+            Action { label: root.card.favorite ? @tr("Remove from favorites") : @tr("Add to favorites"); shape: Icons.star; clicked => { Ui.catalog-favorite(root.index); } }
+            Action { label: @tr("Credit"); shape: Icons.copyright; clicked => { Ui.catalog-credit(root.index); } }
+            Action { label: @tr("Set as live wallpaper"); shape: Icons.live; clicked => { Ui.catalog-apply(root.index); } }
         }
     }
     if root.card.busy: Rectangle {
         background: #060607a0;
-        Text { text: "Downloading..."; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; }
+        Text { text: @tr("Downloading..."); color: #ffffff; horizontal-alignment: center; vertical-alignment: center; }
     }
 }
 
@@ -65,8 +66,8 @@ export component LiveCatalog inherits Flickable {
         spacing: 12px;
         alignment: start;
 
-        Text { text: "Live Wallpapers"; color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
-        Text { text: "Search with the bar at the top, or pick a topic. One word works best: a series, a character or a place."; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+        Text { text: @tr("Live Wallpapers"); color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
+        Text { text: @tr("Search with the bar at the top, or pick a topic. One word works best: a series, a character or a place."); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
         if Ui.catalog-notice != "": Text { text: Ui.catalog-notice; color: Theme.muted; wrap: word-wrap; }
 
         Rectangle {
@@ -80,7 +81,7 @@ export component LiveCatalog inherits Flickable {
         if Ui.catalog-cards.length > 0: HorizontalLayout {
             alignment: center;
             height: 48px;
-            PillButton { text: Ui.catalog-loading ? "Loading..." : "Load more"; clicked => { Ui.catalog-more(); } }
+            PillButton { text: Ui.catalog-loading ? @tr("Loading...") : @tr("Load more"); clicked => { Ui.catalog-more(); } }
         }
         Rectangle { height: 24px; }
     }

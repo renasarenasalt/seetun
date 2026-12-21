@@ -10,7 +10,7 @@ component Card inherits Rectangle {
     border-radius: 14px;
     border-width: 1px;
     border-color: Theme.line-soft;
-    background: #ffffff05;
+    background: Theme.ink.with-alpha(0.02);
     height: 150px;
 
     Rectangle {
@@ -29,9 +29,9 @@ component Card inherits Rectangle {
         height: 36px;
         spacing: 8px;
         alignment: start;
-        PillButton { text: "Static"; shape: Icons.monitor; tint: root.card.live ? Theme.soft : Ui.accent; clicked => { Ui.display-static(root.index); } }
-        PillButton { text: "Live"; shape: Icons.live; tint: root.card.live ? Ui.accent : Theme.soft; clicked => { Ui.display-live(root.index); } }
-        PillButton { text: "Play playlist"; shape: Icons.live; tint: Theme.soft; clicked => { Ui.display-playlist(root.index); } }
+        PillButton { text: @tr("Static"); shape: Icons.monitor; tint: root.card.live ? Theme.soft : Ui.accent; clicked => { Ui.display-static(root.index); } }
+        PillButton { text: @tr("Live"); shape: Icons.live; tint: root.card.live ? Ui.accent : Theme.soft; clicked => { Ui.display-live(root.index); } }
+        PillButton { text: @tr("Play playlist"); shape: Icons.live; tint: Theme.soft; clicked => { Ui.display-playlist(root.index); } }
     }
 }
 
@@ -47,7 +47,7 @@ export component Display inherits Flickable {
         spacing: 12px;
         alignment: start;
 
-        Text { text: "Display"; color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
+        Text { text: @tr("Display"); color: Theme.text; font-family: Theme.title-font; font-size: 22px; }
         Text { text: Ui.live-summary; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
 
         // Which screen every "set as wallpaper" action changes (static and live).
@@ -55,14 +55,14 @@ export component Display inherits Flickable {
             spacing: 10px;
             alignment: start;
             height: 36px;
-            Text { text: "Wallpapers go to"; color: Theme.muted; font-size: 13px; vertical-alignment: center; }
+            Text { text: @tr("Wallpapers go to"); color: Theme.muted; font-size: 13px; vertical-alignment: center; }
             PillButton {
                 text: Ui.display-label;
                 shape: Icons.monitor;
                 tint: Theme.text;
                 clicked => { Ui.cycle-display(); }
             }
-            Text { text: "(click to change)"; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
+            Text { text: @tr("(click to change)"); color: Theme.muted; font-size: 12px; vertical-alignment: center; }
         }
 
         HorizontalLayout {
@@ -70,30 +70,30 @@ export component Display inherits Flickable {
             alignment: start;
             height: 36px;
             PillButton {
-                text: Ui.live-paused ? "Resume" : "Pause";
+                text: Ui.live-paused ? @tr("Resume") : @tr("Pause");
                 shape: Icons.live;
                 visible: Ui.live-running;
                 clicked => { if (Ui.live-paused) { Ui.display-resume(); } else { Ui.display-pause(); } }
             }
-            PillButton { text: "30 FPS"; tint: Ui.live-fps == 30 ? Ui.accent : Theme.soft; clicked => { Ui.display-fps(30); } }
-            PillButton { text: "60 FPS"; tint: Ui.live-fps == 60 ? Ui.accent : Theme.soft; clicked => { Ui.display-fps(60); } }
-            PillButton { text: "Stop player"; shape: Icons.close; visible: Ui.live-running; tint: #ff8a8a; clicked => { Ui.display-quit(); } }
+            PillButton { text: @tr("30 FPS"); tint: Ui.live-fps == 30 ? Ui.accent : Theme.soft; clicked => { Ui.display-fps(30); } }
+            PillButton { text: @tr("60 FPS"); tint: Ui.live-fps == 60 ? Ui.accent : Theme.soft; clicked => { Ui.display-fps(60); } }
+            PillButton { text: @tr("Stop player"); shape: Icons.close; visible: Ui.live-running; tint: #ff8a8a; clicked => { Ui.display-quit(); } }
         }
 
-        Text { text: "Slideshow of your videos"; color: Theme.text; font-size: 14px; }
-        Text { text: "Change a wallpaper every:"; color: Theme.muted; font-size: 12px; }
+        Text { text: @tr("Slideshow of your videos"); color: Theme.text; font-size: 14px; }
+        Text { text: @tr("Change a wallpaper every:"); color: Theme.muted; font-size: 12px; }
         HorizontalLayout {
             spacing: 8px;
             alignment: start;
             height: 36px;
             for minutes in [1, 5, 10, 30, 60]: PillButton {
-                text: minutes == 60 ? "1 hour" : minutes + " min";
+                text: minutes == 60 ? @tr("1 hour") : @tr("{} min", minutes);
                 tint: Ui.live-interval-min == minutes ? Ui.accent : Theme.soft;
                 clicked => { Ui.display-interval(minutes); }
             }
-            PillButton { text: "Shuffle"; tint: Ui.live-shuffle ? Ui.accent : Theme.soft; clicked => { Ui.display-shuffle(); } }
+            PillButton { text: @tr("Shuffle"); tint: Ui.live-shuffle ? Ui.accent : Theme.soft; clicked => { Ui.display-shuffle(); } }
         }
-        Text { text: "Playlists are the folders of Library videos. Pick one, then send it to a monitor:"; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+        Text { text: @tr("Playlists are the folders of Library videos. Pick one, then send it to a monitor:"); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
         HorizontalLayout {
             spacing: 8px;
             alignment: start;
@@ -104,7 +104,7 @@ export component Display inherits Flickable {
                 tint: list.selected ? Ui.accent : Theme.soft;
                 clicked => { Ui.display-pick-playlist(i); }
             }
-            PillButton { text: "Play on all monitors"; shape: Icons.live; clicked => { Ui.display-playlist(-1); } }
+            PillButton { text: @tr("Play on all monitors"); shape: Icons.live; clicked => { Ui.display-playlist(-1); } }
         }
 
         for card[i] in Ui.display-cards: Card { card: card; index: i; }

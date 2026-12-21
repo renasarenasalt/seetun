@@ -16,7 +16,7 @@ component NavItem inherits Rectangle {
     callback remove;
 
     height: 44px;
-    background: touch.has-hover ? #ffffff0d : transparent;
+    background: touch.has-hover ? Theme.ink.with-alpha(0.05) : transparent;
     accessible-role: button;
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
@@ -34,13 +34,13 @@ component NavItem inherits Rectangle {
             x: 22px;
             y: (parent.height - self.height) / 2;
             shape: root.shape;
-            color: root.selected ? #ffffff : Theme.soft;
+            color: root.selected ? Theme.ink : Theme.soft;
         }
         if root.digit != "": Text {
             x: 22px;
             height: parent.height;
             text: root.digit == "●" ? root.digit : root.digit + "★";
-            color: root.selected ? #ffffff : Theme.soft;
+            color: root.selected ? Theme.ink : Theme.soft;
             font-weight: 700;
             font-size: 12px;
             vertical-alignment: center;
@@ -50,7 +50,7 @@ component NavItem inherits Rectangle {
             width: 130px;
             height: parent.height;
             text: root.label;
-            color: root.selected ? #ffffff : Theme.soft;
+            color: root.selected ? Theme.ink : Theme.soft;
             vertical-alignment: center;
             overflow: elide;
             opacity: root.expanded ? 1 : 0;
@@ -77,7 +77,7 @@ component NavItem inherits Rectangle {
         y: 10px;
         width: 24px;
         height: 24px;
-        label: "Remove " + root.label;
+        label: @tr("Remove {}", root.label);
         clicked => { root.remove(); }
         Icon { x: 6px; y: 6px; size: 12px; shape: Icons.close; color: Theme.muted; }
     }
@@ -119,12 +119,12 @@ export component Sidebar inherits Rectangle {
     hover := TouchArea {
         VerticalLayout {
             padding-bottom: 8px;
-            Heading { text: "LIBRARY"; expanded: root.expanded; }
+            Heading { text: @tr("LIBRARY"); expanded: root.expanded; }
             Rectangle { height: 6px; }
-            NavItem { label: "Discover"; shape: Icons.discover; selected: Ui.view == 0; expanded: root.expanded; clicked => { Ui.go(0); } }
-            NavItem { label: "Live Wallpapers"; shape: Icons.live; selected: Ui.view == 4; expanded: root.expanded; clicked => { Ui.go(4); } }
-            NavItem { label: "Library"; shape: Icons.folder; selected: Ui.view == 1 || Ui.view == 6; expanded: root.expanded; clicked => { if (Ui.view != 1 && Ui.view != 6) { Ui.go(1); } } }
-            NavItem { label: "Favorites"; shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }
+            NavItem { label: @tr("Discover"); shape: Icons.discover; selected: Ui.view == 0; expanded: root.expanded; clicked => { Ui.go(0); } }
+            NavItem { label: @tr("Live Wallpapers"); shape: Icons.live; selected: Ui.view == 4; expanded: root.expanded; clicked => { Ui.go(4); } }
+            NavItem { label: @tr("Library"); shape: Icons.folder; selected: Ui.view == 1 || Ui.view == 6; expanded: root.expanded; clicked => { if (Ui.view != 1 && Ui.view != 6) { Ui.go(1); } } }
+            NavItem { label: @tr("Favorites"); shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }
 
 
             Flickable {
@@ -132,13 +132,13 @@ export component Sidebar inherits Rectangle {
                 VerticalLayout {
                     alignment: start;
                     if Ui.view == 0: Section { VerticalLayout {
-                        Heading { text: "CATEGORIES"; expanded: root.expanded; }
+                        Heading { text: @tr("CATEGORIES"); expanded: root.expanded; }
                         Rectangle { height: 6px; }
                         for entry[i] in [
-                            { label: "Anime", shape: Icons.anime },
-                            { label: "Games", shape: Icons.games },
-                            { label: "Minimalist", shape: Icons.minimalist },
-                            { label: "All", shape: Icons.all },
+                            { label: @tr("Anime"), shape: Icons.anime },
+                            { label: @tr("Games"), shape: Icons.games },
+                            { label: @tr("Minimalist"), shape: Icons.minimalist },
+                            { label: @tr("All"), shape: Icons.all },
                         ]: NavItem {
                             label: entry.label;
                             shape: entry.shape;
@@ -146,7 +146,7 @@ export component Sidebar inherits Rectangle {
                             expanded: root.expanded;
                             clicked => { Ui.pick-category(i); }
                         }
-                        if Ui.pins.length > 0: Heading { text: "PINNED"; expanded: root.expanded; }
+                        if Ui.pins.length > 0: Heading { text: @tr("PINNED"); expanded: root.expanded; }
                         if Ui.pins.length > 0: Rectangle { height: 6px; }
                         for name in Ui.pins: NavItem {
                             label: name;
@@ -159,13 +159,13 @@ export component Sidebar inherits Rectangle {
                         }
                     } }
                     if Ui.view == 4: Section { VerticalLayout {
-                        Heading { text: "CATEGORIES"; expanded: root.expanded; }
+                        Heading { text: @tr("CATEGORIES"); expanded: root.expanded; }
                         Rectangle { height: 6px; }
                         for entry in [
-                            { label: "Anime", pick: "Anime", shape: Icons.anime },
-                            { label: "Games", pick: "Gaming", shape: Icons.games },
-                            { label: "Minimalist", pick: "Minimalist", shape: Icons.minimalist },
-                            { label: "All", pick: "", shape: Icons.all },
+                            { label: @tr("Anime"), pick: "Anime", shape: Icons.anime },
+                            { label: @tr("Games"), pick: "Gaming", shape: Icons.games },
+                            { label: @tr("Minimalist"), pick: "Minimalist", shape: Icons.minimalist },
+                            { label: @tr("All"), pick: "", shape: Icons.all },
                         ]: NavItem {
                             label: entry.label;
                             shape: entry.shape;
@@ -173,7 +173,7 @@ export component Sidebar inherits Rectangle {
                             expanded: root.expanded;
                             clicked => { Ui.catalog-category(entry.pick); }
                         }
-                        if Ui.pins.length > 0: Heading { text: "PINNED"; expanded: root.expanded; }
+                        if Ui.pins.length > 0: Heading { text: @tr("PINNED"); expanded: root.expanded; }
                         if Ui.pins.length > 0: Rectangle { height: 6px; }
                         for name in Ui.pins: NavItem {
                             label: name;
@@ -186,7 +186,7 @@ export component Sidebar inherits Rectangle {
                         }
                     } }
                     if Ui.view == 1 || Ui.view == 2 || Ui.view == 6: Section { VerticalLayout {
-                        Heading { text: "SORT BY"; expanded: root.expanded; }
+                        Heading { text: @tr("SORT BY"); expanded: root.expanded; }
                         Rectangle { height: 4px; }
                         for sort[i] in Ui.sorts: NavItem {
                             height: 38px;
@@ -196,7 +196,7 @@ export component Sidebar inherits Rectangle {
                             expanded: root.expanded;
                             clicked => { Ui.pick-sort(i); }
                         }
-                        Heading { text: "STARS"; expanded: root.expanded; }
+                        Heading { text: @tr("STARS"); expanded: root.expanded; }
                         Rectangle { height: 4px; }
                         for filter[i] in Ui.rating-filters: NavItem {
                             height: 32px;
@@ -211,8 +211,8 @@ export component Sidebar inherits Rectangle {
                 }
             }
 
-            NavItem { label: "Display"; shape: Icons.monitor; selected: Ui.view == 5; expanded: root.expanded; clicked => { Ui.go(5); } }
-            NavItem { label: "Settings"; shape: Icons.settings; selected: Ui.view == 3; expanded: root.expanded; clicked => { Ui.go(3); } }
+            NavItem { label: @tr("Display"); shape: Icons.monitor; selected: Ui.view == 5; expanded: root.expanded; clicked => { Ui.go(5); } }
+            NavItem { label: @tr("Settings"); shape: Icons.settings; selected: Ui.view == 3; expanded: root.expanded; clicked => { Ui.go(3); } }
         }
     }
 }

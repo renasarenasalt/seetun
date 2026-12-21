@@ -119,9 +119,9 @@ pub(crate) fn restart(app: &Arc<App>, window: &AppWindow) {
     }
     pictures::forget_web();
     let notice = if offline {
-        "Offline mode is on. Your saved wallpapers are in the Library."
+        tr!("Offline mode is on. Your saved wallpapers are in the Library.")
     } else {
-        "Searching..."
+        tr!("Searching...")
     };
     window.global::<Ui>().set_notice(notice.into());
     render(app, window);
@@ -292,7 +292,7 @@ fn fetch(app: &Arc<App>, window: &AppWindow, pages: u32) {
                 let problem = problems.join("  |  ");
                 if empty && last {
                     let notice = if problem.is_empty() {
-                        "Nothing found. Try another word, color or resolution.".to_string()
+                        tr!("Nothing found. Try another word, color or resolution.")
                     } else {
                         problem.clone()
                     };
@@ -594,7 +594,7 @@ fn download(
     wallpaper: Wallpaper,
     then: impl FnOnce(&Arc<App>, &AppWindow, std::path::PathBuf) + Send + 'static,
 ) {
-    say(window, "Downloading...");
+    say(window, tr!("Downloading..."));
     let (app, weak) = (app.clone(), window.as_weak());
     thread::spawn(move || {
         let saved = app
@@ -789,7 +789,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_download_tile, |app, window, index| {
         if let Some(wallpaper) = result(app, index) {
             download(app, window, wallpaper, |_, window, path| {
-                say(window, format!("Saved: {}", path.display()));
+                say(window, tr!("Saved: {}", path.display()));
             });
         }
     });

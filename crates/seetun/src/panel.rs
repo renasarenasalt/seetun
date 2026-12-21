@@ -79,12 +79,12 @@ fn show_resolutions(app: &App, window: &AppWindow) {
 fn show_display(app: &App, window: &AppWindow) {
     let display = app.prefs.lock().unwrap().display.min(app.monitors.len());
     let label = if app.monitors.is_empty() {
-        "All displays".to_string()
+        tr!("All displays")
     } else if display == 0 {
-        format!("All {} displays", app.monitors.len())
+        tr!("All {} displays", app.monitors.len())
     } else {
         let m = &app.monitors[display - 1];
-        format!("Display {display}: {} × {}", m.width, m.height)
+        tr!("Display {}: {} × {}", display, m.width, m.height)
     };
     window.global::<Ui>().set_display_label(label.into());
 }
@@ -179,13 +179,14 @@ fn close_wheel(app: &Arc<App>, window: &AppWindow) {
 /// With color sync on, the accent follows the selected wallpaper.
 pub(crate) fn follow_color(app: &App, window: &AppWindow, selected: Option<&str>) {
     let ui = window.global::<Ui>();
-    let plain = settings::accent(&app.config.lock().unwrap().theme).unwrap_or(Color::from_rgb_u8(240, 238, 233));
+    let chosen = settings::accent(&app.config.lock().unwrap().theme);
+    let plain = chosen.unwrap_or(Color::from_rgb_u8(240, 238, 233));
     let synced = app.prefs.lock().unwrap().sync_color;
-    let accent = synced
-        .then(|| selected.and_then(pictures::cached))
-        .flatten()
-        .map_or(plain, |p| p.color.mix(&Color::from_rgb_u8(255, 255, 255), 0.55));
-    ui.set_accent(accent);
+    let followed = synced.then(|| selected.and_then(pictures::cached)).flatten();
+    let accent = followed.as_ref().map_or(plain, |p| p.color.mix(&Color::from_rgb_u8(255, 255, 255), 0.55));
+    // A plain accent follows the theme; one that is chosen or taken from the wallpaper does not.
+    ui.set_accent_custom(chosen.is_some() || followed.is_some());
+    ui.set_accent_base(accent);
 }
 
 fn show_sources(app: &App, window: &AppWindow) {
@@ -230,7 +231,7 @@ pub(crate) fn install_plugin(app: &Arc<App>, window: &AppWindow, file: &std::pat
         Ok(source) => {
             let (all, _) = seetun_core::source::load_all(&plugin_dir);
             *app.sources.lock().unwrap() = Arc::new(all);
-            say(window, format!("Plugin installed: {}. Turn it on in Settings, Sources", source.name));
+            say(window, tr!("Plugin installed: {}. Turn it on in Settings, Sources", source.name));
             show_sources(app, window);
         }
         Err(error) => say(window, format!("{error:#}")),
@@ -300,7 +301,7 @@ pub(crate) fn set_wallpaper(app: &App, window: &AppWindow, path: &Path) {
     let display = app.prefs.lock().unwrap().display;
     let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i));
     match platform::set_wallpaper(path, monitor) {
-        Ok(()) => say(window, format!("Wallpaper set: {}", path.display())),
+        Ok(()) => say(window, tr!("Wallpaper set: {}", path.display())),
         Err(error) => say(window, format!("{error:#}")),
     }
 }
@@ -310,7 +311,7 @@ pub(crate) fn preview(app: &Arc<App>, window: &AppWindow, small: &str, full: &st
     let ui = window.global::<Ui>();
     ui.set_preview_picture(pictures::cached(small).map(|p| p.image).unwrap_or_default());
     app.panel.lock().unwrap().preview = full.to_string();
-    say(window, "Loading full image...");
+    say(window, tr!("Loading full image..."));
     ui.set_preview_open(true);
     let (app, weak, full) = (app.clone(), window.as_weak(), full.to_string());
     thread::spawn(move || {
@@ -388,7 +389,7 @@ pub(crate) fn credit_for_file(window: &AppWindow, path: &Path) {
 fn check(app: &Arc<App>, window: &AppWindow, quiet: bool) {
     let install = app.prefs.lock().unwrap().auto_update && update::asset().is_some();
     if !quiet {
-        say(window, "Checking for updates...");
+        say(window, tr!("Checking for updates..."));
     }
     let (app, weak) = (app.clone(), window.as_weak());
     thread::spawn(move || {
@@ -471,6 +472,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     }
     ui.set_version(env!("CARGO_PKG_VERSION").into());
     ui.set_glass_level(app.prefs.lock().unwrap().glass.min(2) as i32);
+    window.global::<crate::Theme>().set_appearance(app.prefs.lock().unwrap().appearance.clamp(0, 2));
+    let language = crate::i18n::resolve(&app.prefs.lock().unwrap().language);
+    let _ = crate::i18n::use_language(language);
+    ui.set_language(language.into());
     ui.set_os_name(platform::NAMES.os.into());
     ui.set_files_app(platform::NAMES.files.into());
     ui.set_startup_title(platform::NAMES.startup.into());
@@ -699,6 +704,19 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         window.global::<Ui>().set_shuffle(on);
         discover::restart(app, window);
     });
+    on!(on_set_language, |app, window, code| {
+        let code = crate::i18n::resolve(&code);
+        app.remember(window, |prefs| prefs.language = code.to_string());
+        let _ = crate::i18n::use_language(code);
+        window.global::<Ui>().set_language(code.into());
+        // Lists built by Rust (folder names, hints, titles) are drawn again in the new language.
+        shelf::refresh(app, window);
+    });
+    on!(on_set_appearance, |app, window, mode| {
+        let mode = mode.clamp(0, 2);
+        app.remember(window, |prefs| prefs.appearance = mode);
+        window.global::<crate::Theme>().set_appearance(mode);
+    });
     on!(on_set_glass_level, |app, window, level| {
         let level = level.clamp(0, 2);
         app.remember(window, |prefs| prefs.glass = level as usize);
@@ -708,7 +726,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         app.remember(window, |prefs| prefs.shuffle = true);
         window.global::<Ui>().set_shuffle(true);
         discover::restart(app, window);
-        say(window, "Welcome screen shuffled");
+        say(window, tr!("Welcome screen shuffled"));
     });
     on!(on_set_startup, |app, window, on| {
         match platform::set_startup(on) {
@@ -755,9 +773,9 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             .map(|(_, size)| size)
             .sum();
         let note = if bytes == 0 {
-            "It has no downloads on this computer.".to_string()
+            tr!("It has no downloads on this computer.")
         } else {
-            format!("{} MB of downloads came from it.", (bytes + 999_999) / 1_000_000)
+            tr!("{} MB of downloads came from it.", (bytes + 999_999) / 1_000_000)
         };
         let ui = window.global::<Ui>();
         ui.set_removing_note(note.into());
@@ -784,7 +802,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         }
         let (all, _) = seetun_core::source::load_all(&plugin_dir);
         *app.sources.lock().unwrap() = Arc::new(all);
-        say(window, if delete { format!("Plugin removed with {removed} downloads") } else { "Plugin removed. Its downloads were kept".to_string() });
+        say(window, if delete { tr!("Plugin removed with {} downloads", removed) } else { tr!("Plugin removed. Its downloads were kept") });
         show_sources(app, window);
         discover::restart(app, window);
     });
@@ -807,20 +825,33 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             .iter()
             .any(|d| host == *d || host.ends_with(&format!(".{d}")))
             || host.split('.').any(|part| part == "pinterest");
-        let message = if !host.contains('.') {
-            "Enter a full address that starts with https://"
-        } else if refused {
-            "That site doesn't allow apps. Open it in your browser and drag the file in."
-        } else {
-            app.remember(window, |prefs| {
-                if !prefs.pages.contains(&url) {
-                    prefs.pages.push(url);
+        if !host.contains('.') {
+            return say(window, tr!("Enter a full address that starts with https://"));
+        }
+        if refused {
+            return say(window, tr!("That site doesn't allow apps. Open it in your browser and drag the file in."));
+        }
+        say(window, tr!("Looking at that address..."));
+        // A plugin file, or a WordPress site, becomes a source; anything else is explained.
+        let (app, weak) = (app.clone(), window.as_weak());
+        std::thread::spawn(move || {
+            let found = seetun_core::link::plugin_from_link(&app.http, &url);
+            let _ = weak.upgrade_in_event_loop(move |window| {
+                let known: Vec<String> = app.sources().iter().map(|s| s.id.clone()).collect();
+                let plugin_dir = app.config_dir.join("plugins");
+                let installed = found
+                    .and_then(|text| seetun_core::source::install_plugin_text(&plugin_dir, text, &known));
+                match installed {
+                    Ok(source) => {
+                        let (all, _) = seetun_core::source::load_all(&plugin_dir);
+                        *app.sources.lock().unwrap() = Arc::new(all);
+                        say(&window, tr!("Added {}. It is on: search to see what it has", source.name));
+                        show_sources(&app, &window);
+                    }
+                    Err(error) => say(&window, format!("{error:#}")),
                 }
             });
-            show_lists(app, window);
-            "Page saved. Searching it needs a plugin file for that site."
-        };
-        say(window, message);
+        });
     });
 
     on!(on_remove_page, |app, window, index| {
@@ -834,13 +865,13 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
 
     on!(on_open_plugins, |app, window| {
         let _ = open::that_detached(app.config_dir.join("plugins"));
-        say(window, "Put the plugin file in this folder, then restart Seetun");
+        say(window, tr!("Put the plugin file in this folder, then restart Seetun"));
     });
 
     on!(on_clear_cache, |app, window| {
         match std::fs::remove_dir_all(&app.cache_dir) {
-            Ok(()) => say(window, "Cache cleared"),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => say(window, "The cache is already empty"),
+            Ok(()) => say(window, tr!("Cache cleared")),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => say(window, tr!("The cache is already empty")),
             Err(error) => say(window, error.to_string()),
         }
     });
@@ -893,7 +924,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
 
 fn copy(window: &AppWindow, hex: &str) {
     match platform::copy_text(hex) {
-        Ok(()) => say(window, format!("Copied {hex}")),
-        Err(_) => say(window, format!("Could not copy {hex}")),
+        Ok(()) => say(window, tr!("Copied {}", hex)),
+        Err(_) => say(window, tr!("Could not copy {}", hex)),
     }
 }

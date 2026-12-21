@@ -1,3 +1,5 @@
+import { Theme } from "theme.slint";
+
 // Everything the screens show and every action they can ask for.
 // Rust fills the properties and implements the callbacks (see src/).
 
@@ -124,7 +126,11 @@ export global Ui {
     in property <bool> amoled-on;
     in property <string> resolution-label;
     in property <[Choice]> resolutions;
-    in property <color> accent: #f0eee9;
+    // The accent color: the plain one follows the theme; one that the user chose,
+    // or one taken from the wallpaper, is used as it is.
+    in property <color> accent-base: #f0eee9;
+    in property <bool> accent-custom;
+    out property <color> accent: self.accent-custom ? (Theme.light ? self.accent-base.darker(0.45) : self.accent-base) : (Theme.light ? #1d1d20 : self.accent-base);
     in property <int> logo: 0;
 
     // Discover
@@ -192,6 +198,11 @@ export global Ui {
     // 0 clear, 1 balanced, 2 frosted.
     in property <int> glass-level: 1;
     callback set-glass-level(int);
+    // 0 follows the system, 1 dark, 2 light.
+    callback set-appearance(int);
+    callback set-language(string);
+    // "en" or "es": the language the interface shows now.
+    in property <string> language: "en";
     // Names the interface uses for the system it runs on.
     in property <string> os-name: "Windows";
     in property <string> files-app: "Explorer";

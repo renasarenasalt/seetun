@@ -90,7 +90,7 @@ pub struct Source {
     /// `image` (default) or `video`.
     #[serde(default)]
     pub kind: MediaKind,
-    /// A reader built into the app, for sites without an API. `motionbgs` and `lw4f` exist.
+    /// A reader built into the app, for sites without an API. `motionbgs`, `lw4f` and `wordpress` exist.
     #[serde(default)]
     pub parser: Option<String>,
     pub search: Search,
@@ -211,6 +211,7 @@ impl Source {
             return match parser.as_str() {
                 "motionbgs" => crate::motionbgs::search(self, http, query),
                 "lw4f" => crate::lw4f::search(self, http, query),
+                "wordpress" => crate::wordpress::search(self, http, query),
                 other => bail!("{}: unknown parser \"{other}\"", self.name),
             };
         }
@@ -441,6 +442,11 @@ pub fn is_bundled(id: &str) -> bool {
 /// `known` are the ids in use, so that a plugin cannot replace a source.
 pub fn install_plugin(plugin_dir: &Path, file: &Path, known: &[String]) -> Result<Source> {
     let text = std::fs::read_to_string(file).with_context(|| format!("{} could not be read", file.display()))?;
+    install_plugin_text(plugin_dir, text, known)
+}
+
+/// Like `install_plugin`, for a plugin whose text is already in memory.
+pub fn install_plugin_text(plugin_dir: &Path, text: String, known: &[String]) -> Result<Source> {
     let source = Source::parse(&text)?;
     if known.iter().any(|id| *id == source.id) {
         bail!("a source called \"{}\" is already installed", source.id);

@@ -16,16 +16,16 @@ pub fn apply_theme(window: &AppWindow, theme: &ThemeSettings) {
     let target = window.global::<Theme>();
     let chosen = |value: &str, old: usize| (value != OLD_DEFAULTS[old]).then(|| color(value)).flatten();
     if let Some(c) = chosen(&theme.background, 0) {
-        target.set_background(c);
+        target.set_dark_background(c);
     }
     if let Some(c) = chosen(&theme.panel, 1) {
-        target.set_panel(c);
+        target.set_dark_panel(c);
     }
     if let Some(c) = chosen(&theme.text, 2) {
-        target.set_text(c);
+        target.set_dark_text(c);
     }
     if let Some(c) = chosen(&theme.muted, 3) {
-        target.set_muted(c);
+        target.set_dark_muted(c);
     }
     if theme.radius > 0.0 && theme.radius != 14.0 {
         target.set_radius(theme.radius.min(40.0));

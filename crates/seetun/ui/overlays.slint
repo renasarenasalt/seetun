@@ -4,6 +4,7 @@ import { Theme } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Icon, Button, IconButton, PillButton } from "widgets.slint";
 import { Ui } from "state.slint";
+import { Cats } from "header.slint";
 
 export component ColorWheel inherits Rectangle {
     in property <bool> open;
@@ -17,7 +18,7 @@ export component ColorWheel inherits Rectangle {
     border-bottom-left-radius: 66px;
     border-width: 1px;
     border-color: Theme.line;
-    background: #0a0a0cf7;
+    background: Theme.popup-solid;
     drop-shadow-blur: 30px;
     drop-shadow-color: #00000080;
     drop-shadow-offset-y: 14px;
@@ -65,7 +66,7 @@ export component ColorWheel inherits Rectangle {
     // Brightness
     Rectangle {
         x: 134px; y: 48px; width: 100px; height: 20px;
-        Rectangle { y: 8px; height: 4px; border-radius: 2px; background: #ffffff33; }
+        Rectangle { y: 8px; height: 4px; border-radius: 2px; background: Theme.ink.with-alpha(0.2); }
         Rectangle { y: 8px; height: 4px; width: (Ui.lightness - 0.12) / 0.76 * parent.width; border-radius: 2px; background: Ui.picked; }
         Rectangle { x: (Ui.lightness - 0.12) / 0.76 * (parent.width - 12px); y: 4px; width: 12px; height: 12px; border-radius: 6px; background: #ffffff; }
         TouchArea {
@@ -93,7 +94,7 @@ export component ResolutionMenu inherits Rectangle {
     border-radius: 20px;
     border-width: 1px;
     border-color: Theme.line;
-    background: #060607f2;
+    background: Theme.popup;
     drop-shadow-blur: 30px;
     drop-shadow-color: #00000080;
     drop-shadow-offset-y: 14px;
@@ -105,8 +106,8 @@ export component ResolutionMenu inherits Rectangle {
             height: 40px;
             label: choice.label;
             clicked => { Ui.pick-resolution(i); root.picked(); }
-            Text { x: 14px; height: parent.height; text: choice.label; color: choice.selected ? #ffffff : #b4b5b7; vertical-alignment: center; }
-            if choice.selected: Icon { x: parent.width - 28px; y: 13px; size: 14px; shape: Icons.check; color: #ffffff; }
+            Text { x: 14px; height: parent.height; text: choice.label; color: choice.selected ? Theme.ink : Theme.soft; vertical-alignment: center; }
+            if choice.selected: Icon { x: parent.width - 28px; y: 13px; size: 14px; shape: Icons.check; color: Theme.ink; }
         }
     }
 }
@@ -116,8 +117,8 @@ component MenuRow inherits Button {
     in property <bool> checked;
     height: 38px;
     label: root.text;
-    Text { x: 14px; width: parent.width - 48px; height: parent.height; text: root.text; color: root.checked ? #ffffff : #b4b5b7; vertical-alignment: center; overflow: elide; }
-    if root.checked: Icon { x: parent.width - 28px; y: 12px; size: 14px; shape: Icons.check; color: #ffffff; }
+    Text { x: 14px; width: parent.width - 48px; height: parent.height; text: root.text; color: root.checked ? Theme.ink : Theme.soft; vertical-alignment: center; overflow: elide; }
+    if root.checked: Icon { x: parent.width - 28px; y: 12px; size: 14px; shape: Icons.check; color: Theme.ink; }
 }
 
 // Menus of the Live Wallpapers bar; `menu` says which list to show.
@@ -132,7 +133,7 @@ export component LiveMenu inherits Rectangle {
     border-radius: 20px;
     border-width: 1px;
     border-color: Theme.line;
-    background: #060607f2;
+    background: Theme.popup;
     drop-shadow-blur: 30px;
     drop-shadow-color: #00000080;
     drop-shadow-offset-y: 14px;
@@ -159,7 +160,7 @@ export component LiveMenu inherits Rectangle {
         if root.menu == "category": VerticalLayout {
             spacing: 2px;
             for category in ["Anime", "Gaming", "Minimalist", "Nature", "Space", "Cyberpunk", "Abstract", "Pixel Art"]: MenuRow {
-                text: category;
+                text: Cats.name(category);
                 checked: Ui.category-picked == category;
                 clicked => { Ui.catalog-category(category); root.picked(); }
             }
@@ -173,7 +174,7 @@ export component LiveMenu inherits Rectangle {
         }
         if root.menu == "places": VerticalLayout {
             spacing: 2px;
-            Text { text: "They don't let apps fetch from them: download in your browser, then Import videos."; color: Theme.muted; font-size: 11px; wrap: word-wrap; }
+            Text { text: @tr("They don't let apps fetch from them: download in your browser, then Import videos."); color: Theme.muted; font-size: 11px; wrap: word-wrap; }
             for place in [
                 { name: "MoeWalls", link: "https://moewalls.com/" },
                 { name: "DesktopHut", link: "https://www.desktophut.com/" },
@@ -201,8 +202,8 @@ export component Preview inherits Rectangle {
         source: Ui.preview-picture;
         image-fit: contain;
     }
-    IconButton { x: parent.width - 112px; y: 16px; size: 44px; border-radius: 6px; label: "Credit"; shape: Icons.copyright; clicked => { Ui.preview-credit(); } }
-    IconButton { x: parent.width - 60px; y: 16px; size: 44px; border-radius: 6px; label: "Close preview"; shape: Icons.close; clicked => { Ui.close-preview(); } }
+    IconButton { x: parent.width - 112px; y: 16px; size: 44px; border-radius: 6px; label: @tr("Credit"); shape: Icons.copyright; tint: #ffffff; clicked => { Ui.preview-credit(); } }
+    IconButton { x: parent.width - 60px; y: 16px; size: 44px; border-radius: 6px; label: @tr("Close preview"); shape: Icons.close; tint: #ffffff; clicked => { Ui.close-preview(); } }
     // A bar where the taskbar would be.
     Rectangle {
         y: parent.height - 44px;
@@ -211,8 +212,8 @@ export component Preview inherits Rectangle {
         Text {
             width: parent.width;
             height: parent.height;
-            text: Ui.status == "" ? "Desktop preview with taskbar" : Ui.status;
-            color: Theme.soft;
+            text: Ui.status == "" ? @tr("Desktop preview with taskbar") : Ui.status;
+            color: #c8c9c7;
             font-size: 12px;
             horizontal-alignment: center;
             vertical-alignment: center;
@@ -243,8 +244,8 @@ export component CreditCard inherits Rectangle {
         height: body.preferred-height;
         border-radius: 18px;
         border-width: 1px;
-        border-color: #ffffff2e;
-        background: #0c0c0ef0;
+        border-color: Theme.ink.with-alpha(0.18);
+        background: Theme.popup;
         TouchArea {}
         body := VerticalLayout {
             padding: 16px;
@@ -252,15 +253,15 @@ export component CreditCard inherits Rectangle {
             padding-right: 18px;
             spacing: 8px;
             Text { text: Ui.credit.name; color: Theme.text; font-family: Theme.title-font; font-weight: 700; font-size: 16px; overflow: elide; }
-            Line { name: "Source"; value: Ui.credit.source; }
-            Line { name: "Uploaded by"; value: Ui.credit.author; }
-            Line { name: "License"; value: Ui.credit.license; }
+            Line { name: @tr("Source"); value: Ui.credit.source; }
+            Line { name: @tr("Uploaded by"); value: Ui.credit.author; }
+            Line { name: @tr("License"); value: Ui.credit.license; }
             Text { text: Ui.credit.note; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
             HorizontalLayout {
                 alignment: end;
                 spacing: 8px;
-                if Ui.credit.url != "": PillButton { text: "Open source site"; clicked => { Ui.open-link(Ui.credit.url); } }
-                PillButton { text: "Close"; clicked => { Ui.close-credit(); } }
+                if Ui.credit.url != "": PillButton { text: @tr("Open source site"); clicked => { Ui.open-link(Ui.credit.url); } }
+                PillButton { text: @tr("Close"); clicked => { Ui.close-credit(); } }
             }
         }
     }
@@ -283,8 +284,8 @@ export component DropNotice inherits Rectangle {
             alignment: center;
             spacing: 14px;
             HorizontalLayout { alignment: center; Icon { size: 44px; shape: Icons.download; color: #ffffff; } }
-            Text { text: "Drop images here"; color: #ffffff; font-family: Theme.title-font; font-weight: 700; font-size: 22px; horizontal-alignment: center; }
-            Text { text: "They move into your Downloads folder"; color: Theme.muted; horizontal-alignment: center; }
+            Text { text: @tr("Drop images here"); color: #ffffff; font-family: Theme.title-font; font-weight: 700; font-size: 22px; horizontal-alignment: center; }
+            Text { text: @tr("They move into your Downloads folder"); color: #97999b; horizontal-alignment: center; }
         }
     }
 }

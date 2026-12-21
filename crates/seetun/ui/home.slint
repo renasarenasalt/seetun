@@ -21,7 +21,7 @@ export component Welcome inherits Rectangle {
         border-radius: 18px;
         border-width: 1px;
         border-color: Theme.line;
-        background: #0a0a0cf7;
+        background: Theme.popup-solid;
         drop-shadow-blur: 30px;
         drop-shadow-color: #00000080;
         drop-shadow-offset-y: 14px;
@@ -30,22 +30,22 @@ export component Welcome inherits Rectangle {
             spacing: 10px;
             HorizontalLayout {
                 spacing: 12px;
-                Image { width: 36px; height: 36px; source: @image-url("../assets/mark.png"); image-fit: contain; }
+                Image { width: 36px; height: 36px; source: @image-url("../assets/mark.png"); colorize: Theme.text; image-fit: contain; }
                 VerticalLayout {
                     alignment: center;
-                    Text { text: ["Welcome to Seetun", "Try a search", "Keep what you like"][Ui.welcome-page]; font-family: Theme.title-font; font-weight: 700; font-size: 20px; color: Theme.text; }
+                    Text { text: [@tr("Welcome to Seetun"), @tr("Try a search"), @tr("Keep what you like")][Ui.welcome-page]; font-family: Theme.title-font; font-weight: 700; font-size: 20px; color: Theme.text; }
                 }
             }
             Rectangle { height: 4px; }
             if Ui.welcome-page == 0: VerticalLayout {
                 spacing: 10px;
-                Text { text: "Seetun finds wallpapers for your desktop, with a focus on anime and games, and sets them with one click."; color: Theme.soft; wrap: word-wrap; }
-                Text { text: "It searches several free sources at once, so you browse one gallery instead of many sites. Wallpapers that fit your screen come first."; color: Theme.soft; wrap: word-wrap; }
-                Text { text: "Every picture keeps its credit, so you always know who made it."; color: Theme.soft; wrap: word-wrap; }
+                Text { text: @tr("Seetun finds wallpapers for your desktop, with a focus on anime and games, and sets them with one click."); color: Theme.soft; wrap: word-wrap; }
+                Text { text: @tr("It searches several free sources at once, so you browse one gallery instead of many sites. Wallpapers that fit your screen come first."); color: Theme.soft; wrap: word-wrap; }
+                Text { text: @tr("Every picture keeps its credit, so you always know who made it."); color: Theme.soft; wrap: word-wrap; }
             }
             if Ui.welcome-page == 1: VerticalLayout {
                 spacing: 10px;
-                Text { text: "Type in the search box at the top, or start from one of these:"; color: Theme.soft; wrap: word-wrap; }
+                Text { text: @tr("Type in the search box at the top, or start from one of these:"); color: Theme.soft; wrap: word-wrap; }
                 HorizontalLayout {
                     spacing: 8px;
                     alignment: start;
@@ -56,29 +56,29 @@ export component Welcome inherits Rectangle {
                     alignment: start;
                     for example in ["minimal dark", "pixel art", "Studio Ghibli"]: PillButton { text: example; clicked => { Ui.finish-welcome(); Ui.search(example); } }
                 }
-                Text { text: "The side menu switches between Anime, Games and Minimalist. The colored dots filter by color, and the phone button finds pure black AMOLED wallpapers."; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+                Text { text: @tr("The side menu switches between Anime, Games and Minimalist. The colored dots filter by color, and the phone button finds pure black AMOLED wallpapers."); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
             }
             if Ui.welcome-page == 2: VerticalLayout {
                 spacing: 10px;
-                Text { text: "Hover a wallpaper to preview it, rate it with stars, download it or set it as your wallpaper."; color: Theme.soft; wrap: word-wrap; }
-                Text { text: "Library holds what you downloaded, in folders you can arrange. Favorites shows your starred ones. Settings has the sources, the download folder and the Changelog."; color: Theme.soft; wrap: word-wrap; }
-                Text { text: "Arrow keys move between wallpapers, and Escape closes whatever is open."; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+                Text { text: @tr("Hover a wallpaper to preview it, rate it with stars, download it or set it as your wallpaper."); color: Theme.soft; wrap: word-wrap; }
+                Text { text: @tr("Library holds what you downloaded, in folders you can arrange. Favorites shows your starred ones. Settings has the sources, the download folder and the Changelog."); color: Theme.soft; wrap: word-wrap; }
+                Text { text: @tr("Arrow keys move between wallpapers, and Escape closes whatever is open."); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
             }
             Rectangle { height: 8px; }
             HorizontalLayout {
                 spacing: 8px;
                 Text {
-                    text: (Ui.welcome-page + 1) + " of 3";
+                    text: @tr("{} of 3", Ui.welcome-page + 1);
                     color: Theme.muted;
                     font-size: 12px;
                     vertical-alignment: center;
                     horizontal-stretch: 1;
                 }
-                PillButton { text: "Skip"; visible: Ui.welcome-page < 2; clicked => { Ui.finish-welcome(); } }
+                PillButton { text: @tr("Skip"); visible: Ui.welcome-page < 2; clicked => { Ui.finish-welcome(); } }
                 PillButton {
-                    text: Ui.welcome-page < 2 ? "Next" : "Start";
-                    base: #f0eee9;
-                    tint: #000000;
+                    text: Ui.welcome-page < 2 ? @tr("Next") : @tr("Start");
+                    base: Theme.accent-fill;
+                    tint: Theme.accent-ink;
                     clicked => { if (Ui.welcome-page < 2) { Ui.welcome-page += 1; } else { Ui.finish-welcome(); } }
                 }
             }
@@ -104,7 +104,7 @@ export component WhatsNew inherits Rectangle {
         border-radius: 18px;
         border-width: 1px;
         border-color: Theme.line;
-        background: #0a0a0cf7;
+        background: Theme.popup-solid;
         drop-shadow-blur: 30px;
         drop-shadow-color: #00000080;
         drop-shadow-offset-y: 14px;
@@ -112,15 +112,15 @@ export component WhatsNew inherits Rectangle {
             padding: 22px;
             spacing: 8px;
             Text { text: "Seetun " + Ui.version; font-family: Theme.title-font; font-weight: 700; font-size: 20px; color: Theme.text; }
-            Text { text: "What changed"; color: Theme.muted; font-size: 12px; }
+            Text { text: @tr("What changed"); color: Theme.muted; font-size: 12px; }
             Rectangle { height: 4px; }
             for item in Ui.changelog[0].items: Text { text: "-  " + item; color: Theme.soft; wrap: word-wrap; }
             Rectangle { height: 10px; }
             HorizontalLayout {
                 spacing: 8px;
                 alignment: end;
-                PillButton { text: "All changes"; clicked => { Ui.dismiss-whats-new(); Ui.tab = 5; Ui.go(3); } }
-                PillButton { text: "Got it"; base: #f0eee9; tint: #000000; clicked => { Ui.dismiss-whats-new(); } }
+                PillButton { text: @tr("All changes"); clicked => { Ui.dismiss-whats-new(); Ui.tab = 5; Ui.go(3); } }
+                PillButton { text: @tr("Got it"); base: Theme.accent-fill; tint: Theme.accent-ink; clicked => { Ui.dismiss-whats-new(); } }
             }
         }
     }

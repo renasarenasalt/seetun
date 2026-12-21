@@ -149,7 +149,7 @@ fn render(app: &App, window: &AppWindow) {
         .iter()
         .filter(|s| s.kind == MediaKind::Video && config.is_enabled(s))
         .collect();
-    let mut providers = vec![Choice { label: "All".into(), note: Default::default(), selected: state.provider == 0 }];
+    let mut providers = vec![Choice { label: tr!("All").into(), note: Default::default(), selected: state.provider == 0 }];
     providers.extend(videos.iter().enumerate().map(|(i, s)| Choice {
         label: s.name.clone().into(),
         note: Default::default(),
@@ -280,7 +280,7 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
     if !app.catalog.lock().unwrap().busy.insert(key(&item)) {
         return;
     }
-    say(window, format!("Downloading {} ...", item.id));
+    say(window, tr!("Downloading {} ...", item.id));
     render(app, window);
     let (app, weak) = (app.clone(), window.as_weak());
     thread::spawn(move || {
@@ -289,7 +289,7 @@ fn download(app: &Arc<App>, window: &AppWindow, index: i32, then_apply: bool) {
             app.catalog.lock().unwrap().busy.remove(&key(&item));
             match result {
                 Ok(path) => {
-                    say(&window, format!("Saved to your library: {}", path.file_name().and_then(|n| n.to_str()).unwrap_or_default()));
+                    say(&window, tr!("Saved to your library: {}", path.file_name().and_then(|n| n.to_str()).unwrap_or_default()));
                     if then_apply {
                         display::apply_live(&app, &window, &path);
                     }
@@ -377,7 +377,7 @@ fn preview(app: &Arc<App>, window: &AppWindow, index: i32) {
         return;
     };
     if item.size_bytes > PREVIEW_LIMIT {
-        return say(window, "This video is too big to preview; download it instead");
+        return say(window, tr!("This video is too big to preview; download it instead"));
     }
     let stem = library::file_stem(&item);
     if let Some(folder) = downloads(app) {
@@ -391,7 +391,7 @@ fn preview(app: &Arc<App>, window: &AppWindow, index: i32) {
     if !app.catalog.lock().unwrap().busy.insert(key(&item)) {
         return;
     }
-    say(window, "Loading the preview...");
+    say(window, tr!("Loading the preview..."));
     render(app, window);
     let (app, weak) = (app.clone(), window.as_weak());
     thread::spawn(move || {

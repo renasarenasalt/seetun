@@ -1,0 +1,626 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "(click to change)"
+msgstr ""
+
+msgid "1 hour"
+msgstr ""
+
+msgid "30 FPS"
+msgstr ""
+
+msgid "60 FPS"
+msgstr ""
+
+msgid "A different welcome screen every time"
+msgstr ""
+
+msgid "AMOLED wallpapers: pure black backgrounds"
+msgstr ""
+
+msgid "About Seetun"
+msgstr ""
+
+msgid "Abstract"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add a site or a plugin link"
+msgstr ""
+
+msgid "Add to favorites"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All changes"
+msgstr ""
+
+msgid "Anime"
+msgstr ""
+
+msgid "App icon"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Arrow keys move between wallpapers, and Escape closes whatever is open."
+msgstr ""
+
+msgid "As Feed"
+msgstr ""
+
+msgid "As List"
+msgstr ""
+
+msgid "As Stack"
+msgstr ""
+
+msgid "As Vertical"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Automatic updates"
+msgstr ""
+
+msgid "Balanced"
+msgstr ""
+
+msgid "CATEGORIES"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Change"
+msgstr ""
+
+msgid "Change Library Location..."
+msgstr ""
+
+msgid "Change a wallpaper every:"
+msgstr ""
+
+msgid "Changelog"
+msgstr ""
+
+msgid "Check for Updates..."
+msgstr ""
+
+msgid "Check now"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Clear cache"
+msgstr ""
+
+msgid "Click to add your own quote"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Close Window"
+msgstr ""
+
+msgid "Close preview"
+msgstr ""
+
+msgid "Confirm delete"
+msgstr ""
+
+msgid "Credit"
+msgstr ""
+
+msgid "Cyberpunk"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Dark, light, or the one your system uses"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete them too"
+msgstr ""
+
+msgid "Delete this wallpaper?"
+msgstr ""
+
+msgid "Desktop preview with taskbar"
+msgstr ""
+
+msgid "Discover"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download and install new versions for you"
+msgstr ""
+
+msgid "Download folder"
+msgstr ""
+
+msgid "Downloaded"
+msgstr ""
+
+msgid "Downloading..."
+msgstr ""
+
+msgid "Downloads"
+msgstr ""
+
+msgid "Drop a plugin .toml file on this window to install it, or open the folder"
+msgstr ""
+
+msgid "Drop images here"
+msgstr ""
+
+msgid "Edit welcome message"
+msgstr ""
+
+msgid "Every picture keeps its credit, so you always know who made it."
+msgstr ""
+
+msgid "Favorites"
+msgstr ""
+
+msgid "Feed"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "Folder name"
+msgstr ""
+
+msgid "Frosted"
+msgstr ""
+
+msgid "Games"
+msgstr ""
+
+msgid "Gaming"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Got it"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Horizon"
+msgstr ""
+
+msgid "Hover a wallpaper to preview it, rate it with stars, download it or set it as your wallpaper."
+msgstr ""
+
+msgid "How much of what is behind the window shows through"
+msgstr ""
+
+msgid "IMAGES"
+msgstr ""
+
+msgid "Import videos"
+msgstr ""
+
+msgid "It searches several free sources at once, so you browse one gallery instead of many sites. Wallpapers that fit your screen come first."
+msgstr ""
+
+msgid "Keep"
+msgstr ""
+
+msgid "Keep downloads"
+msgstr ""
+
+msgid "Keep menu open"
+msgstr ""
+
+msgid "Keep what you like"
+msgstr ""
+
+msgid "LIBRARY"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Larger Wallpapers"
+msgstr ""
+
+msgid "Less popular"
+msgstr ""
+
+msgid "Library"
+msgstr ""
+
+msgid "Library holds what you downloaded, in folders you can arrange. Favorites shows your starred ones. Settings has the sources, the download folder and the Changelog."
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "Live Wallpapers"
+msgstr ""
+
+msgid "Load more"
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Made by renas"
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Minimalist"
+msgstr ""
+
+msgid "Minimize"
+msgstr ""
+
+msgid "Monogram"
+msgstr ""
+
+msgid "Moon"
+msgstr ""
+
+msgid "More places"
+msgstr ""
+
+msgid "More popular"
+msgstr ""
+
+msgid "Move folder"
+msgstr ""
+
+msgid "Nature"
+msgstr ""
+
+msgid "New folder"
+msgstr ""
+
+msgid "New name"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Next similar"
+msgstr ""
+
+msgid "Offline mode"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open Library"
+msgstr ""
+
+msgid "Open Library in Finder"
+msgstr ""
+
+msgid "Open Seetun when you sign in"
+msgstr ""
+
+msgid "Open in {}"
+msgstr ""
+
+msgid "Open plugin folder"
+msgstr ""
+
+msgid "Open source site"
+msgstr ""
+
+msgid "Open source, GPL-3.0"
+msgstr ""
+
+msgid "Open wallpaper settings"
+msgstr ""
+
+msgid "PINNED"
+msgstr ""
+
+msgid "Paste the link of a plugin file (.toml) or of a WordPress site. Seetun reads the site's public feed if its robots.txt allows it. Only add sites whose terms allow downloading."
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Pin this search"
+msgstr ""
+
+msgid "Pixel Art"
+msgstr ""
+
+msgid "Play on all monitors"
+msgstr ""
+
+msgid "Play playlist"
+msgstr ""
+
+msgid "Play this folder on the desktop"
+msgstr ""
+
+msgid "Playlists are the folders of Library videos. Pick one, then send it to a monitor:"
+msgstr ""
+
+msgid "Plugins"
+msgstr ""
+
+msgid "Popular"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Previews kept to load faster"
+msgstr ""
+
+msgid "Previous similar"
+msgstr ""
+
+msgid "Prism"
+msgstr ""
+
+msgid "Quit Seetun"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove from favorites"
+msgstr ""
+
+msgid "Remove {}"
+msgstr ""
+
+msgid "Remove {}?"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Rename folder"
+msgstr ""
+
+msgid "Report a Problem"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Restart to update"
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "SORT BY"
+msgstr ""
+
+msgid "STARS"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save name"
+msgstr ""
+
+msgid "Saved for offline use"
+msgstr ""
+
+msgid "Saved page"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search with the bar at the top, or pick a topic. One word works best: a series, a character or a place."
+msgstr ""
+
+msgid "Seetun finds wallpapers for your desktop, with a focus on anime and games, and sets them with one click."
+msgstr ""
+
+msgid "Seetun on GitHub"
+msgstr ""
+
+msgid "Set as live wallpaper"
+msgstr ""
+
+msgid "Set as wallpaper"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Settings..."
+msgstr ""
+
+msgid "Shuffle"
+msgstr ""
+
+msgid "Shuffle Now"
+msgstr ""
+
+msgid "Shuffle now"
+msgstr ""
+
+msgid "Shuffle wallpapers on open"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Slideshow of your videos"
+msgstr ""
+
+msgid "Smaller Wallpapers"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Sources"
+msgstr ""
+
+msgid "Space"
+msgstr ""
+
+msgid "Stack"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Static"
+msgstr ""
+
+msgid "Stop fetching and use only what you have saved"
+msgstr ""
+
+msgid "Stop player"
+msgstr ""
+
+msgid "Sync app color with wallpaper"
+msgstr ""
+
+msgid "The language of the whole app"
+msgstr ""
+
+msgid "The side menu switches between Anime, Games and Minimalist. The colored dots filter by color, and the phone button finds pure black AMOLED wallpapers."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "They don't let apps fetch from them: download in your browser, then Import videos."
+msgstr ""
+
+msgid "They move into your Downloads folder"
+msgstr ""
+
+msgid "Thumbnail cache"
+msgstr ""
+
+msgid "Try a search"
+msgstr ""
+
+msgid "Type in the search box at the top, or start from one of these:"
+msgstr ""
+
+msgid "Unpin menu"
+msgstr ""
+
+msgid "Updates"
+msgstr ""
+
+msgid "Uploaded by"
+msgstr ""
+
+msgid "Use as slideshow"
+msgstr ""
+
+msgid "VIDEOS"
+msgstr ""
+
+msgid "Vertical"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "Wallpaper"
+msgstr ""
+
+msgid "Wallpaper manager for anime and games"
+msgstr ""
+
+msgid "Wallpapers go to"
+msgstr ""
+
+msgid "Welcome"
+msgstr ""
+
+msgid "Welcome to Seetun"
+msgstr ""
+
+msgid "What changed"
+msgstr ""
+
+msgid "Window"
+msgstr ""
+
+msgid "Window glass"
+msgstr ""
+
+msgid "Write your quote"
+msgstr ""
+
+msgid "YOUR OWN"
+msgstr ""
+
+msgid "Your Downloads and folders stay available without internet"
+msgstr ""
+
+msgid "Zoom"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
+
+msgid "current"
+msgstr ""
+
+msgid "{} min"
+msgstr ""
+
+msgid "{} of 3"
+msgstr ""

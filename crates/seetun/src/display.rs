@@ -16,17 +16,17 @@ const POLL: Duration = Duration::from_secs(2);
 /// Words for the state of a monitor.
 pub fn state_text(state: &PlayState) -> String {
     match state {
-        PlayState::Stopped => "Static".into(),
-        PlayState::Playing => "Live".into(),
-        PlayState::Paused(reason) => format!(
+        PlayState::Stopped => tr!("Static"),
+        PlayState::Playing => tr!("Live"),
+        PlayState::Paused(reason) => tr!(
             "Live, paused ({})",
-            match reason {
+            tr!(match reason {
                 PauseReason::User => "by you",
                 PauseReason::Locked => "screen locked",
                 PauseReason::Fullscreen => "a full screen app is open",
                 PauseReason::Covered => "a window covers it",
                 PauseReason::Battery => "on battery",
-            }
+            })
         ),
     }
 }
@@ -46,9 +46,9 @@ fn file_name(path: &str) -> String {
 
 fn summary(status: &Option<Status>) -> String {
     match status {
-        None => "The live player is not running. It starts when you apply a live wallpaper.".into(),
-        Some(s) if s.paused => format!("Live player running (pid {}), paused by you.", s.pid),
-        Some(s) => format!("Live player running (pid {}), {} FPS.", s.pid, s.fps),
+        None => tr!("The live player is not running. It starts when you apply a live wallpaper."),
+        Some(s) if s.paused => tr!("Live player running (pid {}), paused by you.", s.pid),
+        Some(s) => tr!("Live player running (pid {}), {} FPS.", s.pid, s.fps),
     }
 }
 
@@ -86,7 +86,7 @@ pub(crate) fn render(app: &App, window: &AppWindow, status: Option<Status>) {
                     platform::current_wallpaper(monitor)
                         .map(|p| p.display().to_string())
                         .unwrap_or_default(),
-                    "Static".into(),
+                    tr!("Static"),
                 ),
             };
             let picture = pictures::cached(&path).map(|p| p.image).unwrap_or_default();
@@ -160,7 +160,7 @@ pub(crate) fn apply_live(app: &App, window: &AppWindow, path: &std::path::Path) 
         Ok(_) => {
             let text = path.display().to_string();
             app.remember(window, |prefs| prefs.live_last = text);
-            say(window, format!("Live wallpaper: {}", file_name(&path.display().to_string())));
+            say(window, tr!("Live wallpaper: {}", file_name(&path.display().to_string())));
         }
         Err(error) => say(window, format!("{error:#}")),
     }
@@ -169,7 +169,7 @@ pub(crate) fn apply_live(app: &App, window: &AppWindow, path: &std::path::Path) 
 /// Plays a file in the preview window of the player, which is started if needed.
 pub(crate) fn preview_file(window: &AppWindow, path: &std::path::Path) {
     match live::send(&Request::Preview { file: path.to_path_buf() }) {
-        Ok(_) => say(window, format!("Preview: {} (close its window when done)", file_name(&path.display().to_string()))),
+        Ok(_) => say(window, tr!("Preview: {} (close its window when done)", file_name(&path.display().to_string()))),
         Err(error) => say(window, format!("{error:#}")),
     }
 }
@@ -191,11 +191,11 @@ pub(crate) fn apply_playlist(app: &App, window: &AppWindow, folder: &std::path::
     };
     let playlist = playlist_of(folder, shuffle, interval);
     if playlist.items.is_empty() {
-        return say(window, "Add some videos to this folder first");
+        return say(window, tr!("Add some videos to this folder first"));
     }
     let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i)).map(|m| m.id.clone());
     match live::send(&Request::ApplyPlaylist { monitor, playlist }) {
-        Ok(_) => say(window, "Slideshow of live wallpapers started"),
+        Ok(_) => say(window, tr!("Slideshow of live wallpapers started")),
         Err(error) => say(window, format!("{error:#}")),
     }
 }
@@ -221,7 +221,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         let Some(id) = monitor_id(app, index) else { return };
         // Nothing to stop when the player is not running.
         match live::peek(&Request::Clear { monitor: Some(id) }) {
-            Ok(_) | Err(_) => say(window, "Showing the static wallpaper"),
+            Ok(_) | Err(_) => say(window, tr!("Showing the static wallpaper")),
         }
         refresh(app, window);
     });
@@ -230,12 +230,12 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         let Some(id) = monitor_id(app, index) else { return };
         let last = app.prefs.lock().unwrap().live_last.clone();
         if last.is_empty() || !std::path::Path::new(&last).exists() {
-            say(window, "Pick a live wallpaper first");
+            say(window, tr!("Pick a live wallpaper first"));
             window.global::<Ui>().invoke_go(6);
             return;
         }
         match live::send(&Request::Apply { monitor: Some(id), file: PathBuf::from(&last) }) {
-            Ok(_) => say(window, format!("Live: {}", file_name(&last))),
+            Ok(_) => say(window, tr!("Live: {}", file_name(&last))),
             Err(error) => say(window, format!("{error:#}")),
         }
         refresh(app, window);
@@ -274,7 +274,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         let lists = playlist_folders(app);
         let chosen = app.prefs.lock().unwrap().live_playlist.clone();
         let Some((name, _)) = lists.iter().find(|(n, _)| *n == chosen).or_else(|| lists.first()) else {
-            return say(window, "Add videos to a folder of Library videos first");
+            return say(window, tr!("Add videos to a folder of Library videos first"));
         };
         let Ok(root) = app.config.lock().unwrap().live_dir() else { return };
         let (shuffle, interval) = {
@@ -284,7 +284,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         let playlist = playlist_of(&root.join(name), shuffle, interval);
         let monitor = monitor_id(app, index);
         match live::send(&Request::ApplyPlaylist { monitor, playlist }) {
-            Ok(_) => say(window, format!("Playlist \"{name}\" started")),
+            Ok(_) => say(window, tr!("Playlist \"{}\" started", name)),
             Err(error) => say(window, format!("{error:#}")),
         }
         refresh(app, window);

@@ -8,7 +8,7 @@ component Box inherits Rectangle {
     border-radius: 14px;
     border-width: 1px;
     border-color: Theme.line-soft;
-    background: #ffffff05;
+    background: Theme.ink.with-alpha(0.02);
 }
 
 // A title, a short explanation and a control on the right.
@@ -61,7 +61,7 @@ export component Settings inherits Flickable {
         spacing: 14px;
         alignment: start;
 
-        Text { text: "Settings"; font-family: Theme.title-font; font-weight: 700; font-size: 24px; color: Theme.text; }
+        Text { text: @tr("Settings"); font-family: Theme.title-font; font-weight: 700; font-size: 24px; color: Theme.text; }
         HorizontalLayout {
             alignment: start;
             Rectangle {
@@ -74,13 +74,13 @@ export component Settings inherits Flickable {
                 tabs := HorizontalLayout {
                     padding: 3px;
                     spacing: 4px;
-                    for name[i] in ["General", "Sources", "Downloads", "Appearance", "Updates", "Changelog"]: PillButton {
+                    for name[i] in [@tr("General"), @tr("Sources"), @tr("Downloads"), @tr("Appearance"), @tr("Updates"), @tr("Changelog")]: PillButton {
                         height: 34px;
                         pad: 14px;
                         border-width: 0px;
                         text: name;
-                        base: Ui.tab == i ? #f0eee9 : transparent;
-                        tint: Ui.tab == i ? #000000 : Theme.soft;
+                        base: Ui.tab == i ? Theme.accent-fill : transparent;
+                        tint: Ui.tab == i ? Theme.accent-ink : Theme.soft;
                         clicked => { Ui.tab = i; }
                     }
                 }
@@ -90,20 +90,20 @@ export component Settings inherits Flickable {
         if Ui.tab == 0: VerticalLayout {
             spacing: 8px;
             Row {
-                title: "Shuffle wallpapers on open";
-                about: "A different welcome screen every time";
-                Centered { PillButton { text: "Shuffle now"; clicked => { Ui.shuffle-now(); } } }
-                Centered { Toggle { label: "Shuffle wallpapers on open"; checked: Ui.shuffle; toggled(on) => { Ui.set-shuffle(on); } } }
+                title: @tr("Shuffle wallpapers on open");
+                about: @tr("A different welcome screen every time");
+                Centered { PillButton { text: @tr("Shuffle now"); clicked => { Ui.shuffle-now(); } } }
+                Centered { Toggle { label: @tr("Shuffle wallpapers on open"); checked: Ui.shuffle; toggled(on) => { Ui.set-shuffle(on); } } }
             }
             Row {
                 title: Ui.startup-title;
-                about: "Open Seetun when you sign in";
+                about: @tr("Open Seetun when you sign in");
                 Centered { Toggle { label: Ui.startup-title; checked: Ui.startup; toggled(on) => { Ui.set-startup(on); } } }
             }
             Row {
-                title: "Offline mode";
-                about: "Stop fetching and use only what you have saved";
-                Centered { Toggle { label: "Offline mode"; checked: Ui.offline; toggled(on) => { Ui.set-offline(on); } } }
+                title: @tr("Offline mode");
+                about: @tr("Stop fetching and use only what you have saved");
+                Centered { Toggle { label: @tr("Offline mode"); checked: Ui.offline; toggled(on) => { Ui.set-offline(on); } } }
             }
         }
 
@@ -123,78 +123,108 @@ export component Settings inherits Flickable {
                             toggled(on) => { Ui.toggle-source(source.id, on); }
                         }
                     }
-                    if source.url != "": Centered { PillButton { text: "Open"; clicked => { Ui.open-link(source.url); } } }
-                    if source.removable: Centered { PillButton { text: "Remove"; clicked => { Ui.remove-source(source.id); } } }
+                    if source.url != "": Centered { PillButton { text: @tr("Open"); clicked => { Ui.open-link(source.url); } } }
+                    if source.removable: Centered { PillButton { text: @tr("Remove"); clicked => { Ui.remove-source(source.id); } } }
                 }
                 if Ui.removing-source != "" && Ui.removing-source == source.id: Row {
-                    title: "Remove " + source.name + "?";
+                    title: @tr("Remove {}?", source.name);
                     about: Ui.removing-note;
                     Centered { HorizontalLayout {
                         spacing: 8px;
-                        PillButton { text: "Keep downloads"; clicked => { Ui.confirm-remove-source(false); } }
-                        PillButton { text: "Delete them too"; tint: #ff8a8a; clicked => { Ui.confirm-remove-source(true); } }
-                        PillButton { text: "Cancel"; clicked => { Ui.cancel-remove-source(); } }
+                        PillButton { text: @tr("Keep downloads"); clicked => { Ui.confirm-remove-source(false); } }
+                        PillButton { text: @tr("Delete them too"); tint: #ff8a8a; clicked => { Ui.confirm-remove-source(true); } }
+                        PillButton { text: @tr("Cancel"); clicked => { Ui.cancel-remove-source(); } }
                     } }
                 }
             }
-            Group { text: "YOUR OWN"; }
+            Group { text: @tr("YOUR OWN"); }
             for page-url[i] in Ui.pages: Row {
                 title: page-url;
-                about: "Saved page";
-                Centered { PillButton { text: "Open"; clicked => { Ui.open-link(page-url); } } }
-                Centered { IconButton { label: "Remove"; shape: Icons.close; base: Theme.field; bordered: true; clicked => { Ui.remove-page(i); } } }
+                about: @tr("Saved page");
+                Centered { PillButton { text: @tr("Open"); clicked => { Ui.open-link(page-url); } } }
+                Centered { IconButton { label: @tr("Remove"); shape: Icons.close; base: Theme.field; bordered: true; clicked => { Ui.remove-page(i); } } }
             }
             Box {
                 VerticalLayout {
                     padding: 14px;
                     spacing: 8px;
-                    Text { text: "Add a page to fetch from"; color: Theme.text; font-weight: 600; }
-                    Text { text: "Only add sites whose terms allow downloading their images"; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+                    Text { text: @tr("Add a site or a plugin link"); color: Theme.text; font-weight: 600; }
+                    Text { text: @tr("Paste the link of a plugin file (.toml) or of a WordPress site. Seetun reads the site's public feed if its robots.txt allows it. Only add sites whose terms allow downloading."); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
                     HorizontalLayout {
                         spacing: 8px;
                         address := Field { horizontal-stretch: 1; placeholder: "https://"; accepted(text) => { Ui.add-page(text); self.text = ""; } }
-                        PillButton { text: "Add"; clicked => { Ui.add-page(address.text); address.text = ""; } }
+                        PillButton { text: @tr("Add"); clicked => { Ui.add-page(address.text); address.text = ""; } }
                     }
                 }
             }
             Row {
-                title: "Plugins";
-                about: "Drop a plugin .toml file on this window to install it, or open the folder";
-                Centered { PillButton { text: "Open plugin folder"; clicked => { Ui.open-plugins(); } } }
+                title: @tr("Plugins");
+                about: @tr("Drop a plugin .toml file on this window to install it, or open the folder");
+                Centered { PillButton { text: @tr("Open plugin folder"); clicked => { Ui.open-plugins(); } } }
             }
         }
 
         if Ui.tab == 2: VerticalLayout {
             spacing: 8px;
             Row {
-                title: "Download folder";
+                title: @tr("Download folder");
                 about: Ui.download-folder;
-                Centered { PillButton { text: "Change"; clicked => { Ui.change-folder(); } } }
+                Centered { PillButton { text: @tr("Change"); clicked => { Ui.change-folder(); } } }
             }
             Row {
-                title: "Saved for offline use";
-                about: "Your Downloads and folders stay available without internet";
-                Centered { PillButton { text: "Open Library"; clicked => { Ui.go(1); } } }
+                title: @tr("Saved for offline use");
+                about: @tr("Your Downloads and folders stay available without internet");
+                Centered { PillButton { text: @tr("Open Library"); clicked => { Ui.go(1); } } }
             }
             Row {
-                title: "Thumbnail cache";
-                about: "Previews kept to load faster";
-                Centered { PillButton { text: "Clear cache"; clicked => { Ui.clear-cache(); } } }
+                title: @tr("Thumbnail cache");
+                about: @tr("Previews kept to load faster");
+                Centered { PillButton { text: @tr("Clear cache"); clicked => { Ui.clear-cache(); } } }
             }
         }
 
         if Ui.tab == 3: VerticalLayout {
             spacing: 8px;
-            if Ui.glass: Row {
-                title: "Window glass";
-                about: "How much of what is behind the window shows through";
+            Row {
+                title: @tr("Theme");
+                about: @tr("Dark, light, or the one your system uses");
                 Centered {
                     HorizontalLayout {
                         spacing: 6px;
-                        for name[i] in ["Clear", "Balanced", "Frosted"]: PillButton {
+                        for name[i] in [@tr("Auto"), @tr("Dark"), @tr("Light")]: PillButton {
                             text: name;
-                            base: Ui.glass-level == i ? #f0eee9 : Theme.field;
-                            tint: Ui.glass-level == i ? #000000 : Theme.soft;
+                            base: Theme.appearance == i ? Theme.accent-fill : Theme.field;
+                            tint: Theme.appearance == i ? Theme.accent-ink : Theme.soft;
+                            clicked => { Ui.set-appearance(i); }
+                        }
+                    }
+                }
+            }
+            Row {
+                title: @tr("Language");
+                about: @tr("The language of the whole app");
+                Centered {
+                    HorizontalLayout {
+                        spacing: 6px;
+                        for entry[i] in [{ code: "en", name: "English" }, { code: "es", name: "Español" }]: PillButton {
+                            text: entry.name;
+                            base: Ui.language == entry.code ? Theme.accent-fill : Theme.field;
+                            tint: Ui.language == entry.code ? Theme.accent-ink : Theme.soft;
+                            clicked => { Ui.set-language(entry.code); }
+                        }
+                    }
+                }
+            }
+            if Ui.glass: Row {
+                title: @tr("Window glass");
+                about: @tr("How much of what is behind the window shows through");
+                Centered {
+                    HorizontalLayout {
+                        spacing: 6px;
+                        for name[i] in [@tr("Clear"), @tr("Balanced"), @tr("Frosted")]: PillButton {
+                            text: name;
+                            base: Ui.glass-level == i ? Theme.accent-fill : Theme.field;
+                            tint: Ui.glass-level == i ? Theme.accent-ink : Theme.soft;
                             clicked => { Ui.set-glass-level(i); }
                         }
                     }
@@ -204,34 +234,34 @@ export component Settings inherits Flickable {
             VerticalLayout {
                 padding: 14px;
                 spacing: 10px;
-                Text { text: "App icon"; color: Theme.text; font-weight: 600; }
+                Text { text: @tr("App icon"); color: Theme.text; font-weight: 600; }
                 HorizontalLayout {
                     spacing: 8px;
                     for entry[i] in [
                         { name: "Seetun", shape: "" },
-                        { name: "Prism", shape: Icons.prism },
-                        { name: "Monogram", shape: Icons.monogram },
-                        { name: "Horizon", shape: Icons.horizon },
-                        { name: "Moon", shape: Icons.moon },
+                        { name: @tr("Prism"), shape: Icons.prism },
+                        { name: @tr("Monogram"), shape: Icons.monogram },
+                        { name: @tr("Horizon"), shape: Icons.horizon },
+                        { name: @tr("Moon"), shape: Icons.moon },
                     ]: Button {
                         horizontal-stretch: 1;
                         height: 76px;
                         border-radius: 12px;
                         base: Theme.field;
                         bordered: true;
-                        border-color: Ui.logo == i ? #f0eee9 : Theme.line;
+                        border-color: Ui.logo == i ? Theme.accent-fill : Theme.line;
                         label: entry.name;
                         clicked => { Ui.pick-logo(i); }
-                        Icon { x: (parent.width - self.width) / 2; y: 14px; size: 30px; shape: entry.shape; color: #ffffff; }
+                        Icon { x: (parent.width - self.width) / 2; y: 14px; size: 30px; shape: entry.shape; color: Theme.ink; }
                         if i == 0: Image {
                             x: (parent.width - self.width) / 2;
                             y: 14px;
                             width: 26px;
                             height: 26px;
-                            source: @image-url("../assets/mark.png");
+                            source: @image-url("../assets/mark.png"); colorize: Theme.text;
                             image-fit: contain;
                         }
-                        Text { y: 52px; width: parent.width; text: entry.name; color: #ffffff; font-size: 12px; horizontal-alignment: center; }
+                        Text { y: 52px; width: parent.width; text: entry.name; color: Theme.ink; font-size: 12px; horizontal-alignment: center; }
                     }
                 }
             }
@@ -254,22 +284,22 @@ export component Settings inherits Flickable {
                         alignment: center;
                         spacing: 2px;
                         Text { text: "Seetun"; font-family: Theme.title-font; font-weight: 700; font-size: 20px; color: Theme.text; }
-                        Text { text: "Wallpaper manager for anime and games"; color: Theme.muted; font-size: 12px; }
+                        Text { text: @tr("Wallpaper manager for anime and games"); color: Theme.muted; font-size: 12px; }
                     }
                 }
             }
             Row {
-                title: "Automatic updates";
-                about: "Download and install new versions for you";
-                Centered { Toggle { label: "Automatic updates"; checked: Ui.auto-update; toggled(on) => { Ui.set-auto-update(on); } } }
+                title: @tr("Automatic updates");
+                about: @tr("Download and install new versions for you");
+                Centered { Toggle { label: @tr("Automatic updates"); checked: Ui.auto-update; toggled(on) => { Ui.set-auto-update(on); } } }
             }
             Row {
                 title: "Seetun " + Ui.version;
-                about: Ui.status == "" ? "Open source, GPL-3.0" : Ui.status;
-                Centered { PillButton { text: Ui.update-ready ? "Restart to update" : "Check now"; clicked => { Ui.check-update(); } } }
+                about: Ui.status == "" ? @tr("Open source, GPL-3.0") : Ui.status;
+                Centered { PillButton { text: Ui.update-ready ? @tr("Restart to update") : @tr("Check now"); clicked => { Ui.check-update(); } } }
             }
             Row {
-                title: "Made by renas";
+                title: @tr("Made by renas");
                 about: "github.com/renasarenasalt";
                 Centered { PillButton { text: "GitHub"; clicked => { Ui.open-link("https://github.com/renasarenasalt"); } } }
             }
@@ -284,7 +314,7 @@ export component Settings inherits Flickable {
                     HorizontalLayout {
                         spacing: 10px;
                         Text { text: "Seetun " + entry.version; font-family: Theme.title-font; font-weight: 700; font-size: 16px; color: Theme.text; }
-                        Text { text: entry.version == Ui.version ? "current" : ""; color: Ui.accent; font-size: 12px; vertical-alignment: center; }
+                        Text { text: entry.version == Ui.version ? @tr("current") : ""; color: Ui.accent; font-size: 12px; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         Text { text: entry.date; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
                     }
