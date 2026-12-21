@@ -12,8 +12,8 @@ use slint::{ComponentHandle, ModelRc, VecModel};
 
 use crate::{display, pictures, say, App, AppWindow, Choice, LiveCard, Ui};
 
-/// Smallest height wanted, in the order of the size buttons.
-const SIZES: [(&str, u32); 4] = [("Any size", 0), ("720p+", 720), ("1080p+", 1080), ("4K", 2160)];
+/// Smallest height wanted, in the order of the size buttons. 4K comes first so it is the default.
+const SIZES: [(&str, u32); 4] = [("4K", 2160), ("1080p+", 1080), ("720p+", 720), ("Any size", 0)];
 const CARD_WIDTH: f32 = 280.0;
 /// Cards are pictures like Discover's, in the shape of a wide screen.
 const CARD_RATIO: f32 = 0.5625;
