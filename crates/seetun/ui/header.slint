@@ -12,6 +12,26 @@ component Group inherits Rectangle {
     background: Theme.field;
 }
 
+component LiveDrop inherits Button {
+    in property <string> text;
+    in property <bool> open;
+    in property <bool> lit;
+    in property <string> glyph;
+    base: Theme.field;
+    bordered: true;
+    height: 40px;
+    label: root.text;
+    width: row.preferred-width;
+    row := HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 8px;
+        if root.glyph != "": VerticalLayout { alignment: center; Icon { size: 14px; shape: root.glyph; color: root.lit ? Ui.accent : #ffffff; } }
+        Text { text: root.text; color: root.lit ? Ui.accent : #ffffff; vertical-alignment: center; }
+        if root.glyph == "": VerticalLayout { alignment: center; Icon { size: 14px; shape: root.open ? Icons.chevron-up : Icons.chevron-down; color: #ffffff; } }
+    }
+}
+
 component WindowButton inherits Rectangle {
     in property <string> shape;
     in property <bool> danger;
@@ -33,6 +53,7 @@ component WindowButton inherits Rectangle {
 export component Header inherits Rectangle {
     in-out property <bool> menu-pinned;
     out property <bool> resolution-open;
+    in-out property <string> live-menu;
     height: 56px;
 
     // Empty space in the bar moves the window; a double click maximizes it.
@@ -73,7 +94,7 @@ export component Header inherits Rectangle {
     search := Group {
         x: 66px + Ui.inset;
         y: 8px;
-        width: min(380px, max(160px, tools.x - self.x - 10px));
+        width: min(380px, max(160px, (Ui.view == 4 ? live-tools.x : tools.x) - self.x - 10px));
         Icon { x: 16px; y: 10px; shape: Icons.search; color: Theme.text; }
         query := Field {
             x: 34px;
@@ -199,6 +220,25 @@ export component Header inherits Rectangle {
         }
     }
 
+    // Live Wallpapers: each button opens a floating list.
+    live-tools := HorizontalLayout {
+        x: parent.width - self.width - (Ui.custom-frame ? 150px : 18px) + (1 - self.shown) * (self.width + 24px);
+        y: 8px;
+        width: self.preferred-width;
+        height: 40px;
+        spacing: 8px;
+        property <float> shown: Ui.view == 4 ? 1 : 0;
+        animate shown { duration: 260ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        visible: self.shown > 0.01;
+
+        LiveDrop { text: "Favorites"; glyph: Icons.star; lit: Ui.catalog-favorites-on; clicked => { root.live-menu = ""; Ui.catalog-show-favorites(); } }
+        LiveDrop { text: "Source"; open: root.live-menu == "source"; clicked => { root.live-menu = root.live-menu == "source" ? "" : "source"; } }
+        LiveDrop { text: Ui.category-picked == "" ? "Category" : Ui.category-picked; lit: Ui.category-picked != ""; open: root.live-menu == "category"; clicked => { root.live-menu = root.live-menu == "category" ? "" : "category"; } }
+        LiveDrop { text: "Popular"; open: root.live-menu == "popular"; clicked => { root.live-menu = root.live-menu == "popular" ? "" : "popular"; } }
+        LiveDrop { text: "Size"; open: root.live-menu == "size"; clicked => { root.live-menu = root.live-menu == "size" ? "" : "size"; } }
+        LiveDrop { text: "More places"; open: root.live-menu == "places"; clicked => { root.live-menu = root.live-menu == "places" ? "" : "places"; } }
+    }
+
     // Library and Favorites: apply the folder, change where it lives, show it in the file manager.
     files-tools := HorizontalLayout {
         x: parent.width - self.width - (Ui.custom-frame ? 150px : 18px) + (1 - self.shown) * (self.width + 24px);
@@ -244,7 +284,7 @@ export component Header inherits Rectangle {
         }
     }
 
-    public function close-menus() { root.resolution-open = false; }
+    public function close-menus() { root.resolution-open = false; root.live-menu = ""; }
 
     // Minimize, maximize and close, where a title bar has them.
     if Ui.custom-frame: Rectangle {

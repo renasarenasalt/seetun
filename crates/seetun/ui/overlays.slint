@@ -111,6 +111,83 @@ export component ResolutionMenu inherits Rectangle {
     }
 }
 
+component MenuRow inherits Button {
+    in property <string> text;
+    in property <bool> checked;
+    height: 38px;
+    label: root.text;
+    Text { x: 14px; width: parent.width - 48px; height: parent.height; text: root.text; color: root.checked ? #ffffff : #b4b5b7; vertical-alignment: center; overflow: elide; }
+    if root.checked: Icon { x: parent.width - 28px; y: 12px; size: 14px; shape: Icons.check; color: #ffffff; }
+}
+
+// Menus of the Live Wallpapers bar; `menu` says which list to show.
+export component LiveMenu inherits Rectangle {
+    in property <string> menu;
+    out property <float> shown: self.menu != "" ? 1 : 0;
+    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    visible: self.shown > 0.01;
+    callback picked;
+    width: 250px;
+    height: list.preferred-height;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: #060607f2;
+    drop-shadow-blur: 30px;
+    drop-shadow-color: #00000080;
+    drop-shadow-offset-y: 14px;
+    TouchArea {}
+    list := VerticalLayout {
+        padding: 6px;
+        spacing: 2px;
+        if root.menu == "source": VerticalLayout {
+            spacing: 2px;
+            for provider[i] in Ui.catalog-providers: MenuRow {
+                text: provider.label;
+                checked: provider.selected && !Ui.catalog-favorites-on;
+                clicked => { Ui.catalog-pick-provider(i); root.picked(); }
+            }
+        }
+        if root.menu == "size": VerticalLayout {
+            spacing: 2px;
+            for size[i] in Ui.catalog-sizes: MenuRow {
+                text: size.label;
+                checked: size.selected;
+                clicked => { Ui.catalog-pick-size(i); root.picked(); }
+            }
+        }
+        if root.menu == "category": VerticalLayout {
+            spacing: 2px;
+            for category in ["Anime", "Gaming", "Nature", "Space", "Cyberpunk", "Abstract", "Pixel Art"]: MenuRow {
+                text: category;
+                checked: Ui.category-picked == category;
+                clicked => { Ui.catalog-category(category); root.picked(); }
+            }
+        }
+        if root.menu == "popular": VerticalLayout {
+            spacing: 2px;
+            for topic in ["Scenery", "Genshin Impact", "Honkai: Star Rail", "Blue Archive", "Elden Ring", "Touhou", "Hatsune Miku", "Pokemon", "Cyberpunk", "Zelda"]: MenuRow {
+                text: topic;
+                clicked => { Ui.catalog-search(topic); root.picked(); }
+            }
+        }
+        if root.menu == "places": VerticalLayout {
+            spacing: 2px;
+            Text { text: "They don't let apps fetch from them: download in your browser, then Import videos."; color: Theme.muted; font-size: 11px; wrap: word-wrap; }
+            for place in [
+                { name: "MoeWalls", link: "https://moewalls.com/" },
+                { name: "DesktopHut", link: "https://www.desktophut.com/" },
+                { name: "WallpaperWaifu", link: "https://wallpaperwaifu.com/" },
+                { name: "Wallsflow", link: "https://wallsflow.com/" },
+                { name: "Animated Scenes (paid pack)", link: "https://yuqiworks.itch.io/animated-scenes-vol1" },
+            ]: MenuRow {
+                text: place.name;
+                clicked => { Ui.open-link(place.link); root.picked(); }
+            }
+        }
+    }
+}
+
 export component Preview inherits Rectangle {
     in property <bool> open;
     out property <float> shown: self.open ? 1 : 0;

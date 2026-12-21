@@ -12,7 +12,7 @@ import { Settings } from "settings.slint";
 import { Display } from "display.slint";
 import { LiveCatalog } from "livecatalog.slint";
 import { Welcome, WhatsNew } from "home.slint";
-import { ColorWheel, ResolutionMenu, Preview, CreditCard, DropNotice } from "overlays.slint";
+import { ColorWheel, ResolutionMenu, LiveMenu, Preview, CreditCard, DropNotice } from "overlays.slint";
 
 export { Theme, Ui }
 
@@ -115,7 +115,7 @@ component Body inherits Rectangle {
             }
         }
 
-        if Ui.wheel-open || header.resolution-open: TouchArea {
+        if Ui.wheel-open || header.resolution-open || header.live-menu != "": TouchArea {
             y: 56px;
             height: parent.height - 56px;
             clicked => {
@@ -131,6 +131,12 @@ component Body inherits Rectangle {
         ResolutionMenu {
             open: header.resolution-open && Ui.view == 0;
             x: parent.width - 222px + (1 - self.shown) * 260px;
+            y: 52px;
+            picked => { header.close-menus(); }
+        }
+        LiveMenu {
+            menu: Ui.view == 4 ? header.live-menu : "";
+            x: parent.width - 262px - (Ui.custom-frame ? 132px : 0px) + (1 - self.shown) * 300px;
             y: 52px;
             picked => { header.close-menus(); }
         }
