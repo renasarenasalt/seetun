@@ -211,9 +211,11 @@ fn serve_stream(jobs: &Sender<Job>, stream: UnixStream) -> Result<()> {
         Ok(request) => {
             let (reply, answer) = channel();
             jobs.send((request, reply)).context("the player is closing")?;
-            answer.recv_timeout(Duration::from_secs(5)).unwrap_or_else(|_| Response::Error {
-                message: "the player did not answer in time".into(),
-            })
+            answer
+                .recv_timeout(Duration::from_secs(5))
+                .unwrap_or_else(|_| Response::Error {
+                    message: "the player did not answer in time".into(),
+                })
         }
         Err(error) => Response::Error {
             message: format!("{error:#}"),
@@ -230,7 +232,12 @@ fn screen_layout(mtm: MainThreadMarker) -> Vec<(i64, i64, i64, i64)> {
         .iter()
         .map(|s| {
             let f = s.frame();
-            (f.origin.x as i64, f.origin.y as i64, f.size.width as i64, f.size.height as i64)
+            (
+                f.origin.x as i64,
+                f.origin.y as i64,
+                f.size.width as i64,
+                f.size.height as i64,
+            )
         })
         .collect()
 }
