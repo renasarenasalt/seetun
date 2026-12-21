@@ -2,7 +2,7 @@
 
 What was checked before adding a source of live wallpapers. A source is added only
 when the site has an official way for applications to search and download, and its
-terms allow it. Seetun does not scrape web pages.
+terms allow it. The one exception is MotionBgs, below.
 
 Checked on 2026-12-20. Terms change, so each entry lists the page that was read.
 
@@ -13,9 +13,9 @@ Checked on 2026-12-20. Terms change, so each entry lists the page that was read.
 | Wikimedia Commons (videos) | Yes, public | Shipped, off by default |
 | Pixabay (videos) | Yes, free key | Shipped, needs your own key |
 | Wallhaven (images) | Yes (already bundled) | Not for live wallpapers: images only |
-| MotionBgs | No | Not integrated |
-| Wallsflow | No | Not integrated |
-| Wallper | No | Not integrated |
+| MotionBgs | No | Shipped, on by default: reads its public pages (robots.txt allows it), one page per search, with credit and link. To be removed if the site asks |
+| Wallsflow | No | Not integrated: scripted requests get 403 and robots.txt disallows its search and download paths. Shown as a recommendation; download in a browser and import |
+| Wallper | No | Not integrated: it is an iPhone app with no web catalog |
 
 ## Danbooru: shipped
 
@@ -87,3 +87,9 @@ Write a plugin ([PLUGINS.md](PLUGINS.md)) only for a site with an official API t
 allows applications. Put the pages you read and your decision here.
 `scripts/provider-check.ps1` runs a real search and a real download for the providers
 that need no key.
+
+## MotionBgs: shipped
+
+- Pages read: `https://motionbgs.com/search?q=...` (or the tag page it redirects to) and the file at `/dl/4k/<id>/` or `/dl/hd/<id>/`, only when you search or download.
+- The site's terms page does not state a license for the wallpapers; its DMCA page says the art is fan-made and does not name an owner per file. Seetun therefore labels every file "belongs to its creators, personal use, with credit" and keeps the link to the MotionBgs page in the credit file.
+- This reader depends on the layout of the site. If the site changes, the source returns nothing until the reader is updated. Turn it off or remove it in Settings.

@@ -116,7 +116,10 @@ export component LiveCatalog inherits Flickable {
                 clicked => { Ui.catalog-search(topic); }
             }
         }
-        Rectangle {
+        for tip in [
+            { title: "Recommended: Animated Scenes Vol.1 by YUQIWORKS", note: "12 anime loops, 2560x1440. Their license does not allow redistributing the files, so buy the pack and drop its videos on Library videos.", link: "https://yuqiworks.itch.io/animated-scenes-vol1" },
+            { title: "Wallsflow", note: "Free for personal use; the creators own the wallpapers. The site does not allow apps to fetch from it, so download in your browser and drop the MP4 on Library videos.", link: "https://wallsflow.com/" },
+        ]: Rectangle {
             height: 52px;
             border-radius: Theme.radius;
             background: #16161a;
@@ -128,10 +131,24 @@ export component LiveCatalog inherits Flickable {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     alignment: center;
-                    Text { text: "Recommended: Animated Scenes Vol.1 by YUQIWORKS"; color: Theme.text; font-size: 13px; }
-                    Text { text: "12 anime loops, 2560x1440. Their license does not allow redistributing the files, so buy the pack and drop its videos on Library videos."; color: Theme.muted; font-size: 11px; overflow: elide; }
+                    Text { text: tip.title; color: Theme.text; font-size: 13px; }
+                    Text { text: tip.note; color: Theme.muted; font-size: 11px; overflow: elide; }
                 }
-                PillButton { text: "Open page"; shape: Icons.external; height: 28px; clicked => { Ui.open-link("https://yuqiworks.itch.io/animated-scenes-vol1"); } }
+                PillButton { text: "Open page"; shape: Icons.external; height: 28px; clicked => { Ui.open-link(tip.link); } }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            height: 30px;
+            Text { text: "More anime and game places (they do not allow apps, so download in your browser and use Import videos):"; color: Theme.muted; font-size: 11px; vertical-alignment: center; }
+            for place in [{ name: "MoeWalls", link: "https://moewalls.com/" }, { name: "DesktopHut", link: "https://www.desktophut.com/" }, { name: "WallpaperWaifu", link: "https://wallpaperwaifu.com/" }]: PillButton {
+                text: place.name;
+                shape: Icons.external;
+                height: 30px;
+                pad: 12px;
+                tint: Theme.soft;
+                clicked => { Ui.open-link(place.link); }
             }
         }
         if Ui.catalog-notice != "": Text { text: Ui.catalog-notice; color: Theme.muted; wrap: word-wrap; }

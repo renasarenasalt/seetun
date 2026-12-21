@@ -90,6 +90,9 @@ pub struct Source {
     /// `image` (default) or `video`.
     #[serde(default)]
     pub kind: MediaKind,
+    /// A reader built into the app, for sites without an API. Only `motionbgs` exists.
+    #[serde(default)]
+    pub parser: Option<String>,
     pub search: Search,
     pub response: Response,
 }
@@ -157,13 +160,14 @@ pub struct Fields {
 }
 
 /// Sources that ship with the app.
-const BUNDLED: [&str; 6] = [
+const BUNDLED: [&str; 7] = [
     include_str!("../sources/wallhaven.toml"),
     include_str!("../sources/wikimedia-commons.toml"),
     include_str!("../sources/nasa-video.toml"),
     include_str!("../sources/wikimedia-commons-video.toml"),
     include_str!("../sources/pixabay-video.toml"),
     include_str!("../sources/danbooru-video.toml"),
+    include_str!("../sources/motionbgs.toml"),
 ];
 
 impl Source {
@@ -206,6 +210,12 @@ impl Source {
         let key = key.unwrap_or("");
         if self.needs_key() && key.is_empty() {
             bail!("{} needs an API key; add it to the settings file", self.name);
+        }
+        if let Some(parser) = &self.parser {
+            return match parser.as_str() {
+                "motionbgs" => crate::motionbgs::search(self, http, query),
+                other => bail!("{}: unknown parser \"{other}\"", self.name),
+            };
         }
         let body = http.get(&self.search.url, &self.params(query, key))?;
         let json: Value =

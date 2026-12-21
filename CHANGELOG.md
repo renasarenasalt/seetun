@@ -12,6 +12,7 @@ Newest first. Seetun shows the changes of a new version once after an update, an
 - My Live: set how often the slideshow changes and whether it shuffles, on the Display screen.
 - The player pauses by itself on a locked screen, a full screen app, a maximized window over it, or battery, and frees its memory while paused.
 - A minimized Seetun stops loading and gives its memory back.
+- New provider MotionBgs: fan-made anime, game and nature live wallpapers in 4K and HD, with credit and a link to each page. Wallsflow is listed as a recommendation (it does not allow apps to fetch from it).
 - Video providers are plugins like the image ones; see docs/PROVIDERS.md.
 
 ## 0.4.1 - 2026-12-19

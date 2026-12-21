@@ -1,0 +1,25 @@
+# MotionBgs: fan-made live wallpapers (motionbgs.com), 4K and HD MP4 files.
+# The site has no API, so a built-in reader (`parser`) reads its public result pages,
+# one page per search. Its robots.txt allows it. Each file keeps the credit to
+# MotionBgs and the link to its page. The [search] and [response] tables below are
+# not used by the reader; they only keep the file valid.
+id = "motionbgs"
+name = "MotionBgs"
+description = "Fan-made anime, game and nature live wallpapers in 4K and HD (reads the site's pages)"
+enabled_by_default = true
+kind = "video"
+parser = "motionbgs"
+
+[search]
+url = "https://motionbgs.com/search"
+
+[response]
+items = ""
+license = "Fan-made art shared by MotionBgs; belongs to its creators. Personal use, with credit"
+
+[response.fields]
+id = "/id"
+preview = "/preview"
+image = "/image"
+page_template = "https://motionbgs.com/{id}"
+video_template = "https://motionbgs.com/dl/hd/{id}/"
