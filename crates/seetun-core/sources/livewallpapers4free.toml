@@ -1,0 +1,25 @@
+# LiveWallpapers4Free: free live wallpapers (livewallpapers4free.com), HD to 8K MP4 files.
+# A built-in reader (`parser`) uses the site's public WordPress REST API, one page per search,
+# and the same download links the site's own buttons use. Its robots.txt allows both.
+# Each file keeps the credit to the site and the link to its page. The [search] and
+# [response] tables below are not used by the reader; they only keep the file valid.
+id = "livewallpapers4free"
+name = "LiveWallpapers4Free"
+description = "Anime, game and fantasy live wallpapers, many in 4K and ultrawide (reads the site's public API)"
+enabled_by_default = true
+kind = "video"
+parser = "lw4f"
+
+[search]
+url = "https://livewallpapers4free.com/wp-json/wp/v2/posts"
+
+[response]
+items = ""
+license = "Shared free by LiveWallpapers4Free; belongs to its creators. Personal use, with credit"
+
+[response.fields]
+id = "/id"
+preview = "/preview"
+image = "/image"
+page_template = "https://livewallpapers4free.com/{id}"
+video_template = "https://livewallpapers4free.com/download/{id}/"

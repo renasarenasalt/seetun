@@ -97,3 +97,11 @@ that need no key.
 ## Removed from the bundle
 
 Danbooru, Wikimedia Commons (images and video), NASA and Pixabay video no longer ship with Seetun. Their TOML files live in `crates/seetun-core/tests/data/sources/` as plugin examples: copy one into the plugins folder (or drop it on the window) to use it again.
+
+## LiveWallpapers4Free
+
+Built-in reader (`parser = "lw4f"`). It uses the site's public WordPress REST API (`/wp-json/wp/v2/posts`) and the `/download/<id>/` link of each size, the same link its Download button uses. `robots.txt` allows both; only `/dlm_uploads/` is closed, and it is not requested. HEAD requests to `/download/` answer with HTML, so only GET is used. The size shown follows the Size filter (4K by default).
+
+## WallpaperWaifu
+
+Not integrated. Its `robots.txt` allows crawling, and its footer says images are for personal, non-commercial use, but its Download button hides the file address in a script (`data-url` holds an encoded value, the link is marked `sponsored`). Reading that would mean getting around how the site chooses to serve its files, so it stays in "More places" for the browser.

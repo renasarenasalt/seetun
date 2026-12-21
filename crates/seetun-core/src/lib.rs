@@ -11,6 +11,7 @@ pub mod config;
 pub mod http;
 pub mod library;
 pub mod live;
+pub mod lw4f;
 pub mod motionbgs;
 pub mod local;
 pub mod source;

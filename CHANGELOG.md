@@ -14,6 +14,7 @@ Newest first. Seetun shows the changes of a new version once after an update, an
 - A minimized Seetun stops loading and gives its memory back.
 - New provider MotionBgs: fan-made anime, game and nature live wallpapers in 4K and HD, with credit and a link to each page. Wallsflow is listed as a recommendation (it does not allow apps to fetch from it).
 - Seetun now ships only Wallhaven (images) and MotionBgs (live). Danbooru, Wikimedia Commons, NASA and Pixabay were removed; they still work as plugins.
+- New source: LiveWallpapers4Free (public API, 4K and ultrawide MP4 files, with credit). WallpaperWaifu is not integrated: its download link is hidden behind a script.
 - Live Wallpapers filters are dropdowns; Display sits next to Settings; the Settings plugin list no longer shows false remove prompts.
 - Video providers are plugins like the image ones; see docs/PROVIDERS.md.
 
