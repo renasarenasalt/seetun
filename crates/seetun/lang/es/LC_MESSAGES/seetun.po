@@ -4,9 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "(click to change)"
-msgstr "(clic para cambiar)"
-
 msgid "1 hour"
 msgstr "1 hora"
 
@@ -42,6 +39,9 @@ msgstr "Todo"
 
 msgid "All changes"
 msgstr "Todos los cambios"
+
+msgid "All displays"
+msgstr "Todas las pantallas"
 
 msgid "Anime"
 msgstr "Anime"
@@ -94,8 +94,8 @@ msgstr "Cambiar"
 msgid "Change Library Location..."
 msgstr "Cambiar ubicación de la biblioteca..."
 
-msgid "Change a wallpaper every:"
-msgstr "Cambiar de fondo cada:"
+msgid "Change wallpaper"
+msgstr "Cambiar fondo"
 
 msgid "Changelog"
 msgstr "Novedades"
@@ -123,6 +123,9 @@ msgstr "Cerrar ventana"
 
 msgid "Close preview"
 msgstr "Cerrar vista previa"
+
+msgid "Collections"
+msgstr "Colecciones"
 
 msgid "Confirm delete"
 msgstr "Confirmar borrado"
@@ -184,6 +187,9 @@ msgstr "Suelta imágenes aquí"
 msgid "Edit welcome message"
 msgstr "Editar mensaje de bienvenida"
 
+msgid "Every"
+msgstr "Cada"
+
 msgid "Every picture keeps its credit, so you always know who made it."
 msgstr "Cada imagen conserva su crédito, así siempre sabes quién la hizo."
 
@@ -198,6 +204,9 @@ msgstr "Archivo"
 
 msgid "Folder name"
 msgstr "Nombre de la carpeta"
+
+msgid "Folders of your Library videos. Pick one to run it as a slideshow."
+msgstr "Carpetas de videos de tu Biblioteca. Elige una para reproducirla como presentación."
 
 msgid "Frosted"
 msgstr "Esmerilado"
@@ -274,9 +283,6 @@ msgstr "Claro"
 msgid "List"
 msgstr "Lista"
 
-msgid "Live"
-msgstr "En vivo"
-
 msgid "Live Wallpapers"
 msgstr "Fondos en vivo"
 
@@ -328,6 +334,9 @@ msgstr "Siguiente"
 msgid "Next similar"
 msgstr "Siguiente similar"
 
+msgid "No wallpaper from Seetun yet"
+msgstr "Aún no hay un fondo de Seetun"
+
 msgid "Offline mode"
 msgstr "Modo sin conexión"
 
@@ -342,6 +351,9 @@ msgstr "Abrir la biblioteca en Finder"
 
 msgid "Open Seetun when you sign in"
 msgstr "Abrir Seetun al iniciar sesión"
+
+msgid "Open in Library"
+msgstr "Abrir en la Biblioteca"
 
 msgid "Open in {}"
 msgstr "Abrir en {}"
@@ -361,11 +373,17 @@ msgstr "Abrir ajustes de fondo de pantalla"
 msgid "PINNED"
 msgstr "FIJADAS"
 
+msgid "PLAYER"
+msgstr "REPRODUCTOR"
+
 msgid "Paste the link of a plugin file (.toml) or of a WordPress site. Seetun reads the site's public feed if its robots.txt allows it. Only add sites whose terms allow downloading."
 msgstr "Pega el enlace de un archivo de plugin (.toml) o de un sitio WordPress. Seetun lee el feed público del sitio si su robots.txt lo permite. Añade solo sitios cuyas condiciones permitan descargar."
 
 msgid "Pause"
 msgstr "Pausar"
+
+msgid "Pick an image or a video from your Library."
+msgstr "Elige una imagen o un video de tu Biblioteca."
 
 msgid "Pin this search"
 msgstr "Fijar esta búsqueda"
@@ -373,17 +391,11 @@ msgstr "Fijar esta búsqueda"
 msgid "Pixel Art"
 msgstr "Pixel art"
 
-msgid "Play on all monitors"
-msgstr "Reproducir en todos los monitores"
-
-msgid "Play playlist"
-msgstr "Reproducir playlist"
+msgid "Play on this display"
+msgstr "Reproducir en esta pantalla"
 
 msgid "Play this folder on the desktop"
 msgstr "Reproducir esta carpeta en el escritorio"
-
-msgid "Playlists are the folders of Library videos. Pick one, then send it to a monitor:"
-msgstr "Las playlists son las carpetas de videos de la biblioteca. Elige una y envíala a un monitor:"
 
 msgid "Plugins"
 msgstr "Plugins"
@@ -490,14 +502,17 @@ msgstr "Mezclar ahora"
 msgid "Shuffle wallpapers on open"
 msgstr "Mezclar fondos al abrir"
 
+msgid "Single"
+msgstr "Uno solo"
+
 msgid "Size"
 msgstr "Tamaño"
 
 msgid "Skip"
 msgstr "Omitir"
 
-msgid "Slideshow of your videos"
-msgstr "Presentación de tus videos"
+msgid "Slideshow"
+msgstr "Presentación"
 
 msgid "Smaller Wallpapers"
 msgstr "Fondos más pequeños"
@@ -517,20 +532,23 @@ msgstr "Pila"
 msgid "Start"
 msgstr "Empezar"
 
-msgid "Static"
-msgstr "Estático"
+msgid "Start player"
+msgstr "Iniciar reproductor"
+
+msgid "Stop"
+msgstr "Detener"
 
 msgid "Stop fetching and use only what you have saved"
 msgstr "Deja de buscar y usa solo lo que tienes guardado"
-
-msgid "Stop player"
-msgstr "Detener reproductor"
 
 msgid "Sync app color with wallpaper"
 msgstr "Sincronizar el color de la app con el fondo"
 
 msgid "The language of the whole app"
 msgstr "El idioma de toda la app"
+
+msgid "The live player is off. Videos stay paused until you start it."
+msgstr "El reproductor en vivo está apagado. Los videos quedan detenidos hasta que lo inicies."
 
 msgid "The side menu switches between Anime, Games and Minimalist. The colored dots filter by color, and the phone button finds pure black AMOLED wallpapers."
 msgstr "El menú lateral cambia entre Anime, Juegos y Minimalista. Los puntos de color filtran por color y el botón del teléfono busca fondos AMOLED de negro puro."
@@ -565,6 +583,9 @@ msgstr "Subido por"
 msgid "Use as slideshow"
 msgstr "Usar como presentación"
 
+msgid "Use static wallpaper"
+msgstr "Usar fondo estático"
+
 msgid "VIDEOS"
 msgstr "VIDEOS"
 
@@ -579,9 +600,6 @@ msgstr "Fondo"
 
 msgid "Wallpaper manager for anime and games"
 msgstr "Gestor de fondos para anime y juegos"
-
-msgid "Wallpapers go to"
-msgstr "Los fondos van a"
 
 msgid "Welcome"
 msgstr "Bienvenido"

@@ -108,6 +108,7 @@ pub(crate) fn render(app: &App, window: &AppWindow, status: Option<Status>) {
         .collect();
     ui.set_display_cards(ModelRc::new(VecModel::from(cards)));
     ui.set_live_summary(summary(&status).into());
+    ui.set_display_selected(app.prefs.lock().unwrap().display.min(app.monitors.len()) as i32);
     ui.set_live_running(status.is_some());
     ui.set_live_paused(status.as_ref().is_some_and(|s| s.paused));
     {
@@ -321,6 +322,24 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         let monitor = monitor_id(app, index);
         match live::send(&Request::ApplyPlaylist { monitor, playlist }) {
             Ok(_) => say(window, tr!("Playlist \"{}\" started", name)),
+            Err(error) => say(window, format!("{error:#}")),
+        }
+        refresh(app, window);
+    });
+    on!(on_display_select, |app, window, index| {
+        let count = app.monitors.len();
+        app.remember(window, |prefs| prefs.display = (index.max(0) as usize).min(count));
+        crate::panel::show_display(app, window);
+        crate::panel::show_resolutions(app, window);
+        render(app, window, live::status());
+    });
+    on!(on_display_next, |app, window| {
+        let _ = live::peek(&Request::Next);
+        refresh(app, window);
+    });
+    on!(on_display_start, |app, window| {
+        match live::send(&Request::Status) {
+            Ok(_) => say(window, tr!("Live player started")),
             Err(error) => say(window, format!("{error:#}")),
         }
         refresh(app, window);

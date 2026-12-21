@@ -7,6 +7,22 @@ after adding a string, then rebuild. Every key of the interface must be here.
 import json, os, re, glob, sys
 
 ES = {
+"PLAYER": "REPRODUCTOR",
+"Stop": "Detener",
+"The live player is off. Videos stay paused until you start it.": "El reproductor en vivo está apagado. Los videos quedan detenidos hasta que lo inicies.",
+"Start player": "Iniciar reproductor",
+"All displays": "Todas las pantallas",
+"No wallpaper from Seetun yet": "Aún no hay un fondo de Seetun",
+"Pick an image or a video from your Library.": "Elige una imagen o un video de tu Biblioteca.",
+"Single": "Uno solo",
+"Slideshow": "Presentación",
+"Every": "Cada",
+"Use static wallpaper": "Usar fondo estático",
+"Open in Library": "Abrir en la Biblioteca",
+"Change wallpaper": "Cambiar fondo",
+"Collections": "Colecciones",
+"Folders of your Library videos. Pick one to run it as a slideshow.": "Carpetas de videos de tu Biblioteca. Elige una para reproducirla como presentación.",
+"Play on this display": "Reproducir en esta pantalla",
 "(click to change)": "(clic para cambiar)",
 "1 hour": "1 hora",
 "{} min": "{} min",

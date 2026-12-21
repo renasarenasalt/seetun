@@ -86,6 +86,7 @@ const TABLE: &[(&str, &str)] = &[
     ("Live wallpaper: {}", "Fondo en vivo: {}"),
     ("Preview: {} (close its window when done)", "Vista previa: {} (cierra su ventana al terminar)"),
     ("Add some videos to this folder first", "Primero añade videos a esta carpeta"),
+    ("Live player started", "Reproductor en vivo iniciado"),
     ("Slideshow of live wallpapers started", "Presentación de fondos en vivo iniciada"),
     ("Showing the static wallpaper", "Mostrando el fondo estático"),
     ("Pick a live wallpaper first", "Primero elige un fondo en vivo"),

@@ -248,6 +248,11 @@ export global Ui {
     callback display-interval(int);
     callback display-shuffle();
     callback display-quit();
+    // 0 is all monitors, 1 and up a single one. Shown large on the Display screen.
+    in property <int> display-selected;
+    callback display-select(int);
+    callback display-next();
+    callback display-start();
 
     // Live Wallpapers screen: search the video providers, download, apply.
     in property <[LiveCard]> catalog-cards;

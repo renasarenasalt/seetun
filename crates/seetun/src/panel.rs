@@ -48,7 +48,7 @@ pub(crate) fn wanted_size(app: &App) -> (u32, u32) {
     }
 }
 
-fn show_resolutions(app: &App, window: &AppWindow) {
+pub(crate) fn show_resolutions(app: &App, window: &AppWindow) {
     let auto = {
         let display = app.prefs.lock().unwrap().display;
         let height = app
@@ -76,7 +76,7 @@ fn show_resolutions(app: &App, window: &AppWindow) {
     ui.set_resolutions(ModelRc::new(VecModel::from(choices)));
 }
 
-fn show_display(app: &App, window: &AppWindow) {
+pub(crate) fn show_display(app: &App, window: &AppWindow) {
     let display = app.prefs.lock().unwrap().display.min(app.monitors.len());
     let label = if app.monitors.is_empty() {
         tr!("All displays")
