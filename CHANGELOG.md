@@ -2,7 +2,7 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
-## Unreleased
+## 1.0.1 - 2026-12-22
 - Display screen redesigned: monitor picker, a large preview of what is set now, Single or Slideshow, player controls and collections. On macOS, where there is no live player yet, it shows only the static wallpaper.
 
 ## 1.0.0 - 2026-12-21
