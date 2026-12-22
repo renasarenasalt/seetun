@@ -275,14 +275,14 @@ export component Collection inherits Rectangle {
                     opened => { Ui.open-folder(i); }
                 }
                 NewFolder { menu-open: root.menu-open; clicked => { Ui.new-folder(); } }
-                PaneHeading { text: @tr("VIDEOS"); faded: root.menu-open; }
-                for folder[i] in Ui.live-folders: FolderRow {
+                if Ui.live-supported: PaneHeading { text: @tr("VIDEOS"); faded: root.menu-open; }
+                for folder[i] in (Ui.live-supported ? Ui.live-folders : []): FolderRow {
                     folder: folder;
                     index: i;
                     menu-open: root.menu-open;
                     opened => { Ui.open-live-folder(i); }
                 }
-                NewFolder { menu-open: root.menu-open; clicked => { Ui.new-live-folder(); } }
+                if Ui.live-supported: NewFolder { menu-open: root.menu-open; clicked => { Ui.new-live-folder(); } }
             }
         }
     }

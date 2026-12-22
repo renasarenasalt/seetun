@@ -122,7 +122,7 @@ export component Sidebar inherits Rectangle {
             Heading { text: @tr("LIBRARY"); expanded: root.expanded; }
             Rectangle { height: 6px; }
             NavItem { label: @tr("Discover"); shape: Icons.discover; selected: Ui.view == 0; expanded: root.expanded; clicked => { Ui.go(0); } }
-            NavItem { label: @tr("Live Wallpapers"); shape: Icons.live; selected: Ui.view == 4; expanded: root.expanded; clicked => { Ui.go(4); } }
+            if Ui.live-supported: NavItem { label: @tr("Live Wallpapers"); shape: Icons.live; selected: Ui.view == 4; expanded: root.expanded; clicked => { Ui.go(4); } }
             NavItem { label: @tr("Library"); shape: Icons.folder; selected: Ui.view == 1 || Ui.view == 6; expanded: root.expanded; clicked => { if (Ui.view != 1 && Ui.view != 6) { Ui.go(1); } } }
             NavItem { label: @tr("Favorites"); shape: Icons.star; selected: Ui.view == 2; expanded: root.expanded; clicked => { Ui.go(2); } }
 

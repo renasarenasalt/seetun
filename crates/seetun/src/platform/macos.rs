@@ -61,6 +61,16 @@ pub fn set_wallpaper(image: &Path, _monitor: Option<&Monitor>) -> Result<()> {
     Ok(())
 }
 
+/// The picture a screen shows now, asked to System Events. Screens are numbered
+/// from 1 there, and our ids count from 0.
+pub fn current_wallpaper(monitor: &Monitor) -> Option<PathBuf> {
+    let desktop: usize = monitor.id.parse::<usize>().ok()? + 1;
+    let script = format!("tell application \"System Events\" to get picture of desktop {desktop}");
+    let answer = run("osascript", &["-e", &script]).ok()?;
+    let path = PathBuf::from(answer.trim());
+    (path.is_absolute() && path.exists()).then_some(path)
+}
+
 /// Uses a folder as the desktop picture folder, changing every half hour in
 /// random order. The path travels as an argument, never inside the script text.
 pub fn set_slideshow(folder: &Path) -> Result<()> {

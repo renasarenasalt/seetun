@@ -140,6 +140,8 @@ fn main() -> Result<()> {
         window.global::<Ui>().set_custom_frame(false);
         window.global::<Ui>().set_inset(72.0);
         window.global::<Ui>().set_glass(true);
+        // There is no live player on macOS: hide everything about live wallpapers.
+        window.global::<Ui>().set_live_supported(false);
     }
     settings::apply_theme(&window, &config.theme);
 

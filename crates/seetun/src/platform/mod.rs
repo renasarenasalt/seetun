@@ -25,7 +25,7 @@ mod macos;
 pub mod macos_window;
 #[cfg(target_os = "macos")]
 pub use self::macos::{
-    already_running, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
+    already_running, current_wallpaper, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
     trim_memory,
 };
 
@@ -141,8 +141,8 @@ pub struct Monitor {
     pub height: u32,
 }
 
-/// The picture a monitor shows now. Only known on Windows.
-#[cfg(not(windows))]
+/// The picture a monitor shows now. Known on Windows and macOS.
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn current_wallpaper(_monitor: &Monitor) -> Option<std::path::PathBuf> {
     None
 }
