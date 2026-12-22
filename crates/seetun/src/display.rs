@@ -110,6 +110,7 @@ pub(crate) fn render(app: &App, window: &AppWindow, status: Option<Status>) {
     ui.set_live_summary(summary(&status).into());
     ui.set_display_selected(app.prefs.lock().unwrap().display.min(app.monitors.len()) as i32);
     ui.set_live_running(status.is_some());
+    ui.set_live_supported(!cfg!(target_os = "macos"));
     ui.set_live_paused(status.as_ref().is_some_and(|s| s.paused));
     {
         let prefs = app.prefs.lock().unwrap();

@@ -109,7 +109,7 @@ export component Display inherits Flickable {
                 Text { text: @tr("Display"); color: Theme.text; font-family: Theme.title-font; font-size: 26px; }
                 if Ui.live-running: Text { text: Ui.live-summary; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
             }
-            Rectangle {
+            if Ui.live-supported: Rectangle {
                 horizontal-stretch: 0;
                 min-width: player.preferred-width + 12px;
                 height: 48px;
@@ -162,7 +162,7 @@ export component Display inherits Flickable {
         }
 
         // The player is off: say so, with the way to start it.
-        if !Ui.live-running: Rectangle {
+        if Ui.live-supported && !Ui.live-running: Rectangle {
             border-radius: 16px;
             border-width: 1px;
             border-color: Theme.line-soft;
@@ -245,7 +245,7 @@ export component Display inherits Flickable {
                     padding-left: 20px;
                     padding-right: 20px;
                     spacing: 16px;
-                    Segmented {
+                    if Ui.live-supported: Segmented {
                         horizontal-stretch: 0;
                         labels: [@tr("Single"), @tr("Slideshow")];
                         current: root.mode;
@@ -287,7 +287,7 @@ export component Display inherits Flickable {
         }
 
         // Folders of the Library that can run as a slideshow.
-        if Ui.display-playlists.length > 0: VerticalLayout {
+        if Ui.live-supported && Ui.display-playlists.length > 0: VerticalLayout {
             spacing: 12px;
             HorizontalLayout {
                 spacing: 12px;

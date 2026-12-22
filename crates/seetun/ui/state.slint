@@ -249,6 +249,8 @@ export global Ui {
     callback display-shuffle();
     callback display-quit();
     // 0 is all monitors, 1 and up a single one. Shown large on the Display screen.
+    // False where there is no live player (macOS): Display shows only the static wallpaper.
+    in property <bool> live-supported: true;
     in property <int> display-selected;
     callback display-select(int);
     callback display-next();
