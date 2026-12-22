@@ -66,4 +66,6 @@ mkdir -p "$stage"
 cp -R "$app" "$stage/"
 ln -s /Applications "$stage/Applications"
 hdiutil create -volname "Seetun" -srcfolder "$stage" -ov -format UDZO "$out/Seetun-macos-arm64.dmg" >/dev/null
+# The checksum the app verifies before it updates itself; goes in the release too.
+(cd "$out" && shasum -a 256 Seetun-macos-arm64.dmg > Seetun-macos-arm64.dmg.sha256)
 echo "$out/Seetun-macos-arm64.dmg"

@@ -1,6 +1,9 @@
-//! Looks for a newer release on GitHub and, on Windows and Linux, installs it by
-//! replacing the program file.
-//! The new file is used from the next start.
+//! Looks for a newer release on GitHub and installs it: on Windows and Linux by
+//! replacing the program file, on macOS by replacing Seetun.app with the one in
+//! the new disk image. It is used from the next start.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use anyhow::{bail, Context, Result};
 use seetun_core::http::Http;
@@ -31,12 +34,14 @@ pub fn newer(http: &Http) -> Result<Option<String>> {
 }
 
 /// The release file that replaces this program, if one is published for this
-/// system. macOS updates come as a new disk image, installed by hand.
+/// system.
 pub fn asset() -> Option<&'static str> {
     if cfg!(windows) {
         Some("seetun.exe")
     } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
         Some("seetun-linux-x86_64")
+    } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        Some("Seetun-macos-arm64.dmg")
     } else {
         None
     }
@@ -54,6 +59,9 @@ pub fn install(http: &Http, tag: &str) -> Result<()> {
     let actual: String = Sha256::digest(&program).iter().map(|b| format!("{b:02x}")).collect();
     if published.split_whitespace().next() != Some(actual.as_str()) {
         bail!("the download does not match its checksum");
+    }
+    if cfg!(target_os = "macos") {
+        return install_image(&program);
     }
     let target = std::env::current_exe()?;
     let new = target.with_extension("new");
@@ -74,9 +82,90 @@ pub fn install(http: &Http, tag: &str) -> Result<()> {
     Ok(())
 }
 
+/// The Seetun.app a program file is inside of.
+fn bundle_of(program: &Path) -> Option<PathBuf> {
+    program
+        .ancestors()
+        .find(|p| p.extension().is_some_and(|e| e == "app"))
+        .map(Path::to_path_buf)
+}
+
+/// Where the replaced app waits until the next start.
+fn old_bundle(bundle: &Path) -> PathBuf {
+    bundle.with_file_name(".Seetun.old.app")
+}
+
+fn run(program: &str, args: &[&std::ffi::OsStr]) -> Result<()> {
+    let output = Command::new(program)
+        .args(args)
+        .output()
+        .with_context(|| format!("could not start {program}"))?;
+    if !output.status.success() {
+        bail!("{program} failed: {}", String::from_utf8_lossy(&output.stderr).trim());
+    }
+    Ok(())
+}
+
+/// Mounts the downloaded disk image, copies its app next to this one and, only
+/// once the copy is complete and its signature holds, puts it in place.
+fn install_image(image: &[u8]) -> Result<()> {
+    let bundle = bundle_of(&std::env::current_exe()?).context("Seetun is not running from Seetun.app")?;
+    let work = std::env::temp_dir().join(format!("seetun-update-{}", std::process::id()));
+    let mount = work.join("mount");
+    std::fs::create_dir_all(&mount)?;
+    let file = work.join("Seetun.dmg");
+    std::fs::write(&file, image)?;
+    run(
+        "hdiutil",
+        &[
+            "attach".as_ref(),
+            "-nobrowse".as_ref(),
+            "-readonly".as_ref(),
+            "-mountpoint".as_ref(),
+            mount.as_os_str(),
+            file.as_os_str(),
+        ],
+    )?;
+    let outcome = replace_bundle(&mount.join("Seetun.app"), &bundle);
+    let _ = run("hdiutil", &["detach".as_ref(), mount.as_os_str()]);
+    let _ = std::fs::remove_file(&file);
+    outcome
+}
+
+fn replace_bundle(source: &Path, bundle: &Path) -> Result<()> {
+    let new = bundle.with_file_name(".Seetun.new.app");
+    let old = old_bundle(bundle);
+    let _ = std::fs::remove_dir_all(&new);
+    let copied = run("ditto", &[source.as_os_str(), new.as_os_str()]).and_then(|()| {
+        run(
+            "codesign",
+            &[
+                "--verify".as_ref(),
+                "--deep".as_ref(),
+                "--strict".as_ref(),
+                new.as_os_str(),
+            ],
+        )
+    });
+    if let Err(error) = copied {
+        let _ = std::fs::remove_dir_all(&new);
+        return Err(error);
+    }
+    let _ = std::fs::remove_dir_all(&old);
+    std::fs::rename(bundle, &old)?;
+    if let Err(error) = std::fs::rename(&new, bundle) {
+        std::fs::rename(&old, bundle)?;
+        return Err(error.into());
+    }
+    Ok(())
+}
+
 /// Removes what the last update left behind.
 pub fn clean_up() {
     if let Ok(target) = std::env::current_exe() {
+        if let Some(bundle) = bundle_of(&target) {
+            let _ = std::fs::remove_dir_all(old_bundle(&bundle));
+        }
         let _ = std::fs::remove_file(target.with_extension("old"));
     }
 }
@@ -86,5 +175,15 @@ mod tests {
     #[test]
     fn versions_compare_by_number() {
         assert!(super::version("v0.10.0") > super::version("0.9.1"));
+    }
+
+    #[test]
+    fn finds_the_app_around_the_program() {
+        let program = std::path::Path::new("/Applications/Seetun.app/Contents/MacOS/seetun");
+        assert_eq!(
+            super::bundle_of(program).unwrap(),
+            std::path::Path::new("/Applications/Seetun.app")
+        );
+        assert!(super::bundle_of(std::path::Path::new("/usr/bin/seetun")).is_none());
     }
 }

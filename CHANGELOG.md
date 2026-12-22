@@ -2,6 +2,9 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
+## 1.0.2 - 2026-12-22
+- macOS: Seetun now updates itself. It downloads the new disk image, checks it and replaces the app; the new version starts the next time you open it.
+
 ## 1.0.1 - 2026-12-22
 - Display screen redesigned: monitor picker, a large preview of what is set now, Single or Slideshow, player controls and collections. On macOS, where there is no live player yet, it shows only the static wallpaper.
 - macOS: no Live Wallpapers or video folders, Display shows the current wallpaper, and the folder slideshow is run by Seetun (1 minute to 1 hour, while it is open), with a shortcut to the system wallpaper settings.
