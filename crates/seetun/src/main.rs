@@ -179,6 +179,8 @@ fn main() -> Result<()> {
     discover::start(&app, &window);
     panel::check_at_start(&app, &window);
     finish_mac_window(&window)?;
+    #[cfg(target_os = "macos")]
+    platform::resume_slideshow();
     window.run()?;
     Ok(())
 }

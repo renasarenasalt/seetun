@@ -1,4 +1,5 @@
 // Library and Favorites: folders on the left, wallpapers in justified rows.
+import { Segmented } from "display.slint";
 import { Theme } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Icon, Button, IconButton, PillButton, Field, ColorChip, Stars } from "widgets.slint";
@@ -318,6 +319,20 @@ export component Collection inherits Rectangle {
             width: self.preferred-width;
             height: 40px;
             spacing: 8px;
+            // macOS, where Seetun changes the pictures itself.
+            if !Ui.live-supported && Ui.view == 1 && !Ui.manual-mode: VerticalLayout {
+                alignment: center;
+                Segmented {
+                    labels: [@tr("{} min", 1), @tr("{} min", 5), @tr("{} min", 10), @tr("{} min", 30), @tr("1 hour")];
+                    current: Ui.slideshow-minutes == 1 ? 0 : Ui.slideshow-minutes == 5 ? 1 : Ui.slideshow-minutes == 10 ? 2 : Ui.slideshow-minutes == 30 ? 3 : 4;
+                    picked(i) => { Ui.set-slideshow-minutes(i == 0 ? 1 : i == 1 ? 5 : i == 2 ? 10 : i == 3 ? 30 : 60); }
+                }
+            }
+            if !Ui.live-supported && Ui.view == 1 && Ui.manual-mode: PillButton {
+                height: 40px;
+                text: @tr("Open wallpaper settings");
+                clicked => { Ui.open-wallpaper-settings(); }
+            }
             if Ui.slideshow && Ui.view != 6: Rectangle {
                 width: modes.preferred-width;
                 border-radius: 20px;

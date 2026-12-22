@@ -763,7 +763,25 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     on!(on_set_manual, |app, window, manual| {
         app.remember(window, |prefs| prefs.manual_folder = manual);
         window.global::<Ui>().set_manual_mode(manual);
+        // The system's own slideshow takes over, so ours steps aside.
+        if manual {
+            platform::stop_slideshow();
+        }
         say(window, "");
+    });
+
+    on!(on_set_slideshow_minutes, |_app, window, minutes| {
+        match platform::set_slideshow_minutes(minutes as u64) {
+            Ok(()) => window.global::<Ui>().set_slideshow_minutes(minutes),
+            Err(error) => say(window, format!("{error:#}")),
+        }
+    });
+
+    on!(on_open_wallpaper_settings, |_app, window| {
+        match platform::open_background_settings() {
+            Ok(()) => say(window, platform::NAMES.settings_hint),
+            Err(error) => say(window, format!("{error:#}")),
+        }
     });
 
     on!(on_apply_folder, |app, window| {

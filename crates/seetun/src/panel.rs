@@ -487,6 +487,7 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     ui.set_files_app(platform::NAMES.files.into());
     ui.set_startup_title(platform::NAMES.startup.into());
     ui.set_slideshow(platform::NAMES.slideshow);
+    ui.set_slideshow_minutes(platform::slideshow_minutes() as i32);
     ui.set_settings_label(platform::NAMES.settings.into());
     show_changelog(app, window);
     if let Ok(folder) = app.config.lock().unwrap().download_dir() {

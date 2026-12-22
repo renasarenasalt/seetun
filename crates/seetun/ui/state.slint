@@ -331,6 +331,10 @@ export global Ui {
     callback drag-file(int, length, length);
     callback drop-file(int, length, length);
     callback set-manual(bool);
+    // Minutes between pictures of the slideshow Seetun runs (macOS).
+    in property <int> slideshow-minutes: 30;
+    callback set-slideshow-minutes(int);
+    callback open-wallpaper-settings();
     callback apply-folder();
     callback change-folder();
     callback import-videos();

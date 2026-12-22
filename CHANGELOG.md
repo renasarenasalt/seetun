@@ -4,6 +4,7 @@ Newest first. Seetun shows the changes of a new version once after an update, an
 
 ## 1.0.1 - 2026-12-22
 - Display screen redesigned: monitor picker, a large preview of what is set now, Single or Slideshow, player controls and collections. On macOS, where there is no live player yet, it shows only the static wallpaper.
+- macOS: no Live Wallpapers or video folders, Display shows the current wallpaper, and the folder slideshow is run by Seetun (1 minute to 1 hour, while it is open), with a shortcut to the system wallpaper settings.
 
 ## 1.0.0 - 2026-12-21
 - Seetun 1.0. Live wallpapers: MP4 and WebM videos play behind the desktop icons, on one or every monitor, with a small background player (`seetun-live`) and a tray icon on Windows.

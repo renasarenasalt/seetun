@@ -25,8 +25,8 @@ mod macos;
 pub mod macos_window;
 #[cfg(target_os = "macos")]
 pub use self::macos::{
-    already_running, current_wallpaper, monitors, open_background_settings, pick_folder, set_slideshow, set_startup, set_wallpaper,
-    trim_memory,
+    already_running, current_wallpaper, monitors, open_background_settings, pick_folder, resume_slideshow,
+    set_slideshow, set_slideshow_minutes, set_startup, set_wallpaper, slideshow_minutes, stop_slideshow, trim_memory,
 };
 
 #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
@@ -124,6 +124,20 @@ pub const NAMES: Names = Names {
     settings: "Open background settings",
     settings_hint: "Pick this folder as the wallpaper source",
 };
+
+/// Seetun runs the slideshow itself only on macOS; elsewhere the system does.
+#[cfg(not(target_os = "macos"))]
+pub fn slideshow_minutes() -> u64 {
+    30
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn set_slideshow_minutes(_minutes: u64) -> anyhow::Result<()> {
+    Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn stop_slideshow() {}
 
 /// Puts text on the clipboard.
 pub fn copy_text(text: &str) -> Result<()> {
