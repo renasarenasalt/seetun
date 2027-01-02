@@ -398,21 +398,35 @@ export component Collection inherits Rectangle {
             init => { Ui.grid-width(self.width); }
             changed width => { Ui.grid-width(self.width); }
             // SR18: an empty folder: the eye waits in the middle with one action and its shortcut.
-            if Ui.files.length == 0 && Ui.view == 1: VerticalLayout {
+            // S5: the pupil follows the pointer with some weight and goes a little past it when it stops.
+            if Ui.files.length == 0 && Ui.view == 1: gaze := TouchArea {
                 width: parent.width;
                 height: scroll.height;
+                VerticalLayout {
                 alignment: center;
                 spacing: 14px;
                 HorizontalLayout {
                     alignment: center;
-                    Rectangle {
+                    eye := Rectangle {
                         width: 72px;
                         height: 72px;
                         border-radius: 36px;
                         border-width: 1px;
                         border-color: Theme.glass-ring;
                         background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%);
-                        Rectangle { width: 22px; height: 22px; border-radius: 11px; background: #000000; }
+                        // Where the pointer is, from the middle of the eye, kept inside the lens.
+                        property <length> dx: gaze.has-hover ? gaze.mouse-x - (self.absolute-position.x - gaze.absolute-position.x) - 36px : 0px;
+                        property <length> dy: gaze.has-hover ? gaze.mouse-y - (self.absolute-position.y - gaze.absolute-position.y) - 36px : 0px;
+                        property <float> far: max(1, sqrt((self.dx * self.dx + self.dy * self.dy) / 1px / 1px) / 14);
+                        Rectangle {
+                            x: 25px + eye.dx / eye.far;
+                            y: 25px + eye.dy / eye.far;
+                            animate x, y { duration: 420ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
+                            width: 22px;
+                            height: 22px;
+                            border-radius: 11px;
+                            background: #000000;
+                        }
                     }
                 }
                 Text { text: @tr("Nothing here yet"); color: Theme.ink; font-size: 15px; font-weight: 600; horizontal-alignment: center; }
@@ -427,7 +441,7 @@ export component Collection inherits Rectangle {
                         look := Text { text: @tr("Find wallpapers") + "   Ctrl K"; color: Theme.background; font-weight: 600; font-size: 13px; }
                     }
                 }
-            }
+            } }
             for file[i] in Ui.files: FileCard {
                 file: file;
                 index: i;
