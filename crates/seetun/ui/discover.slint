@@ -41,6 +41,13 @@ component Card inherits Rectangle {
     changed over => {
         if (self.over) { Ui.hovered = self.index; }
         else if (Ui.hovered == self.index) { Ui.hovered = -1; }
+        if (!self.over && Ui.peek == self.index) { Ui.peek = -1; }
+    }
+    // MS3: resting 600 ms on a wallpaper the gallery crops shows it whole, in a glass sheet.
+    Timer {
+        interval: 600ms;
+        running: root.over && !root.closest && !touch.pressed && Ui.peek != root.index && root.tile.picture.width > 0;
+        triggered => { Ui.peek = root.index; }
     }
     property <bool> one-row: self.list || self.width >= 300px;
     // Width of the stars and of the four buttons, gaps included.

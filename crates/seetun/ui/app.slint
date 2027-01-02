@@ -251,6 +251,38 @@ component Body inherits Rectangle {
             x: parent.width - 560px + (1 - self.shown) * 600px;
             y: 52px;
         }
+        // MS3: the whole wallpaper, without the gallery's crop, on the side away from the pointer.
+        if Ui.peek >= 0 && Ui.peek < Ui.tiles.length && Ui.view == 0 && !Ui.preview-open: peek-sheet := Rectangle {
+            property <image> picture: Ui.tiles[Ui.peek].picture;
+            init => { self.up = 1; }
+            property <bool> left-half: Ui.tiles[Ui.peek].x + Ui.tiles[Ui.peek].w / 2 > parent.width / 2;
+            property <float> ratio: self.picture.height > 0 ? self.picture.width / self.picture.height : 1.78;
+            property <length> room-w: parent.width * 0.42;
+            property <length> room-h: parent.height * 0.5;
+            property <float> up: 0;
+            width: min(self.room-w, self.room-h * self.ratio) + 16px;
+            height: min(self.room-h, self.room-w / self.ratio) + 16px;
+            x: self.left-half ? 96px : parent.width - self.width - 32px;
+            y: (parent.height - self.height) / 2 + (1 - self.up) * 40px;
+            opacity: self.up;
+            animate y, opacity { duration: 360ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+            border-radius: 18px;
+            border-width: 1px;
+            border-color: Theme.glass-ring;
+            background: Theme.popup;
+            drop-shadow-blur: 22px;
+            drop-shadow-color: Theme.glass-shadow;
+            drop-shadow-offset-y: 8px;
+            Rectangle { border-radius: parent.border-radius; background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%); }
+            Rectangle {
+                x: 8px; y: 8px;
+                width: parent.width - 16px;
+                height: parent.height - 16px;
+                border-radius: 10px;
+                clip: true;
+                Image { width: parent.width; height: parent.height; source: peek-sheet.picture; image-fit: contain; }
+            }
+        }
         // SR17: with files chosen, a glass capsule rises at the bottom with what you can do with all of them.
         if Ui.chosen-count > 0 && (Ui.view == 1 || Ui.view == 2 || Ui.view == 6): Rectangle {
             property <float> up: 0;

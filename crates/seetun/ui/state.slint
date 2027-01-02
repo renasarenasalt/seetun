@@ -144,6 +144,8 @@ export global Ui {
     in property <length> scroll-y;
     // Card under the pointer in Discover, or -1.
     in-out property <int> hovered: -1;
+    // MS3: the wallpaper the pointer rested on for 600 ms, shown whole.
+    in-out property <int> peek: -1;
     // The pointer is somewhere over the gallery, gaps between wallpapers included.
     in-out property <bool> pointer-in;
     in property <bool> can-up;
