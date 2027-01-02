@@ -12,12 +12,12 @@ component Round inherits IconButton {
     bordered: true;
 }
 
+// One of the actions in the capsule over the photo.
 component Action inherits IconButton {
     size: 36px;
     icon-size: 18px;
-    base: #060607d1;
+    base: transparent;
     tint: #ffffff;
-    bordered: true;
 }
 
 component Card inherits Rectangle {
@@ -133,6 +133,21 @@ component Card inherits Rectangle {
         if root.bar: Rectangle {
             height: root.one-row ? 36px : 78px;
             y: root.list ? (parent.height - self.height) / 2 : parent.height - self.height - 10px;
+            // Your same actions in one capsule of glass: stars, view, download, credit and monitor.
+            Rectangle {
+                x: root.left - 8px;
+                y: -4px;
+                width: root.bar-width + 16px;
+                height: parent.height + 8px;
+                border-radius: root.one-row ? self.height / 2 : 22px;
+                border-width: 1px;
+                border-color: #ffffff24;
+                background: @linear-gradient(180deg, #16161ad9 0%, #0a0a0ccc 100%);
+                drop-shadow-offset-y: 8px;
+                drop-shadow-blur: 22px;
+                drop-shadow-color: #0000004d;
+                animate x { duration: 140ms; easing: ease-out; }
+            }
             Stars {
                 large: true;
                 x: root.left + (root.one-row ? 0px : (root.buttons - self.width) / 2);

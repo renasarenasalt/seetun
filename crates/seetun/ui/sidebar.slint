@@ -22,10 +22,17 @@ component NavItem inherits Rectangle {
     accessible-action-default => { root.clicked(); }
     animate background { duration: 180ms; }
 
+    // The chosen entry sits on a pill, the mark of Glass Pocket.
     Rectangle {
-        x: 0px;
-        width: 3px;
-        background: root.selected ? Ui.accent : transparent;
+        x: 10px;
+        y: 4px;
+        width: root.expanded ? parent.width - 20px : 48px;
+        height: parent.height - 8px;
+        border-radius: self.height / 2;
+        background: Theme.ink.with-alpha(root.selected ? 0.1 : 0);
+        border-width: 1px;
+        border-color: root.selected ? Theme.glass-ring : transparent;
+        animate background, width { duration: 240ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
     }
     Rectangle {
         x: touch.has-hover ? 3px : 0px;

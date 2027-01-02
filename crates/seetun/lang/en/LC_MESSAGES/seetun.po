@@ -80,7 +80,7 @@ msgid "Balanced"
 msgstr ""
 
 msgid "CATEGORIES"
-msgstr ""
+msgstr "Categories"
 
 msgid "Cancel"
 msgstr ""
@@ -236,7 +236,7 @@ msgid "How much of what is behind the window shows through"
 msgstr ""
 
 msgid "IMAGES"
-msgstr ""
+msgstr "Images"
 
 msgid "Import videos"
 msgstr ""
@@ -257,7 +257,7 @@ msgid "Keep what you like"
 msgstr ""
 
 msgid "LIBRARY"
-msgstr ""
+msgstr "Library"
 
 msgid "Language"
 msgstr ""
@@ -371,10 +371,10 @@ msgid "Open wallpaper settings"
 msgstr ""
 
 msgid "PINNED"
-msgstr ""
+msgstr "Pinned"
 
 msgid "PLAYER"
-msgstr ""
+msgstr "Player"
 
 msgid "Paste the link of a plugin file (.toml) or of a WordPress site. Seetun reads the site's public feed if its robots.txt allows it. Only add sites whose terms allow downloading."
 msgstr ""
@@ -449,10 +449,10 @@ msgid "Resume"
 msgstr ""
 
 msgid "SORT BY"
-msgstr ""
+msgstr "Sort by"
 
 msgid "STARS"
-msgstr ""
+msgstr "Stars"
 
 msgid "Save"
 msgstr ""
@@ -587,7 +587,7 @@ msgid "Use static wallpaper"
 msgstr ""
 
 msgid "VIDEOS"
-msgstr ""
+msgstr "Videos"
 
 msgid "Vertical"
 msgstr ""
@@ -620,7 +620,7 @@ msgid "Write your quote"
 msgstr ""
 
 msgid "YOUR OWN"
-msgstr ""
+msgstr "Your own"
 
 msgid "Your Downloads and folders stay available without internet"
 msgstr ""

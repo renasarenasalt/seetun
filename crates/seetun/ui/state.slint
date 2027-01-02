@@ -193,6 +193,8 @@ export global Ui {
     // Windows and Linux: the window has no frame of its own and the top bar acts
     // as the title bar. macOS keeps its traffic lights and leaves room for them.
     in property <bool> custom-frame: true;
+    // The close button was pressed: a black hole swallows the window, then it closes.
+    in-out property <bool> closing;
     // macOS: Liquid Glass shows through the window.
     in property <bool> glass;
     // 0 clear, 1 balanced, 2 frosted.

@@ -16,17 +16,13 @@ macro_rules! tr {
     };
 }
 
-/// The language to use: the saved choice, or the one of the system.
+/// The language to use: the saved choice, or Spanish, the language of the
+/// family of apps (Groma, Cardomen and Seetun). English is there in Settings.
 pub fn resolve(saved: &str) -> &'static str {
-    let wanted = if saved.is_empty() {
-        sys_locale::get_locale().unwrap_or_default()
-    } else {
-        saved.to_string()
-    };
-    if wanted.to_lowercase().starts_with("es") {
-        "es"
-    } else {
+    if saved.to_lowercase().starts_with("en") {
         "en"
+    } else {
+        "es"
     }
 }
 
@@ -143,9 +139,10 @@ mod tests {
     }
 
     #[test]
-    fn the_system_language_picks_spanish_only_for_es() {
+    fn spanish_unless_english_was_chosen() {
         assert_eq!(resolve("es"), "es");
         assert_eq!(resolve("en"), "en");
+        assert_eq!(resolve(""), "es");
     }
 
     #[test]

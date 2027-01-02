@@ -315,7 +315,18 @@ fn mac_window() -> Result<()> {
     Ok(())
 }
 
-#[cfg(not(target_os = "macos"))]
+/// Windows: a window that can show the glass behind it. If the system says no,
+/// Slint picks its usual window and everything stays opaque.
+#[cfg(windows)]
+fn mac_window() -> Result<()> {
+    let _ = slint::BackendSelector::new()
+        .backend_name("winit".into())
+        .with_winit_window_attributes_hook(|attributes| attributes.with_transparent(true))
+        .select();
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn mac_window() -> Result<()> {
     Ok(())
 }
@@ -398,10 +409,16 @@ fn round_corners(weak: &slint::Weak<AppWindow>) {
     let weak = weak.clone();
     slint::Timer::single_shot(std::time::Duration::from_millis(150), move || {
         if let Some(window) = weak.upgrade() {
-            window.window().with_winit_window(|w| {
-                w.set_undecorated_shadow(true);
-                w.set_corner_preference(CornerPreference::Round);
-            });
+            let glass = window
+                .window()
+                .with_winit_window(|w| {
+                    w.set_undecorated_shadow(true);
+                    w.set_corner_preference(CornerPreference::Round);
+                    // Blurred glass, Aero style, behind the coated black frame.
+                    window_vibrancy::apply_acrylic(w, Some((4, 4, 5, 60))).is_ok()
+                })
+                .unwrap_or(false);
+            window.global::<Ui>().set_glass(glass);
         }
     });
 }

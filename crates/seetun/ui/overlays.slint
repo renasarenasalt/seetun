@@ -192,7 +192,8 @@ export component LiveMenu inherits Rectangle {
 export component Preview inherits Rectangle {
     in property <bool> open;
     out property <float> shown: self.open ? 1 : 0;
-    animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    // It is pulled in by the magnet of Glass Pocket: slow at first, faster as it gets close, a small landing.
+    animate shown { duration: 420ms; easing: cubic-bezier(0.6, 0, 0.3, 1.12); }
     visible: self.shown > 0.01;
     background: #000000;
     TouchArea {}
@@ -202,8 +203,22 @@ export component Preview inherits Rectangle {
         source: Ui.preview-picture;
         image-fit: contain;
     }
-    IconButton { x: parent.width - 112px; y: 16px; size: 44px; border-radius: 6px; label: @tr("Credit"); shape: Icons.copyright; tint: #ffffff; clicked => { Ui.preview-credit(); } }
-    IconButton { x: parent.width - 60px; y: 16px; size: 44px; border-radius: 6px; label: @tr("Close preview"); shape: Icons.close; tint: #ffffff; clicked => { Ui.close-preview(); } }
+    // Credit and close in one capsule of glass.
+    Rectangle {
+        x: parent.width - 124px;
+        y: 14px;
+        width: 108px;
+        height: 52px;
+        border-radius: 26px;
+        border-width: 1px;
+        border-color: #ffffff24;
+        background: @linear-gradient(180deg, #16161ad9 0%, #0a0a0ccc 100%);
+        drop-shadow-offset-y: 8px;
+        drop-shadow-blur: 22px;
+        drop-shadow-color: #0000004d;
+        IconButton { x: 6px; y: 4px; size: 44px; label: @tr("Credit"); shape: Icons.copyright; tint: #ffffff; clicked => { Ui.preview-credit(); } }
+        IconButton { x: 58px; y: 4px; size: 44px; label: @tr("Close preview"); shape: Icons.close; tint: #ffffff; clicked => { Ui.close-preview(); } }
+    }
     // A bar where the taskbar would be.
     Rectangle {
         y: parent.height - 44px;

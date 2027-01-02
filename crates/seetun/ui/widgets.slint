@@ -147,6 +147,7 @@ export component Field inherits Rectangle {
     in property <string> placeholder;
     callback accepted(string);
     callback escaped();
+    out property <bool> focused: input.has-focus;
 
     height: 36px;
     border-radius: self.height / 2;
@@ -198,9 +199,10 @@ export component ColorChip inherits Rectangle {
     height: self.large ? 26px : 18px;
     width: row.preferred-width;
     border-radius: self.height / 2;
+    // Glass Pocket glass over the photo: the fill and the ring of the tokens, no bright band.
     border-width: 1px;
-    border-color: #ffffff59;
-    background: #0a0a0c80;
+    border-color: #ffffff24;
+    background: #0a0a0c8c;
     drop-shadow-blur: self.flat ? 0px : 8px;
     drop-shadow-offset-y: self.flat ? 0px : 2px;
     drop-shadow-color: self.flat ? transparent : #00000066;
@@ -209,7 +211,7 @@ export component ColorChip inherits Rectangle {
 
     Rectangle {
         border-radius: parent.border-radius;
-        background: @linear-gradient(180deg, #ffffff38 0%, #ffffff0d 48%, #0000001a 52%, #ffffff14 100%);
+        background: @linear-gradient(180deg, #ffffff1c 0%, #ffffff08 100%);
     }
 
     row := HorizontalLayout {
@@ -224,16 +226,7 @@ export component ColorChip inherits Rectangle {
                 border-radius: self.width / 2;
                 background: root.dot;
                 border-width: 1px;
-                border-color: #ffffff66;
-                // The highlight that makes the dot look round.
-                Rectangle {
-                    x: parent.width * 34% - self.width / 2;
-                    y: parent.height * 26% - self.height / 2;
-                    width: parent.width * 70%;
-                    height: self.width;
-                    border-radius: self.width / 2;
-                    background: @radial-gradient(circle, #ffffffd9 0%, #ffffff2e 55%, #ffffff00 100%);
-                }
+                border-color: #ffffff40;
             }
         }
         if !root.compact: Text {

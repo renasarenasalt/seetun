@@ -80,7 +80,7 @@ msgid "Balanced"
 msgstr "Equilibrado"
 
 msgid "CATEGORIES"
-msgstr "CATEGORÍAS"
+msgstr "Categorías"
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -236,7 +236,7 @@ msgid "How much of what is behind the window shows through"
 msgstr "Cuánto de lo que hay detrás de la ventana se transparenta"
 
 msgid "IMAGES"
-msgstr "IMÁGENES"
+msgstr "Imágenes"
 
 msgid "Import videos"
 msgstr "Importar videos"
@@ -257,7 +257,7 @@ msgid "Keep what you like"
 msgstr "Guarda lo que te guste"
 
 msgid "LIBRARY"
-msgstr "BIBLIOTECA"
+msgstr "Biblioteca"
 
 msgid "Language"
 msgstr "Idioma"
@@ -371,10 +371,10 @@ msgid "Open wallpaper settings"
 msgstr "Abrir ajustes de fondo de pantalla"
 
 msgid "PINNED"
-msgstr "FIJADAS"
+msgstr "Fijadas"
 
 msgid "PLAYER"
-msgstr "REPRODUCTOR"
+msgstr "Reproductor"
 
 msgid "Paste the link of a plugin file (.toml) or of a WordPress site. Seetun reads the site's public feed if its robots.txt allows it. Only add sites whose terms allow downloading."
 msgstr "Pega el enlace de un archivo de plugin (.toml) o de un sitio WordPress. Seetun lee el feed público del sitio si su robots.txt lo permite. Añade solo sitios cuyas condiciones permitan descargar."
@@ -449,10 +449,10 @@ msgid "Resume"
 msgstr "Reanudar"
 
 msgid "SORT BY"
-msgstr "ORDENAR POR"
+msgstr "Ordenar por"
 
 msgid "STARS"
-msgstr "ESTRELLAS"
+msgstr "Estrellas"
 
 msgid "Save"
 msgstr "Guardar"
@@ -587,7 +587,7 @@ msgid "Use static wallpaper"
 msgstr "Usar fondo estático"
 
 msgid "VIDEOS"
-msgstr "VIDEOS"
+msgstr "Videos"
 
 msgid "Vertical"
 msgstr "Vertical"
@@ -620,7 +620,7 @@ msgid "Write your quote"
 msgstr "Escribe tu frase"
 
 msgid "YOUR OWN"
-msgstr "LOS TUYOS"
+msgstr "Los tuyos"
 
 msgid "Your Downloads and folders stay available without internet"
 msgstr "Tus descargas y carpetas siguen disponibles sin internet"
