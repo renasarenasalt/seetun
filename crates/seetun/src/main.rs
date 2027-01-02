@@ -97,11 +97,31 @@ impl App {
 
 /// Shows a short message. FA14: each different message once; one that comes again shows its count.
 pub(crate) fn say(window: &AppWindow, text: impl Into<slint::SharedString>) {
-    let text = once(text.into().as_str());
+    let text = offline(&once(text.into().as_str()));
     let ui = window.global::<Ui>();
     // A message of work under way ("Downloading...") stays until the next one replaces it.
     ui.set_status_stays(text.ends_with("...") || text.ends_with('…'));
     ui.set_status(text.into());
+}
+
+/// SR19: a network error says plainly that there is no connection and that what is saved still works.
+fn offline(text: &str) -> String {
+    let lower = text.to_lowercase();
+    let cut = [
+        "dns error",
+        "failed to lookup",
+        "error sending request",
+        "connection refused",
+        "network is unreachable",
+        "no such host",
+        "timed out",
+        "tls handshake",
+    ];
+    if cut.iter().any(|c| lower.contains(c)) {
+        tr!("No internet connection: Seetun keeps going with what you have saved")
+    } else {
+        text.to_string()
+    }
 }
 
 /// "a  |  a  |  b" becomes "a × 2  |  b": the same notice is not repeated on the line.
@@ -513,6 +533,8 @@ mod notice_tests {
             "Steam needs a key × 2  |  Other"
         );
         assert_eq!(super::once("Saved"), "Saved");
+        assert!(!super::offline("Wallhaven: error sending request for url").contains("Wallhaven"));
+        assert_eq!(super::offline("Saved"), "Saved");
     }
 }
 

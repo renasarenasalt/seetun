@@ -118,6 +118,7 @@ const TABLE: &[(&str, &str)] = &[
     ("Deleted: {}", "Borrado: {}"),
     ("Moved to {}", "Movido a {}"),
     ("Saved in the Pocket", "Guardado en el Pocket"),
+    ("No internet connection: Seetun keeps going with what you have saved", "Sin conexión a internet: Seetun sigue con lo que tienes guardado"),
     ("{} arrived from {} in your Library", "{} llegaron de {} a tu Biblioteca"),
     ("Sent to Cardomen: it falls onto the canvas in view", "Enviado a Cardomen: cae en el canvas que tienes abierto"),
     ("Could not send it to Cardomen: {}", "No se pudo enviar a Cardomen: {}"),
