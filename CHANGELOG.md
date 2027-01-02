@@ -2,6 +2,18 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
+## 1.0.3 - 2027-01-02
+- The Glass Pocket look shared with Groma and Cardomen: round glass window buttons, the Unbounded title font, headings in sentence case and Spanish by default (English is still in Settings, Appearance).
+- The sidebar expands and shows the name Seetun in place of the logo; the page in use sits on a pill.
+- The search folds into a circle and opens on click. The color filter shows the color in use and opens the ten on click.
+- On Windows the frame is a dark blurred glass; the panels stay solid.
+- Set as wallpaper: the pupil swallows the picture and a notice offers Undo. A download flies into the logo.
+- Right click on a wallpaper: Preview, Download, Set as wallpaper, Credit and Copy color.
+- The Pocket: drag a wallpaper of the Library to the bottom right and drop it on the lens to keep a copy in the Pocket folder.
+- Size opens in a glass sheet with each size and its pixels. The view modes move with the liquid pill.
+- Home shows the monitor of your wallpapers in a small capsule under your message.
+- Closing the window, a black hole swallows it.
+
 ## 1.0.2 - 2026-12-22
 - macOS: Seetun now updates itself. It downloads the new disk image, checks it and replaces the app; the new version starts the next time you open it.
 
