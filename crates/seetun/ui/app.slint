@@ -31,7 +31,7 @@ component Body inherits Rectangle {
 
     // On macOS the glass shows through; a little of the dark base keeps the text readable.
     // On Windows the frame is coated black: blurred glass under a coat that is almost black.
-    Rectangle { background: !Ui.glass ? transparent : Ui.custom-frame ? Theme.background.with-alpha(Ui.glass-level == 0 ? 0.6 : Ui.glass-level == 1 ? 0.86 : 0.94) : Theme.background.with-alpha(Ui.glass-level == 0 ? 0.18 : Ui.glass-level == 1 ? 0.5 : 0.8); }
+    Rectangle { background: !Ui.glass ? transparent : Ui.custom-frame ? Theme.background.with-alpha(Ui.glass-level == 0 ? 0.42 : Ui.glass-level == 1 ? 0.6 : 0.66) : Theme.background.with-alpha(Ui.glass-level == 0 ? 0.18 : Ui.glass-level == 1 ? 0.5 : 0.8); }
     // Soft light from the top, as in the design.
     Rectangle { background: @linear-gradient(180deg, Theme.ink.with-alpha(0.08) 0%, Theme.ink.with-alpha(0.012) 14%, Theme.ink.with-alpha(0) 100%); }
     Rectangle { width: parent.width; height: 260px; background: @radial-gradient(circle, #8a8b8f14 0%, #8a8b8f00 100%); }
