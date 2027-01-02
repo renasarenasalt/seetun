@@ -229,6 +229,9 @@ component Card inherits Rectangle {
         large: !root.small;
         flat: root.small;
         compact: Ui.mode == 3 || (Ui.mode == 0 && Ui.level >= 3);
+        // Only on the card under the pointer, with its actions, so the gallery is not full of codes.
+        opacity: root.bar ? 1 : 0;
+        animate opacity { duration: 180ms; }
         hex: root.tile.hex;
         dot: root.tile.dot;
         copy => { Ui.copy-color(self.hex); }
@@ -346,7 +349,7 @@ export component Discover inherits Rectangle {
                 spacing: 4px;
                 alignment: start;
                 Text {
-                    text: Ui.hello;
+                    text: Ui.hello == "Welcome" ? @tr("Welcome") : Ui.hello;
                     color: Theme.ink;
                     font-family: Theme.title-font;
                     font-weight: 700;

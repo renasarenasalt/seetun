@@ -94,7 +94,8 @@ export component Header inherits Rectangle {
     in-out property <bool> menu-pinned;
     // True while the side menu is open: the name Seetun shows in the place of the logo, as in Groma.
     in property <bool> expanded;
-    property <bool> search-open: query.focused || Ui.query-shown != "";
+    in-out property <bool> searching;
+    property <bool> search-open: root.searching || Ui.query-shown != "";
     property <bool> colors-open;
     out property <bool> resolution-open;
     in-out property <string> live-menu;
@@ -164,7 +165,13 @@ export component Header inherits Rectangle {
         Icon { x: 11px; y: 10px; shape: Icons.search; color: Theme.text; }
         if !root.search-open: TouchArea {
             mouse-cursor: pointer;
-            clicked => { query.focus-input(); }
+            clicked => { root.searching = true; query.focus-input(); }
+        }
+        // Once you leave it empty, it folds back into its circle.
+        Timer {
+            interval: 400ms;
+            running: root.searching;
+            triggered => { if (!query.focused && query.text == "") { root.searching = false; } }
         }
         query := Field {
             x: 34px;
@@ -176,6 +183,7 @@ export component Header inherits Rectangle {
             placeholder: @tr("Search");
             text: Ui.query-shown;
             accepted(text) => { Ui.search(text); }
+            escaped => { if (self.text == "") { root.searching = false; } }
         }
         IconButton {
             visible: root.search-open;

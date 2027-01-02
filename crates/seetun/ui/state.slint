@@ -344,6 +344,9 @@ export global Ui {
     callback drop-file(int, length, length);
     // The Pocket: it shows at the bottom right only while a file is dragged; dropping the file
     // on it keeps a copy in the Pocket folder of the Library.
+    // The name of the sidebar entry under the pointer, while the bar shows only icons.
+    in-out property <string> rail-tip;
+    in-out property <length> rail-tip-y;
     in property <bool> pocket-shown;
     in property <bool> pocket-over;
     callback set-manual(bool);

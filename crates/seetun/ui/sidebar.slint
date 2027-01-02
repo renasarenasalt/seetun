@@ -78,6 +78,10 @@ component NavItem inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover && !root.expanded) { Ui.rail-tip = root.label; Ui.rail-tip-y = self.absolute-position.y + root.height / 2; }
+            else if (Ui.rail-tip == root.label) { Ui.rail-tip = ""; }
+        }
     }
     if root.removable && root.expanded: Button {
         x: 194px;

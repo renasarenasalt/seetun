@@ -208,6 +208,22 @@ component Body inherits Rectangle {
             x: parent.width - 560px + (1 - self.shown) * 600px;
             y: 52px;
         }
+        // FA9: with the bar on icons, the name of the entry under the pointer, in a glass capsule.
+        if Ui.rail-tip != "": Rectangle {
+            x: 76px;
+            y: Ui.rail-tip-y - 15px;
+            width: tip-text.preferred-width + 24px;
+            height: 30px;
+            border-radius: 15px;
+            border-width: 1px;
+            border-color: Theme.glass-ring;
+            background: Theme.popup;
+            drop-shadow-blur: 22px;
+            drop-shadow-color: Theme.glass-shadow;
+            drop-shadow-offset-y: 8px;
+            Rectangle { border-radius: parent.border-radius; background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%); }
+            tip-text := Text { text: Ui.rail-tip; color: Theme.ink; font-size: 12px; font-weight: 600; }
+        }
         // The Pocket: a glass lens with a black pupil; it grows while a file is over it.
         Rectangle {
             property <float> shown: Ui.pocket-shown ? 1 : 0;
