@@ -63,11 +63,17 @@ component Card inherits Rectangle {
     animate eat { duration: 560ms; easing: cubic-bezier(0.55, 0, 0.8, 0.3); }
 
     border-radius: Theme.radius;
-    background: #1c1c20;
+    // SR22: until its picture arrives, the card is a glass sheet over a blot of the wallpaper's own color.
+    background: root.tile.picture.width == 0 && root.tile.hex != "" ? root.tile.dot.mix(#1c1c20, 0.35) : #1c1c20;
+    animate background { duration: 240ms; }
     clip: true;
     // Cards outside the view are not drawn at all.
     visible: self.tile.opacity > 0.01;
-    animate x, y, width, height { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    // S6: when the zoom changes, each card is pulled to its new place, faster as it nears it, and sticks.
+    animate x, y, width, height { duration: 320ms; easing: cubic-bezier(0.4, 0, 0.2, 1); }
+    if root.tile.picture.width == 0: Rectangle {
+        background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%);
+    }
 
     Image {
         x: 0px;

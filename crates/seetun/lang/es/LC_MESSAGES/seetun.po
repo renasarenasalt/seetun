@@ -660,3 +660,21 @@ msgstr "Poner en el canvas de Cardomen"
 
 msgid "For what is playing: {}"
 msgstr "Por lo que suena: {}"
+
+msgid "Move through the wallpapers"
+msgstr "Moverte entre los fondos"
+
+msgid "Close what is open"
+msgstr "Cerrar lo que está abierto"
+
+msgid "Show or hide these shortcuts"
+msgstr "Mostrar u ocultar estos atajos"
+
+msgid "Nothing here yet"
+msgstr "Todavía no hay nada aquí"
+
+msgid "Find wallpapers"
+msgstr "Buscar fondos"
+
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"

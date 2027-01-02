@@ -365,6 +365,37 @@ export component Collection inherits Rectangle {
             interactive: false;
             init => { Ui.grid-width(self.width); }
             changed width => { Ui.grid-width(self.width); }
+            // SR18: an empty folder: the eye waits in the middle with one action and its shortcut.
+            if Ui.files.length == 0 && Ui.view == 1: VerticalLayout {
+                width: parent.width;
+                height: scroll.height;
+                alignment: center;
+                spacing: 14px;
+                HorizontalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 72px;
+                        height: 72px;
+                        border-radius: 36px;
+                        border-width: 1px;
+                        border-color: Theme.glass-ring;
+                        background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%);
+                        Rectangle { width: 22px; height: 22px; border-radius: 11px; background: #000000; }
+                    }
+                }
+                Text { text: @tr("Nothing here yet"); color: Theme.ink; font-size: 15px; font-weight: 600; horizontal-alignment: center; }
+                HorizontalLayout {
+                    alignment: center;
+                    Button {
+                        width: look.preferred-width + 32px;
+                        height: 36px;
+                        base: Theme.ink;
+                        label: @tr("Find wallpapers");
+                        clicked => { Ui.go(0); }
+                        look := Text { text: @tr("Find wallpapers") + "   Ctrl K"; color: Theme.background; font-weight: 600; font-size: 13px; }
+                    }
+                }
+            }
             for file[i] in Ui.files: FileCard {
                 file: file;
                 index: i;

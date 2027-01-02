@@ -660,3 +660,21 @@ msgstr "Put on the Cardomen canvas"
 
 msgid "For what is playing: {}"
 msgstr "For what is playing: {}"
+
+msgid "Move through the wallpapers"
+msgstr "Move through the wallpapers"
+
+msgid "Close what is open"
+msgstr "Close what is open"
+
+msgid "Show or hide these shortcuts"
+msgstr "Show or hide these shortcuts"
+
+msgid "Nothing here yet"
+msgstr "Nothing here yet"
+
+msgid "Find wallpapers"
+msgstr "Find wallpapers"
+
+msgid "Keyboard shortcuts"
+msgstr "Keyboard shortcuts"

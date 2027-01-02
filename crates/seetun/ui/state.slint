@@ -358,6 +358,8 @@ export global Ui {
     callback send-to-cardomen(int);
     // What Groma is playing now, if it is open on this computer.
     in property <string> listening;
+    // SR16: the sheet of keyboard shortcuts (F1).
+    in-out property <bool> shortcuts-open;
     callback set-manual(bool);
     // Minutes between pictures of the slideshow Seetun runs (macOS).
     in property <int> slideshow-minutes: 30;

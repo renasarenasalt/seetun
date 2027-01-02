@@ -44,11 +44,18 @@ component Body inherits Rectangle {
         key-pressed(event) => {
             if (event.text == Key.Escape) {
                 header.close-menus();
+                Ui.shortcuts-open = false;
                 if (Ui.credit-open) { Ui.close-credit(); }
                 else if (Ui.preview-open) { Ui.close-preview(); }
                 else if (Ui.wheel-open) { Ui.close-wheel(); }
                 return accept;
             }
+            if (event.modifiers.control && (event.text == "k" || event.text == "K")) {
+                if (Ui.view != 0 && Ui.view != 4) { Ui.go(0); }
+                header.open-search();
+                return accept;
+            }
+            if (event.text == Key.F1) { Ui.shortcuts-open = !Ui.shortcuts-open; return accept; }
             if (Ui.view == 0) {
                 if (event.text == Key.LeftArrow) { Ui.step(0, -1); return accept; }
                 if (event.text == Key.RightArrow) { Ui.step(0, 1); return accept; }
@@ -222,6 +229,51 @@ component Body inherits Rectangle {
             open: Ui.wheel-open && Ui.view == 0;
             x: parent.width - 560px + (1 - self.shown) * 600px;
             y: 52px;
+        }
+        // SR16: the keyboard shortcuts in groups, each key drawn as a key.
+        if Ui.shortcuts-open: Rectangle {
+            TouchArea { clicked => { Ui.shortcuts-open = false; } }
+            background: #00000066;
+            Rectangle {
+                width: 380px;
+                height: keys-list.preferred-height;
+                border-radius: 22px;
+                border-width: 1px;
+                border-color: Theme.glass-ring;
+                background: Theme.popup;
+                drop-shadow-blur: 22px;
+                drop-shadow-color: Theme.glass-shadow;
+                drop-shadow-offset-y: 8px;
+                TouchArea { }
+                Rectangle { border-radius: parent.border-radius; background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%); }
+                keys-list := VerticalLayout {
+                    padding: 20px;
+                    spacing: 10px;
+                    Text { text: @tr("Keyboard shortcuts"); color: Theme.ink; font-family: Theme.title-font; font-weight: 700; font-size: 18px; }
+                    for row in [
+                        { keys: "Ctrl K", what: @tr("Search") },
+                        { keys: "← → ↑ ↓", what: @tr("Move through the wallpapers") },
+                        { keys: "Esc", what: @tr("Close what is open") },
+                        { keys: "F1", what: @tr("Show or hide these shortcuts") },
+                    ]: HorizontalLayout {
+                        spacing: 12px;
+                        Rectangle {
+                            width: 96px;
+                            height: 28px;
+                            Rectangle {
+                                x: 0px;
+                                width: key-text.preferred-width + 18px;
+                                border-radius: 8px;
+                                border-width: 1px;
+                                border-color: Theme.glass-ring;
+                                background: Theme.ink.with-alpha(0.08);
+                                key-text := Text { text: row.keys; color: Theme.ink; font-size: 12px; font-weight: 600; }
+                            }
+                        }
+                        Text { text: row.what; color: Theme.soft; font-size: 13px; vertical-alignment: center; }
+                    }
+                }
+            }
         }
         // FA9: with the bar on icons, the name of the entry under the pointer, in a glass capsule.
         if Ui.rail-tip != "": Rectangle {

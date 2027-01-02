@@ -394,6 +394,8 @@ export component Header inherits Rectangle {
         }
     }
 
+    /// FA8: Ctrl K opens the search the same way in the three apps.
+    public function open-search() { root.searching = true; query.focus-input(); }
     public function close-menus() { root.resolution-open = false; root.live-menu = ""; }
 
     // Minimize, maximize and close, where a title bar has them.
