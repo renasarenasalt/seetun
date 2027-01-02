@@ -349,6 +349,9 @@ export global Ui {
     in-out property <length> rail-tip-y;
     in property <bool> pocket-shown;
     in property <bool> pocket-over;
+    // How many things the Pocket keeps: while it holds something it stays in its corner.
+    in property <int> pocket-count;
+    callback open-pocket();
     callback set-manual(bool);
     // Minutes between pictures of the slideshow Seetun runs (macOS).
     in property <int> slideshow-minutes: 30;

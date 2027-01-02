@@ -133,7 +133,22 @@ pub(crate) fn reset_folder(app: &App) {
 }
 
 /// Reads the folder again and shows it.
+/// Shows in its corner how many files the Pocket folder of the Library keeps.
+pub(crate) fn show_pocket(app: &App, window: &AppWindow) {
+    let count = app
+        .library()
+        .ok()
+        .and_then(|root| std::fs::read_dir(root.join(POCKET)).ok())
+        .map_or(0, |dir| {
+            dir.flatten()
+                .filter(|e| e.path().is_file() && !e.file_name().to_string_lossy().ends_with(".credit.txt"))
+                .count()
+        });
+    window.global::<Ui>().set_pocket_count(count as i32);
+}
+
 pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
+    show_pocket(app, window);
     let root = match root_of(app, window) {
         Ok(root) => root,
         Err(error) => return say(window, format!("{error:#}")),
@@ -733,6 +748,15 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             Err(error) => say(window, format!("{error:#}")),
         }
         refresh(app, window);
+    });
+
+    // A click on the Pocket opens its folder in the Library.
+    on!(on_open_pocket, |app, window| {
+        if let Ok(root) = app.library() {
+            let _ = std::fs::create_dir_all(root.join(POCKET));
+            let index = local::folders(&root).iter().position(|f| f == POCKET).unwrap_or(0);
+            open_in(app, window, 1, index);
+        }
     });
 
     on!(on_drag_file, |app, window, index, x, y| {

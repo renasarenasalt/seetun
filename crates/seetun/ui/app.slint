@@ -226,7 +226,7 @@ component Body inherits Rectangle {
         }
         // The Pocket: a glass lens with a black pupil; it grows while a file is over it.
         Rectangle {
-            property <float> shown: Ui.pocket-shown ? 1 : 0;
+            property <float> shown: Ui.pocket-shown || Ui.pocket-count > 0 ? 1 : 0;
             animate shown { duration: 260ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
             property <float> grow: Ui.pocket-over ? 1.18 : 1;
             animate grow { duration: 240ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
@@ -246,6 +246,19 @@ component Body inherits Rectangle {
             drop-shadow-offset-y: 8px;
             accessible-role: text;
             accessible-label: @tr("Drop it in the Pocket");
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { Ui.open-pocket(); }
+            }
+            if Ui.pocket-count > 0 && !Ui.pocket-shown: Rectangle {
+                x: parent.width - self.width + 2px;
+                y: -2px;
+                width: max(18px, count.preferred-width + 10px);
+                height: 18px;
+                border-radius: 9px;
+                background: Theme.ink;
+                count := Text { text: Ui.pocket-count; color: Theme.background; font-size: 10px; font-weight: 600; }
+            }
             Rectangle {
                 width: Ui.pocket-over ? 30px : 18px;
                 height: self.width;

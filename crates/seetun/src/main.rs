@@ -168,6 +168,7 @@ fn main() -> Result<()> {
     panel::connect(&window, &app);
     discover::connect(&window, &app);
     shelf::connect(&window, &app);
+    shelf::show_pocket(&app, &window);
     display::connect(&window, &app);
     livecatalog::connect(&window, &app);
     drop_files(&window, &app);
