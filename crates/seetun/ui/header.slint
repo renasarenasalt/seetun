@@ -95,6 +95,8 @@ export component Header inherits Rectangle {
     // True while the side menu is open: the name Seetun shows in the place of the logo, as in Groma.
     in property <bool> expanded;
     in-out property <bool> searching;
+    // Where the main panel starts, right of the sidebar, open or folded.
+    in property <length> rail: 68px;
     property <bool> search-open: root.searching || Ui.query-shown != "";
     property <bool> colors-open;
     out property <bool> resolution-open;
@@ -157,7 +159,8 @@ export component Header inherits Rectangle {
 
     // The search is a circle, as in Groma, and opens when it is clicked.
     search := Group {
-        x: (root.expanded ? 236px : 66px) + Ui.inset;
+        // Inside the panel, never against the folded sidebar.
+        x: root.rail + 16px;
         y: 8px;
         width: root.search-open ? min(380px, max(160px, (Ui.view == 4 ? live-tools.x : tools.x) - self.x - 10px)) : 40px;
         clip: true;

@@ -2,6 +2,9 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
+## 1.0.5 - 2027-01-02
+- With the sidebar folded, the search circle stays inside the page and no longer sits against the sidebar.
+
 ## 1.0.4 - 2027-01-02
 - Notices come one at a time in a glass capsule at the top; the same message twice shows once. With no internet, the notice says so and Seetun keeps going with what you have saved.
 - The window opens from the logo. Changing the zoom pulls each wallpaper to its new place, and while a wallpaper loads it is a glass sheet over a spot of its own color.
