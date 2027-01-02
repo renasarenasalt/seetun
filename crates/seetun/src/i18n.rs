@@ -118,6 +118,7 @@ const TABLE: &[(&str, &str)] = &[
     ("Deleted: {}", "Borrado: {}"),
     ("Moved to {}", "Movido a {}"),
     ("Saved in the Pocket", "Guardado en el Pocket"),
+    ("Looking for wallpapers with your Cardomen palette", "Buscando fondos con tu paleta de Cardomen"),
     ("Sent to Cardomen: {}", "Enviados a Cardomen: {}"),
     ("Seetun {} is ready on GitHub", "Seetun {} está lista en GitHub"),
     ("Seetun {} is ready: it starts when you open it again", "Seetun {} está lista: empieza la próxima vez que la abras"),

@@ -153,7 +153,7 @@ fn show_wheel(app: &App, window: &AppWindow) -> String {
 }
 
 /// Filters the results by a color; an empty text removes the filter.
-fn use_color(app: &Arc<App>, window: &AppWindow, color: String) {
+pub(crate) fn use_color(app: &Arc<App>, window: &AppWindow, color: String) {
     app.discover.lock().unwrap().color = color;
     window
         .global::<Ui>()

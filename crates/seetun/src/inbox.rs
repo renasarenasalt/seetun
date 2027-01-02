@@ -8,6 +8,7 @@ use std::sync::Arc;
 use anyhow::{Context, Result};
 use directories::BaseDirs;
 use seetun_core::local;
+use slint::ComponentHandle;
 
 use crate::{say, App, AppWindow};
 
@@ -88,6 +89,27 @@ pub(crate) fn take(app: &Arc<App>, window: &AppWindow) {
             .and_then(|e| e.to_str())
             .unwrap_or("")
             .to_ascii_lowercase();
+        // EN6: a palette from Cardomen: Discover looks for wallpapers of its first color.
+        if path.is_file() && ext == "colors" {
+            let first = std::fs::read_to_string(&path)
+                .ok()
+                .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+                .and_then(|v| {
+                    v.get("colors")?
+                        .as_array()?
+                        .iter()
+                        .find_map(|c| c.as_str().map(str::to_string))
+                })
+                .filter(|c| c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|d| d.is_ascii_hexdigit()));
+            let _ = std::fs::remove_file(&path);
+            let _ = std::fs::remove_file(PathBuf::from(format!("{}.json", path.display())));
+            if let Some(color) = first {
+                window.global::<crate::Ui>().invoke_go(0);
+                crate::panel::use_color(app, window, color.to_ascii_lowercase());
+                say(window, tr!("Looking for wallpapers with your Cardomen palette"));
+            }
+            continue;
+        }
         if !path.is_file() || !matches!(ext.as_str(), "jpg" | "jpeg" | "png" | "webp" | "gif" | "bmp") {
             continue;
         }
