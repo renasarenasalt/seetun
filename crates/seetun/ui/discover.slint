@@ -366,16 +366,30 @@ export component Discover inherits Rectangle {
             }
         }
         // Which monitor the wallpapers are for, in a small glass capsule under your message.
-        if !root.editing && Ui.display-label != "": Rectangle {
+        if !root.editing: HorizontalLayout {
             x: 12px;
             y: 64px;
-            width: monitor.preferred-width + 24px;
             height: 24px;
-            border-radius: 12px;
-            border-width: 1px;
-            border-color: Theme.glass-ring;
-            background: @linear-gradient(180deg, Theme.capsule-top 0%, Theme.capsule-bottom 100%);
-            monitor := Text { text: Ui.display-label; color: Theme.soft; font-size: 11px; vertical-alignment: center; }
+            spacing: 8px;
+            alignment: start;
+            if Ui.display-label != "": Rectangle {
+                width: monitor.preferred-width + 24px;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.glass-ring;
+                background: @linear-gradient(180deg, Theme.capsule-top 0%, Theme.capsule-bottom 100%);
+                monitor := Text { text: Ui.display-label; color: Theme.soft; font-size: 11px; vertical-alignment: center; }
+            }
+            // EN5: what plays in Groma, as a capsule; a click looks for wallpapers of it.
+            if Ui.listening != "": Rectangle {
+                width: listening.preferred-width + 24px;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.glass-ring;
+                background: listen-touch.has-hover ? Theme.ink.with-alpha(0.12) : @linear-gradient(180deg, Theme.capsule-top 0%, Theme.capsule-bottom 100%);
+                listening := Text { text: @tr("For what is playing: {}", Ui.listening); color: Theme.ink; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                listen-touch := TouchArea { mouse-cursor: pointer; clicked => { Ui.search(Ui.listening); } }
+            }
         }
         name := Field {
             x: 12px;

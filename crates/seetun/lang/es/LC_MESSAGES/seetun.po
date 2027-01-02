@@ -657,3 +657,6 @@ msgstr "Suéltalo en el Pocket"
 
 msgid "Put on the Cardomen canvas"
 msgstr "Poner en el canvas de Cardomen"
+
+msgid "For what is playing: {}"
+msgstr "Por lo que suena: {}"

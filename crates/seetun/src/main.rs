@@ -181,6 +181,7 @@ fn main() -> Result<()> {
                 if let Some(window) = weak.upgrade() {
                     if visible() {
                         inbox::take(&app, &window);
+                        window.global::<Ui>().set_listening(inbox::listening().into());
                     }
                 }
             },

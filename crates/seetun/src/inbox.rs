@@ -33,6 +33,41 @@ pub(crate) fn give(to: &str, file: &Path, title: &str, link: &str) -> Result<()>
     Ok(())
 }
 
+/// EN5: what Groma says is playing, if it changed in the last 15 minutes: the album, or else the artist.
+pub(crate) fn listening() -> String {
+    let Some(base) = BaseDirs::new() else {
+        return String::new();
+    };
+    let Ok(text) = std::fs::read_to_string(base.data_dir().join("Glass Pocket").join("now-playing.json")) else {
+        return String::new();
+    };
+    let Ok(now) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return String::new();
+    };
+    let at = now.get("at").and_then(|v| v.as_u64()).unwrap_or(0);
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    if secs.saturating_sub(at) > 15 * 60 {
+        return String::new();
+    }
+    let pick = |k: &str| {
+        now.get(k)
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim()
+            .chars()
+            .take(60)
+            .collect::<String>()
+    };
+    let album = pick("album");
+    if album.is_empty() {
+        pick("artist")
+    } else {
+        album
+    }
+}
+
 /// Takes what the other apps left for Seetun into the Library, and says where it came from.
 pub(crate) fn take(app: &Arc<App>, window: &AppWindow) {
     let (Ok(dir), Ok(root)) = (inbox("seetun"), app.library()) else {

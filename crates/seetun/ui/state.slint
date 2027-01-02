@@ -354,6 +354,8 @@ export global Ui {
     callback open-pocket();
     // EN3, X2: the same "Open in…" of the three apps: this wallpaper onto Cardomen's canvas.
     callback send-to-cardomen(int);
+    // What Groma is playing now, if it is open on this computer.
+    in property <string> listening;
     callback set-manual(bool);
     // Minutes between pictures of the slideshow Seetun runs (macOS).
     in property <int> slideshow-minutes: 30;
