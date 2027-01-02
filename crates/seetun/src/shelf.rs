@@ -8,7 +8,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use anyhow::Result;
 use seetun_core::local::{self, DOWNLOADS, FAVORITES};
-use slint::{ComponentHandle, Model, ModelRc, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::prefs::Prefs;
 use crate::{gallery, panel, pictures, platform, say, settings, App, AppWindow, Choice, FileTile, Folder, Ui};
@@ -127,6 +127,18 @@ fn open_folder(app: &App, window: &AppWindow, root: &Path) -> String {
     folders.get(index).cloned().unwrap_or_else(|| DOWNLOADS.into())
 }
 
+/// MS6: the names of a path, the drive or root first ("C:", "Users", ... "Downloads").
+fn crumbs(path: &Path) -> Vec<SharedString> {
+    path.components()
+        .filter_map(|c| match c {
+            std::path::Component::Prefix(p) => Some(p.as_os_str().to_string_lossy().into_owned()),
+            std::path::Component::Normal(n) => Some(n.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .map(SharedString::from)
+        .collect()
+}
+
 /// Goes back to the first folder when the screen changes between trees.
 pub(crate) fn reset_folder(app: &App) {
     let mut state = app.shelf.lock().unwrap();
@@ -174,6 +186,7 @@ pub(crate) fn refresh(app: &Arc<App>, window: &AppWindow) {
         _ => name.into(),
     });
     ui.set_folder_path(folder.display().to_string().into());
+    ui.set_folder_crumbs(ModelRc::new(VecModel::from(crumbs(&folder))));
     ui.set_hint(if live(window) {
         tr!("Drop videos here to add them. Drag to change the order, or drop onto a folder to move one.").into()
     } else if favorites(app, window) {
@@ -1006,6 +1019,24 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         }
         window.global::<Ui>().set_download_folder(text.into());
         refresh(app, window);
+    });
+
+    on!(on_open_crumb, |app, window, index| {
+        let Ok(root) = root_of(app, window) else { return };
+        let folder = root.join(open_folder(app, window, &root));
+        let parts: Vec<_> = folder.components().collect();
+        // The last crumb copies the whole path; the others open their folder.
+        let shown = crumbs(&folder).len();
+        if index as usize + 1 >= shown {
+            match crate::platform::copy_text(&folder.display().to_string()) {
+                Ok(()) => say(window, tr!("Copied {}", folder.display())),
+                Err(_) => say(window, tr!("Could not copy {}", folder.display())),
+            }
+            return;
+        }
+        let skip = parts.len().saturating_sub(shown);
+        let upto: PathBuf = parts.iter().take(skip + index as usize + 1).collect();
+        let _ = open::that_detached(upto);
     });
 
     on!(on_open_explorer, |app, window| {

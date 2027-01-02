@@ -316,14 +316,34 @@ export component Collection inherits Rectangle {
             font-size: 22px;
             color: Theme.text;
         }
-        path := Text {
+        // The width the crumbs need, for the line with the buttons.
+        path := Text { visible: false; text: Ui.folder-path; font-size: 11px; }
+        Rectangle {
             x: 0px;
-            y: 43px;
+            y: 40px;
             width: content.wide ? content.width - buttons.preferred-width - 16px : content.width;
-            text: Ui.folder-path;
-            color: Theme.muted;
-            font-size: 11px;
-            overflow: elide;
+            height: 20px;
+            clip: true;
+            HorizontalLayout {
+                alignment: start;
+                spacing: 2px;
+                for crumb[i] in Ui.folder-crumbs: HorizontalLayout {
+                    spacing: 2px;
+                    if i > 0: Text { text: "›"; color: Theme.muted; font-size: 11px; vertical-alignment: center; }
+                    Rectangle {
+                        width: crumb-text.preferred-width + 8px;
+                        border-radius: 6px;
+                        background: crumb-touch.has-hover ? Theme.text.with-alpha(0.08) : transparent;
+                        crumb-text := Text {
+                            text: crumb;
+                            color: i == Ui.folder-crumbs.length - 1 ? Theme.soft : Theme.muted;
+                            font-size: 11px;
+                            font-weight: i == Ui.folder-crumbs.length - 1 ? 600 : 400;
+                        }
+                        crumb-touch := TouchArea { mouse-cursor: pointer; clicked => { Ui.open-crumb(i); } }
+                    }
+                }
+            }
         }
         buttons := HorizontalLayout {
             x: content.wide ? content.width - self.width : 0px;

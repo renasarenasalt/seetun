@@ -162,6 +162,9 @@ export global Ui {
     in property <[Folder]> live-folders;
     in property <string> title;
     in property <string> folder-path;
+    // MS6: the same path as crumbs; a click opens that folder, and the last one copies the path.
+    in property <[string]> folder-crumbs;
+    callback open-crumb(int);
     in property <string> hint;
     in property <bool> manual-mode;
     in property <length> grid-height;

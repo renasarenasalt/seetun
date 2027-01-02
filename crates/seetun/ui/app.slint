@@ -164,9 +164,28 @@ component Body inherits Rectangle {
             drop-shadow-blur: 22px;
             drop-shadow-color: Theme.glass-shadow;
             undo-row := HorizontalLayout {
-                padding-left: 16px;
+                padding-left: 10px;
                 padding-right: 4px;
-                spacing: 10px;
+                spacing: 8px;
+                // MS5: a ring marks the 6 seconds the undo stays.
+                Rectangle {
+                    width: 18px;
+                    property <bool> ready: Ui.undo-ready;
+                    property <duration> since;
+                    changed ready => { if (self.ready) { self.since = animation-tick(); } }
+                    property <float> left: self.ready ? max(0.001, min(0.999, 1 - (animation-tick() - self.since) / 6s)) : 0.001;
+                    property <angle> turn: self.left * 360deg;
+                    Path {
+                        y: 9px;
+                        width: 18px;
+                        height: 18px;
+                        viewbox-width: 18;
+                        viewbox-height: 18;
+                        stroke: Theme.soft;
+                        stroke-width: 1.6px;
+                        commands: "M 9 1 A 8 8 0 " + (parent.left > 0.5 ? "1" : "0") + " 1 " + (9 + 8 * Math.sin(parent.turn)) + " " + (9 - 8 * Math.cos(parent.turn));
+                    }
+                }
                 Text { text: @tr("Wallpaper set"); color: Theme.soft; font-size: 12px; vertical-alignment: center; }
                 PillButton {
                     y: 4px;
@@ -177,7 +196,7 @@ component Body inherits Rectangle {
                 }
             }
             Timer {
-                interval: 7s;
+                interval: 6s;
                 running: Ui.undo-ready;
                 triggered => { Ui.undo-ready = false; }
             }
