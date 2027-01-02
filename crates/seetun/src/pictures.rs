@@ -225,7 +225,7 @@ pub fn color_share(http: &Http, folder: &Path, key: &str, wanted: Wanted) -> Opt
             hits += 1;
         }
     }
-    (total > 0).then(|| hits as f32 / total as f32)
+    (total > 0).then_some(hits as f32 / total as f32)
 }
 
 /// Loads each key (a web address or a file path) and calls `done` on the
