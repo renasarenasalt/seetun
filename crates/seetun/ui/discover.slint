@@ -361,6 +361,18 @@ export component Discover inherits Rectangle {
                 }
             }
         }
+        // Which monitor the wallpapers are for, in a small glass capsule under your message.
+        if !root.editing && Ui.display-label != "": Rectangle {
+            x: 12px;
+            y: 64px;
+            width: monitor.preferred-width + 24px;
+            height: 24px;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.glass-ring;
+            background: @linear-gradient(180deg, Theme.capsule-top 0%, Theme.capsule-bottom 100%);
+            monitor := Text { text: Ui.display-label; color: Theme.soft; font-size: 11px; vertical-alignment: center; }
+        }
         name := Field {
             x: 12px;
             y: 6px;
