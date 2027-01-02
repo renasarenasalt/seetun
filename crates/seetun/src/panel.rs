@@ -51,14 +51,14 @@ pub(crate) fn wanted_size(app: &App) -> (u32, u32) {
 }
 
 pub(crate) fn show_resolutions(app: &App, window: &AppWindow) {
-    let auto = {
+    let (auto, auto_note) = {
         let display = app.prefs.lock().unwrap().display;
-        let height = app
+        let (width, height) = app
             .monitors
             .get(display.saturating_sub(1))
             .or(app.monitors.first())
-            .map_or(1080, |m| m.height);
-        format!("Auto ({height}p)")
+            .map_or((1920, 1080), |m| (m.width, m.height));
+        (format!("Auto ({height}p)"), format!("{width} × {height}"))
     };
     let chosen = app.prefs.lock().unwrap().resolution;
     let labels: Vec<String> = std::iter::once(auto)
@@ -71,7 +71,10 @@ pub(crate) fn show_resolutions(app: &App, window: &AppWindow) {
         .enumerate()
         .map(|(i, label)| Choice {
             label: label.as_str().into(),
-            note: SharedString::new(),
+            note: match i.checked_sub(1).and_then(|k| RESOLUTIONS.get(k)) {
+                Some(&(_, width, height)) => format!("{width} × {height}").into(),
+                None => auto_note.as_str().into(),
+            },
             selected: i == chosen,
         })
         .collect();

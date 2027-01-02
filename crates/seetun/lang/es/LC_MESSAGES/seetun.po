@@ -651,3 +651,6 @@ msgstr "Deshacer"
 
 msgid "Copy color {}"
 msgstr "Copiar el color {}"
+
+msgid "Drop it in the Pocket"
+msgstr "Suéltalo en el Pocket"

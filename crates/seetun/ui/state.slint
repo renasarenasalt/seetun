@@ -342,6 +342,10 @@ export global Ui {
     // Position of the pointer while a file is dragged, in window coordinates.
     callback drag-file(int, length, length);
     callback drop-file(int, length, length);
+    // The Pocket: it shows at the bottom right only while a file is dragged; dropping the file
+    // on it keeps a copy in the Pocket folder of the Library.
+    in property <bool> pocket-shown;
+    in property <bool> pocket-over;
     callback set-manual(bool);
     // Minutes between pictures of the slideshow Seetun runs (macOS).
     in property <int> slideshow-minutes: 30;

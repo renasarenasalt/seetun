@@ -415,6 +415,16 @@ fn file(app: &App, index: i32) -> Option<PathBuf> {
 }
 
 /// Saves the order on screen after moving one file next to another.
+/// The folder of the Library where the Pocket keeps what you drop on it.
+const POCKET: &str = "Pocket";
+
+/// True when the pointer is on the Pocket, the circle at the bottom right of the window.
+fn over_pocket(window: &AppWindow, x: f32, y: f32) -> bool {
+    let size = window.window().size().to_logical(window.window().scale_factor());
+    let (cx, cy) = (size.width - 24.0 - 32.0, size.height - 24.0 - 32.0);
+    (x - cx).hypot(y - cy) < 56.0
+}
+
 fn reorder(app: &Arc<App>, window: &AppWindow, index: usize, x: f32, y: f32) {
     let now = Instant::now();
     let recent = app
@@ -726,11 +736,28 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
     });
 
     on!(on_drag_file, |app, window, index, x, y| {
+        let ui = window.global::<Ui>();
+        ui.set_pocket_shown(true);
+        ui.set_pocket_over(over_pocket(window, x, y));
         reorder(app, window, index as usize, x, y);
     });
 
     // Dropping on a folder moves the file there.
     on!(on_drop_file, |app, window, index, x, y| {
+        let ui = window.global::<Ui>();
+        ui.set_pocket_shown(false);
+        ui.set_pocket_over(false);
+        if over_pocket(window, x, y) {
+            let (Some(path), Ok(root)) = (file(app, index), root_of(app, window)) else {
+                return;
+            };
+            match local::transfer(&path, &root.join(POCKET), false) {
+                Ok(_) => say(window, tr!("Saved in the Pocket")),
+                Err(error) => say(window, format!("{error:#}")),
+            }
+            refresh(app, window);
+            return;
+        }
         let view = window.global::<Ui>().get_view();
         if ![1, 6].contains(&view) || !(FOLDERS_LEFT..FOLDERS_LEFT + 220.0).contains(&x) || y < FOLDERS_TOP {
             return;

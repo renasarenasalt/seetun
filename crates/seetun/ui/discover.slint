@@ -403,13 +403,26 @@ export component Discover inherits Rectangle {
         border-width: 1px;
         border-color: Theme.line;
         background: Theme.field.with-alpha(0.92);
+        // The liquid pill (the drop): its two edges travel at different speeds, so it stretches
+        // toward the mode you picked and settles there.
+        property <length> lead: 6px + Ui.mode * 36px;
+        property <length> tail: 6px + Ui.mode * 36px;
+        animate lead { duration: 240ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+        animate tail { duration: 420ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+        Rectangle {
+            x: min(parent.lead, parent.tail);
+            y: 2px;
+            width: max(parent.lead, parent.tail) - min(parent.lead, parent.tail) + 36px;
+            height: 36px;
+            border-radius: 18px;
+            background: Ui.accent.with-alpha(0.22);
+        }
         for shape[i] in [Icons.view-stack, Icons.view-vertical, Icons.view-feed, Icons.view-list]: Rectangle {
             x: 6px + i * 36px;
             y: 2px;
             width: 36px;
             height: 36px;
             border-radius: 18px;
-            background: Ui.mode == i ? Ui.accent.with-alpha(0.22) : transparent;
             IconButton {
                 size: 36px;
                 label: i == 0 ? @tr("Stack") : i == 1 ? @tr("Vertical") : i == 2 ? @tr("Feed") : @tr("List");

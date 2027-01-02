@@ -208,6 +208,36 @@ component Body inherits Rectangle {
             x: parent.width - 560px + (1 - self.shown) * 600px;
             y: 52px;
         }
+        // The Pocket: a glass lens with a black pupil; it grows while a file is over it.
+        Rectangle {
+            property <float> shown: Ui.pocket-shown ? 1 : 0;
+            animate shown { duration: 260ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+            property <float> grow: Ui.pocket-over ? 1.18 : 1;
+            animate grow { duration: 240ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+            visible: self.shown > 0.01;
+            opacity: self.shown;
+            width: 64px * self.grow;
+            height: self.width;
+            x: root.width - 24px - 32px - self.width / 2;
+            y: root.height - 24px - 32px - self.height / 2 + (1 - self.shown) * 24px;
+            border-radius: self.width / 2;
+            border-width: 1px;
+            border-color: Theme.glass-ring;
+            background: Theme.popup;
+            Rectangle { border-radius: parent.border-radius; background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%); }
+            drop-shadow-blur: 22px;
+            drop-shadow-color: Theme.glass-shadow;
+            drop-shadow-offset-y: 8px;
+            accessible-role: text;
+            accessible-label: @tr("Drop it in the Pocket");
+            Rectangle {
+                width: Ui.pocket-over ? 30px : 18px;
+                height: self.width;
+                animate width { duration: 240ms; easing: cubic-bezier(0.85, 0, 1, 0.45); }
+                border-radius: self.width / 2;
+                background: #000000;
+            }
+        }
         ResolutionMenu {
             open: header.resolution-open && Ui.view == 0;
             x: parent.width - 222px + (1 - self.shown) * 260px;

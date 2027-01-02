@@ -117,6 +117,7 @@ const TABLE: &[(&str, &str)] = &[
     ("Added to My Live: {}", "Añadido a Mis fondos en vivo: {}"),
     ("Deleted: {}", "Borrado: {}"),
     ("Moved to {}", "Movido a {}"),
+    ("Saved in the Pocket", "Guardado en el Pocket"),
     ("Add some wallpapers to this folder first", "Primero añade fondos a esta carpeta"),
     ("Slideshow now uses {}", "La presentación ahora usa {}"),
     ("Added {} video(s) to your library", "Se añadieron {} video(s) a tu biblioteca"),
