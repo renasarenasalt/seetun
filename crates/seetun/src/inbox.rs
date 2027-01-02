@@ -21,13 +21,18 @@ fn inbox(to: &str) -> Result<PathBuf> {
 
 /// Hands a picture to another app: written under another name first, so it never takes half a file.
 pub(crate) fn give(to: &str, file: &Path, title: &str, link: &str) -> Result<()> {
+    give_in(to, file, title, link, "")
+}
+
+/// X5: the same, as part of a whole folder; the other app keeps it in a folder of that name.
+pub(crate) fn give_in(to: &str, file: &Path, title: &str, link: &str, folder: &str) -> Result<()> {
     let dir = inbox(to)?;
     std::fs::create_dir_all(&dir)?;
     let name = file.file_name().and_then(|n| n.to_str()).context("not a file")?;
     let target = dir.join(name);
     let part = dir.join(format!("{name}.part"));
     std::fs::copy(file, &part)?;
-    let meta = serde_json::json!({ "from": "seetun", "title": title, "link": link });
+    let meta = serde_json::json!({ "from": "seetun", "title": title, "link": link, "folder": folder });
     std::fs::write(dir.join(format!("{name}.json")), meta.to_string())?;
     std::fs::rename(&part, &target)?;
     Ok(())

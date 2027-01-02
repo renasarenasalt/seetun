@@ -640,6 +640,35 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         render(app, window);
     });
 
+    on!(on_choose_all, |app, window| {
+        {
+            let mut state = app.shelf.lock().unwrap();
+            let all: Vec<PathBuf> = state.files.clone();
+            state.chosen.extend(all);
+        }
+        render(app, window);
+    });
+
+    // X5: the chosen files go to Cardomen as one folder, named like the one they are in.
+    on!(on_chosen_to_cardomen, |app, window| {
+        let chosen: Vec<PathBuf> = app.shelf.lock().unwrap().chosen.drain().collect();
+        let folder = root_of(app, window)
+            .map(|root| open_folder(app, window, &root))
+            .unwrap_or_default();
+        let mut sent = 0;
+        for path in &chosen {
+            let title = path.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
+            match crate::inbox::give_in("cardomen", path, title, "", &folder) {
+                Ok(()) => sent += 1,
+                Err(error) => say(window, format!("{error:#}")),
+            }
+        }
+        if sent > 0 {
+            say(window, tr!("Sent to Cardomen: {}", sent));
+        }
+        render(app, window);
+    });
+
     on!(on_chosen_clear, |app, window| {
         let ui = window.global::<Ui>();
         if ui.get_chosen_asking() {

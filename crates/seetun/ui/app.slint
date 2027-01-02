@@ -56,6 +56,8 @@ component Body inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.F1) { Ui.shortcuts-open = !Ui.shortcuts-open; return accept; }
+            // SR17: Ctrl A chooses every file of the folder on screen.
+            if (event.modifiers.control && (event.text == "a" || event.text == "A") && (Ui.view == 1 || Ui.view == 2 || Ui.view == 6)) { Ui.choose-all(); return accept; }
             if (Ui.view == 0) {
                 if (event.text == Key.LeftArrow) { Ui.step(0, -1); return accept; }
                 if (event.text == Key.RightArrow) { Ui.step(0, 1); return accept; }
@@ -255,6 +257,7 @@ component Body inherits Rectangle {
                 Text { text: Ui.chosen-asking ? @tr("Delete {}?", Ui.chosen-count) : @tr("{} chosen", Ui.chosen-count); color: Theme.ink; font-weight: 600; font-size: 13px; vertical-alignment: center; }
                 Rectangle { width: 6px; }
                 if !Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("To the Pocket"); clicked => { Ui.chosen-to-pocket(); } }
+                if !Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("To Cardomen"); clicked => { Ui.chosen-to-cardomen(); } }
                 if !Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("Delete"); clicked => { Ui.chosen-delete(false); } }
                 if !Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("Done"); clicked => { Ui.chosen-clear(); } }
                 if Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("Delete them"); tint: #ff8a8a; clicked => { Ui.chosen-delete(true); } }
@@ -285,6 +288,8 @@ component Body inherits Rectangle {
                         { keys: "Ctrl K", what: @tr("Search") },
                         { keys: "← → ↑ ↓", what: @tr("Move through the wallpapers") },
                         { keys: "Esc", what: @tr("Close what is open") },
+                        { keys: "Ctrl A", what: @tr("Choose every wallpaper of the folder") },
+                        { keys: "Ctrl + clic", what: @tr("Choose one more wallpaper") },
                         { keys: "F1", what: @tr("Show or hide these shortcuts") },
                     ]: HorizontalLayout {
                         spacing: 12px;

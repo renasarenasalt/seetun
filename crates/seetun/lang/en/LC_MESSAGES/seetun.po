@@ -693,3 +693,12 @@ msgstr "Done"
 
 msgid "Delete them"
 msgstr "Delete them"
+
+msgid "To Cardomen"
+msgstr "To Cardomen"
+
+msgid "Choose every wallpaper of the folder"
+msgstr "Choose every wallpaper of the folder"
+
+msgid "Choose one more wallpaper"
+msgstr "Choose one more wallpaper"

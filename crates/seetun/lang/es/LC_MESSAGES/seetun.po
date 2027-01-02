@@ -693,3 +693,12 @@ msgstr "Listo"
 
 msgid "Delete them"
 msgstr "Borrarlos"
+
+msgid "To Cardomen"
+msgstr "A Cardomen"
+
+msgid "Choose every wallpaper of the folder"
+msgstr "Elegir todos los fondos de la carpeta"
+
+msgid "Choose one more wallpaper"
+msgstr "Elegir un fondo más"
