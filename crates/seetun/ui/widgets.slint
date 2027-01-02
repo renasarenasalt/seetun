@@ -259,7 +259,11 @@ export component Stars inherits Rectangle {
     border-width: 1px;
     border-color: Theme.line;
     background: #060607d1;
+    // S9: the stars lean toward the pointer like magnets; a rating fills them one after another.
+    property <int> over: -1;
     for n in 5: Button {
+        property <float> pull: root.over >= 0 ? max(0, 1 - abs(n - root.over) * 0.5) : 0;
+        changed hovered => { if (self.hovered) { root.over = n; } else if (root.over == n) { root.over = -1; } }
         x: root.side + n * root.star;
         width: root.star;
         height: root.height;
@@ -267,10 +271,13 @@ export component Stars inherits Rectangle {
         clicked => { root.rate(n + 1); }
         Icon {
             x: (parent.width - self.width) / 2;
-            y: (parent.height - self.height) / 2;
-            size: root.icon;
+            y: (parent.height - self.height) / 2 - parent.pull * 3px;
+            animate y { duration: 180ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+            size: root.icon + (root.value > n ? 0px : parent.pull * 2px);
+            animate size { duration: 220ms; delay: n * 45ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
             shape: Icons.star;
             color: root.value > n ? #ffffff : #77787c;
+            animate color { duration: 160ms; delay: n * 45ms; }
             filled: root.value > n;
         }
     }

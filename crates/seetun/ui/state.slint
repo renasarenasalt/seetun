@@ -182,7 +182,9 @@ export global Ui {
     in property <bool> update-ready;
 
     // Status line, preview, credit and file drop
-    in property <string> status;
+    in-out property <string> status;
+    // While something is still under way (a download, a search), the notice stays until it changes.
+    in property <bool> status-stays;
     // The wallpaper was just set and the one before can be put back.
     in-out property <bool> undo-ready;
     // A download flies from its card into the logo, turning as it goes.

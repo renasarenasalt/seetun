@@ -95,9 +95,28 @@ impl App {
     }
 }
 
-/// Shows a short message.
+/// Shows a short message. FA14: each different message once; one that comes again shows its count.
 pub(crate) fn say(window: &AppWindow, text: impl Into<slint::SharedString>) {
-    window.global::<Ui>().set_status(text.into());
+    let text = once(text.into().as_str());
+    let ui = window.global::<Ui>();
+    // A message of work under way ("Downloading...") stays until the next one replaces it.
+    ui.set_status_stays(text.ends_with("...") || text.ends_with('…'));
+    ui.set_status(text.into());
+}
+
+/// "a  |  a  |  b" becomes "a × 2  |  b": the same notice is not repeated on the line.
+fn once(text: &str) -> String {
+    let mut seen: Vec<(String, usize)> = Vec::new();
+    for part in text.split("  |  ").map(str::trim).filter(|p| !p.is_empty()) {
+        match seen.iter_mut().find(|(p, _)| p == part) {
+            Some((_, n)) => *n += 1,
+            None => seen.push((part.to_string(), 1)),
+        }
+    }
+    seen.into_iter()
+        .map(|(p, n)| if n > 1 { format!("{p} × {n}") } else { p })
+        .collect::<Vec<_>>()
+        .join("  |  ")
 }
 
 fn main() -> Result<()> {
@@ -483,6 +502,18 @@ fn drop_files(window: &AppWindow, app: &Arc<App>) {
         }
         EventResult::Propagate
     });
+}
+
+#[cfg(test)]
+mod notice_tests {
+    #[test]
+    fn a_repeated_notice_shows_once_with_its_count() {
+        assert_eq!(
+            super::once("Steam needs a key  |  Steam needs a key  |  Other"),
+            "Steam needs a key × 2  |  Other"
+        );
+        assert_eq!(super::once("Saved"), "Saved");
+    }
 }
 
 #[cfg(test)]
