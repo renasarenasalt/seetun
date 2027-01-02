@@ -2,6 +2,17 @@
 
 Newest first. Seetun shows the changes of a new version once after an update, and keeps this list in Settings, Changelog.
 
+## 1.0.4 - 2027-01-02
+- Notices come one at a time in a glass capsule at the top; the same message twice shows once. With no internet, the notice says so and Seetun keeps going with what you have saved.
+- The window opens from the logo. Changing the zoom pulls each wallpaper to its new place, and while a wallpaper loads it is a glass sheet over a spot of its own color.
+- Rest the pointer 600 ms on a cropped wallpaper to see it whole in a glass sheet.
+- Ctrl K opens the search, F1 shows the keyboard shortcuts, and the stars lean toward the pointer.
+- Library: an empty folder shows the eye, whose pupil follows the pointer, with one action. The folder path is made of crumbs: a click opens that folder, the last one copies the path. Dropping files on the window shows the eye.
+- Choose several wallpapers with Ctrl and a click, or Ctrl A: a glass capsule sends them to the Pocket or to Cardomen, or deletes them after asking in the same capsule.
+- The Undo notice after setting a wallpaper shows a ring for its 6 seconds.
+- With your other apps: right click on a wallpaper puts it on the Cardomen canvas; what Cardomen or Groma send arrives in the Library folder "De tus apps"; a Cardomen palette opens Discover with its color; and Home offers wallpapers of what Groma is playing.
+- The Pocket stays in its corner while it holds something and opens its folder on a click. A new version is announced in one line, in your language.
+
 ## 1.0.3 - 2027-01-02
 - The Glass Pocket look shared with Groma and Cardomen: round glass window buttons, the Unbounded title font, headings in sentence case and Spanish by default (English is still in Settings, Appearance).
 - The sidebar expands and shows the name Seetun in place of the logo; the page in use sits on a pill.
