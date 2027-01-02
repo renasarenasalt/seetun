@@ -297,19 +297,33 @@ export component DropNotice inherits Rectangle {
     animate shown { duration: 220ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
     visible: self.shown > 0.01;
     background: #040405d1;
-    Rectangle {
-        x: 14px; y: 14px;
-        width: parent.width - 28px;
-        height: parent.height - 28px;
-        border-radius: 14px;
-        border-width: 2px;
-        border-color: #ffffff73;
-        VerticalLayout {
+    // SR15: the eye waits in the middle; its pupil opens while the files are over the window.
+    VerticalLayout {
+        alignment: center;
+        spacing: 14px;
+        HorizontalLayout {
             alignment: center;
-            spacing: 14px;
-            HorizontalLayout { alignment: center; Icon { size: 44px; shape: Icons.download; color: #ffffff; } }
-            Text { text: @tr("Drop images here"); color: #ffffff; font-family: Theme.title-font; font-weight: 700; font-size: 22px; horizontal-alignment: center; }
-            Text { text: @tr("They move into your Downloads folder"); color: #97999b; horizontal-alignment: center; }
+            Rectangle {
+                width: 96px;
+                height: 96px;
+                border-radius: 48px;
+                border-width: 1px;
+                border-color: Theme.glass-ring;
+                background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%);
+                drop-shadow-blur: 22px;
+                drop-shadow-color: Theme.glass-shadow;
+                drop-shadow-offset-y: 8px;
+                Rectangle {
+                    property <length> size: root.open ? 44px : 26px;
+                    animate size { duration: 560ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+                    width: self.size;
+                    height: self.size;
+                    border-radius: self.size / 2;
+                    background: #000000;
+                }
+            }
         }
+        Text { text: @tr("Drop your images here"); color: #ffffff; font-family: Theme.title-font; font-weight: 700; font-size: 22px; horizontal-alignment: center; }
+        Text { text: @tr("JPG, PNG, WebP, and videos for Live"); color: #97999b; horizontal-alignment: center; }
     }
 }

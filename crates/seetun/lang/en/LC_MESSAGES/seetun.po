@@ -702,3 +702,9 @@ msgstr "Choose every wallpaper of the folder"
 
 msgid "Choose one more wallpaper"
 msgstr "Choose one more wallpaper"
+
+msgid "Drop your images here"
+msgstr "Drop your images here"
+
+msgid "JPG, PNG, WebP, and videos for Live"
+msgstr "JPG, PNG, WebP, and videos for Live"

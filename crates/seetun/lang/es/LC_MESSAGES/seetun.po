@@ -702,3 +702,9 @@ msgstr "Elegir todos los fondos de la carpeta"
 
 msgid "Choose one more wallpaper"
 msgstr "Elegir un fondo más"
+
+msgid "Drop your images here"
+msgstr "Suelta tus imágenes aquí"
+
+msgid "JPG, PNG, WebP, and videos for Live"
+msgstr "JPG, PNG, WebP y videos para los fondos en vivo"
