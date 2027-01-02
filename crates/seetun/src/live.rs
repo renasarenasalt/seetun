@@ -6,11 +6,13 @@ use std::io::{BufRead, BufReader, Write};
 use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_imports))]
 use seetun_core::live::{self, Request, Response, Status};
 
 /// How long to wait for a freshly started service to open its pipe.
 const START_WAIT: Duration = Duration::from_secs(3);
 
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 fn missing() -> anyhow::Error {
     anyhow!("seetun-live is not running, so live wallpapers cannot play")
 }
