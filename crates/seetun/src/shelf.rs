@@ -33,6 +33,8 @@ pub struct State {
     files: Vec<PathBuf>,
     width: f32,
     moved: Option<Instant>,
+    /// SR17: the files marked with Ctrl and a click.
+    chosen: std::collections::HashSet<PathBuf>,
 }
 
 fn name_of(path: &Path) -> String {
@@ -245,6 +247,17 @@ pub(crate) fn render(app: &App, window: &AppWindow) {
         let state = app.shelf.lock().unwrap();
         (state.files.clone(), state.sort, state.filter, state.width.max(300.0))
     };
+    let chosen = {
+        let mut state = app.shelf.lock().unwrap();
+        // A file that left the folder is no longer chosen.
+        let here: std::collections::HashSet<&PathBuf> = files.iter().collect();
+        state.chosen.retain(|p| here.contains(p));
+        state.chosen.clone()
+    };
+    ui.set_chosen_count(chosen.len() as i32);
+    if chosen.is_empty() {
+        ui.set_chosen_asking(false);
+    }
     let pictures: Vec<Option<pictures::Picture>> = files
         .iter()
         .map(|p| pictures::cached(&p.display().to_string()))
@@ -270,6 +283,7 @@ pub(crate) fn render(app: &App, window: &AppWindow) {
                 dot: picture.as_ref().map(|p| p.color).unwrap_or_default(),
                 stars: ratings.get(&name).copied().unwrap_or(0).into(),
                 name: path.file_stem().and_then(|s| s.to_str()).unwrap_or_default().into(),
+                chosen: chosen.contains(path),
             }
         })
         .collect();
@@ -614,6 +628,87 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
                 render(app, window);
             }
         }
+    });
+
+    on!(on_choose_file, |app, window, index| {
+        if let Some(path) = file(app, index) {
+            let mut state = app.shelf.lock().unwrap();
+            if !state.chosen.remove(&path) {
+                state.chosen.insert(path);
+            }
+        }
+        render(app, window);
+    });
+
+    on!(on_chosen_clear, |app, window| {
+        let ui = window.global::<Ui>();
+        if ui.get_chosen_asking() {
+            ui.set_chosen_asking(false);
+            return;
+        }
+        app.shelf.lock().unwrap().chosen.clear();
+        render(app, window);
+    });
+
+    on!(on_chosen_to_pocket, |app, window| {
+        let chosen: Vec<PathBuf> = app.shelf.lock().unwrap().chosen.drain().collect();
+        let Ok(root) = root_of(app, window) else {
+            return;
+        };
+        let _ = std::fs::create_dir_all(root.join(POCKET));
+        let mut saved = 0;
+        for path in &chosen {
+            match local::transfer(path, &root.join(POCKET), false) {
+                Ok(_) => saved += 1,
+                Err(error) => say(window, format!("{error:#}")),
+            }
+        }
+        if saved > 0 {
+            say(window, tr!("Saved in the Pocket: {}", saved));
+        }
+        refresh(app, window);
+    });
+
+    // The first press asks in the capsule itself; the second deletes them all.
+    on!(on_chosen_delete, |app, window, sure| {
+        let ui = window.global::<Ui>();
+        if !sure {
+            ui.set_chosen_asking(true);
+            return;
+        }
+        ui.set_chosen_asking(false);
+        let chosen: Vec<PathBuf> = app.shelf.lock().unwrap().chosen.drain().collect();
+        let is_live = live(window);
+        let mut gone = 0;
+        for path in &chosen {
+            let name = name_of(path);
+            let deleted = if is_live {
+                local::delete(path)
+            } else {
+                delete_everywhere(app, path, &name)
+            };
+            match deleted {
+                Ok(()) => {
+                    gone += 1;
+                    pictures::forget(&path.display().to_string());
+                    app.remember(window, |prefs| {
+                        if is_live {
+                            prefs.live_ratings.remove(&name);
+                        } else {
+                            prefs.ratings.remove(&name);
+                        }
+                        for order in orders(prefs, is_live).values_mut() {
+                            order.retain(|n| *n != name);
+                        }
+                    });
+                }
+                Err(error) => say(window, format!("{error:#}")),
+            }
+        }
+        if gone > 0 {
+            say(window, tr!("Deleted: {}", gone));
+        }
+        refresh(app, window);
     });
 
     on!(on_start_delete, |app, window, index| {

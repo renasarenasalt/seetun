@@ -32,6 +32,8 @@ export struct FileTile {
     hex: string,
     dot: color,
     stars: int,
+    // SR17: marked with Ctrl and a click, for an action on several at once.
+    chosen: bool,
 }
 
 // One monitor on the Display screen.
@@ -334,6 +336,13 @@ export global Ui {
     callback start-rename(int);
     callback finish-rename(string);
     callback cancel-rename();
+    // SR17: Ctrl and a click marks a file; the capsule acts on all of them.
+    in property <int> chosen-count;
+    in property <bool> chosen-asking;
+    callback choose-file(int);
+    callback chosen-to-pocket();
+    callback chosen-delete(bool);
+    callback chosen-clear();
     callback start-delete(int);
     callback confirm-delete();
     callback cancel-delete();

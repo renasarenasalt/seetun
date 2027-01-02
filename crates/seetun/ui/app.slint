@@ -230,6 +230,37 @@ component Body inherits Rectangle {
             x: parent.width - 560px + (1 - self.shown) * 600px;
             y: 52px;
         }
+        // SR17: with files chosen, a glass capsule rises at the bottom with what you can do with all of them.
+        if Ui.chosen-count > 0 && (Ui.view == 1 || Ui.view == 2 || Ui.view == 6): Rectangle {
+            property <float> up: 0;
+            init => { self.up = 1; }
+            x: (parent.width - self.width) / 2;
+            y: parent.height - self.height - 22px + (1 - self.up) * 40px;
+            opacity: self.up;
+            animate y, opacity { duration: 320ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+            width: chosen-row.preferred-width;
+            height: 46px;
+            border-radius: 23px;
+            border-width: 1px;
+            border-color: Theme.glass-ring;
+            background: Theme.popup;
+            drop-shadow-blur: 22px;
+            drop-shadow-color: Theme.glass-shadow;
+            drop-shadow-offset-y: 8px;
+            Rectangle { border-radius: parent.border-radius; background: @linear-gradient(180deg, Theme.glass-top 0%, Theme.glass-bottom 100%); }
+            chosen-row := HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 6px;
+                spacing: 6px;
+                Text { text: Ui.chosen-asking ? @tr("Delete {}?", Ui.chosen-count) : @tr("{} chosen", Ui.chosen-count); color: Theme.ink; font-weight: 600; font-size: 13px; vertical-alignment: center; }
+                Rectangle { width: 6px; }
+                if !Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("To the Pocket"); clicked => { Ui.chosen-to-pocket(); } }
+                if !Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("Delete"); clicked => { Ui.chosen-delete(false); } }
+                if !Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("Done"); clicked => { Ui.chosen-clear(); } }
+                if Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("Delete them"); tint: #ff8a8a; clicked => { Ui.chosen-delete(true); } }
+                if Ui.chosen-asking: PillButton { y: 6px; height: 34px; text: @tr("Cancel"); clicked => { Ui.chosen-clear(); } }
+            }
+        }
         // SR16: the keyboard shortcuts in groups, each key drawn as a key.
         if Ui.shortcuts-open: Rectangle {
             TouchArea { clicked => { Ui.shortcuts-open = false; } }

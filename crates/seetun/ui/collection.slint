@@ -47,6 +47,9 @@ component FileCard inherits Rectangle {
             }
         }
         pointer-event(event) => {
+            if (event.kind == PointerEventKind.up && !root.dragging && event.button == PointerEventButton.left && event.modifiers.control) {
+                Ui.choose-file(root.index);
+            }
             if (event.kind == PointerEventKind.up && root.dragging) {
                 root.dragging = false;
                 Ui.drop-file(root.index, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
@@ -107,6 +110,15 @@ component FileCard inherits Rectangle {
         hex: root.file.hex;
         dot: root.file.dot;
         copy => { Ui.copy-file-color(self.hex); }
+    }
+    // SR17: a chosen file wears a ring in the text color, as in the sketch.
+    if root.file.chosen: Rectangle {
+        x: -3px; y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        border-radius: Theme.radius + 3px;
+        border-width: 2px;
+        border-color: Theme.text;
     }
     // Confirmation: fades in over the card.
     Rectangle {

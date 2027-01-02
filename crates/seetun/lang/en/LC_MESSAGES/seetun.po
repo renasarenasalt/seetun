@@ -678,3 +678,18 @@ msgstr "Find wallpapers"
 
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
+
+msgid "{} chosen"
+msgstr "{} chosen"
+
+msgid "Delete {}?"
+msgstr "Delete {}?"
+
+msgid "To the Pocket"
+msgstr "To the Pocket"
+
+msgid "Done"
+msgstr "Done"
+
+msgid "Delete them"
+msgstr "Delete them"

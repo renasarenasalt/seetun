@@ -678,3 +678,18 @@ msgstr "Buscar fondos"
 
 msgid "Keyboard shortcuts"
 msgstr "Atajos de teclado"
+
+msgid "{} chosen"
+msgstr "{} elegidos"
+
+msgid "Delete {}?"
+msgstr "¿Borrar {}?"
+
+msgid "To the Pocket"
+msgstr "Al Pocket"
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Delete them"
+msgstr "Borrarlos"

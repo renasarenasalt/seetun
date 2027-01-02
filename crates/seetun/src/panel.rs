@@ -433,13 +433,14 @@ fn check(app: &Arc<App>, window: &AppWindow, quiet: bool) {
         let _ = weak.upgrade_in_event_loop(move |window| {
             let message = match outcome {
                 Ok(None) if quiet => return,
-                Ok(None) => "You have the latest version".to_string(),
+                Ok(None) => tr!("You have the latest version"),
                 Ok(Some(tag)) if install => {
                     app.panel.lock().unwrap().update = Some(tag.clone());
                     window.global::<Ui>().set_update_ready(true);
-                    format!("{tag} is installed. It starts the next time you open Seetun.")
+                    // SR21: one line in the glass notice; it installs when you close Seetun.
+                    tr!("Seetun {} is ready: it starts when you open it again", tag)
                 }
-                Ok(Some(tag)) => format!("{tag} is available on GitHub"),
+                Ok(Some(tag)) => tr!("Seetun {} is ready on GitHub", tag),
                 Err(_) if quiet => return,
                 Err(error) => format!("{error:#}"),
             };
