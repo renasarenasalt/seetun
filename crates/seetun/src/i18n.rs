@@ -95,6 +95,7 @@ const TABLE: &[(&str, &str)] = &[
     ("Loading the preview...", "Cargando la vista previa..."),
     ("Plugin installed: {}. Turn it on in Settings, Sources", "Plugin instalado: {}. Actívalo en Ajustes, Fuentes"),
     ("Wallpaper set: {}", "Fondo puesto: {}"),
+    ("Wallpaper put back: {}", "Fondo de antes puesto otra vez: {}"),
     ("Loading full image...", "Cargando la imagen completa..."),
     ("Checking for updates...", "Buscando actualizaciones..."),
     ("Welcome screen shuffled", "Pantalla de bienvenida mezclada"),

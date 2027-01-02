@@ -642,3 +642,12 @@ msgstr "{} min"
 
 msgid "{} of 3"
 msgstr "{} de 3"
+
+msgid "Wallpaper set"
+msgstr "Fondo puesto"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Copy color {}"
+msgstr "Copiar el color {}"

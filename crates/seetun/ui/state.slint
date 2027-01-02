@@ -183,6 +183,16 @@ export global Ui {
 
     // Status line, preview, credit and file drop
     in property <string> status;
+    // The wallpaper was just set and the one before can be put back.
+    in-out property <bool> undo-ready;
+    // A download flies from its card into the logo, turning as it goes.
+    in-out property <bool> flying;
+    in-out property <image> fly-picture;
+    in-out property <length> fly-x;
+    in-out property <length> fly-y;
+    in-out property <length> fly-w;
+    in-out property <length> fly-h;
+    callback undo-wallpaper();
     in property <bool> preview-open;
     in property <image> preview-picture;
     in property <bool> credit-open;

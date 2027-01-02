@@ -24,6 +24,8 @@ pub struct State {
     preview: String,
     /// Release waiting to be installed.
     update: Option<String>,
+    /// The wallpaper that was there before the last one Seetun set, for Undo.
+    undo: Option<std::path::PathBuf>,
 }
 
 const RESOLUTIONS: [(&str, u32, u32); 3] = [("1080p", 1920, 1080), ("Ultrawide", 3440, 1440), ("4K", 3840, 2160)];
@@ -305,8 +307,29 @@ fn show_logo(app: &App, window: &AppWindow) {
 pub(crate) fn set_wallpaper(app: &App, window: &AppWindow, path: &Path) {
     let display = app.prefs.lock().unwrap().display;
     let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i));
+    // What was on the monitor before, so the note can offer to put it back.
+    let before = monitor.or(app.monitors.first()).and_then(platform::current_wallpaper);
     match platform::set_wallpaper(path, monitor) {
-        Ok(()) => say(window, tr!("Wallpaper set: {}", path.display())),
+        Ok(()) => {
+            say(window, tr!("Wallpaper set: {}", path.display()));
+            let can_undo = before.as_deref().is_some_and(|b| b != path && b.exists());
+            app.panel.lock().unwrap().undo = if can_undo { before } else { None };
+            window.global::<Ui>().set_undo_ready(can_undo);
+        }
+        Err(error) => say(window, format!("{error:#}")),
+    }
+}
+
+/// Puts back the wallpaper that was there before the last one Seetun set.
+fn undo_wallpaper(app: &App, window: &AppWindow) {
+    let Some(before) = app.panel.lock().unwrap().undo.take() else {
+        return;
+    };
+    window.global::<Ui>().set_undo_ready(false);
+    let display = app.prefs.lock().unwrap().display;
+    let monitor = display.checked_sub(1).and_then(|i| app.monitors.get(i));
+    match platform::set_wallpaper(&before, monitor) {
+        Ok(()) => say(window, tr!("Wallpaper put back: {}", before.display())),
         Err(error) => say(window, format!("{error:#}")),
     }
 }
@@ -514,6 +537,10 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
             });
         }};
     }
+
+    on!(on_undo_wallpaper, |app, window| {
+        undo_wallpaper(app, window);
+    });
 
     on!(on_finish_welcome, |app, window| {
         window.global::<Ui>().set_welcome_open(false);

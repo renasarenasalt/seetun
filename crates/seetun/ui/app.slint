@@ -4,6 +4,7 @@ import "fonts/ChakraPetch-SemiBold.ttf";
 import "fonts/ChakraPetch-Bold.ttf";
 import "fonts/Unbounded-Bold.ttf";
 import { Theme } from "theme.slint";
+import { PillButton } from "widgets.slint";
 import { Ui } from "state.slint";
 import { Sidebar } from "sidebar.slint";
 import { Header } from "header.slint";
@@ -109,6 +110,64 @@ component Body inherits Rectangle {
             y: 56px;
             height: parent.height - 64px;
             pinned-open: header.menu-pinned;
+        }
+
+        // A download turns and flies into the logo.
+        if Ui.flying: Image {
+            property <float> t;
+            init => { self.t = 1; }
+            animate t { duration: 720ms; easing: cubic-bezier(0.55, 0, 0.8, 0.3); }
+            x: Ui.fly-x + (34px + Ui.inset - Ui.fly-x - Ui.fly-w / 2) * self.t;
+            y: Ui.fly-y + (28px - Ui.fly-y - Ui.fly-h / 2) * self.t;
+            width: Ui.fly-w;
+            height: Ui.fly-h;
+            source: Ui.fly-picture;
+            image-fit: cover;
+            transform-origin: { x: self.width / 2, y: self.height / 2 };
+            transform-scale: 1 - 0.94 * self.t;
+            transform-rotation: self.t * 540deg;
+            opacity: 1 - self.t * 0.6;
+        }
+        Timer {
+            interval: 760ms;
+            running: Ui.flying;
+            triggered => { Ui.flying = false; }
+        }
+
+        // After a wallpaper is set: the note offers to put the one before back, for a few seconds.
+        Rectangle {
+            property <float> shown: Ui.undo-ready && !Ui.preview-open ? 1 : 0;
+            animate shown { duration: 420ms; easing: cubic-bezier(0.6, 0, 0.3, 1.12); }
+            visible: self.shown > 0.01;
+            x: parent.width - self.width - 20px + (1 - self.shown) * (self.width + 40px);
+            y: parent.height - 92px;
+            width: undo-row.preferred-width;
+            height: 36px;
+            border-radius: 18px;
+            border-width: 1px;
+            border-color: Theme.glass-ring;
+            background: Theme.popup;
+            drop-shadow-offset-y: 8px;
+            drop-shadow-blur: 22px;
+            drop-shadow-color: Theme.glass-shadow;
+            undo-row := HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 4px;
+                spacing: 10px;
+                Text { text: @tr("Wallpaper set"); color: Theme.soft; font-size: 12px; vertical-alignment: center; }
+                PillButton {
+                    y: 4px;
+                    height: 28px;
+                    text: @tr("Undo");
+                    pad: 12px;
+                    clicked => { Ui.undo-wallpaper(); }
+                }
+            }
+            Timer {
+                interval: 7s;
+                running: Ui.undo-ready;
+                triggered => { Ui.undo-ready = false; }
+            }
         }
 
         // Short messages such as "Saved: ...".

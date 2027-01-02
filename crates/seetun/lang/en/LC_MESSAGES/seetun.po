@@ -642,3 +642,12 @@ msgstr ""
 
 msgid "{} of 3"
 msgstr ""
+
+msgid "Wallpaper set"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Copy color {}"
+msgstr ""
