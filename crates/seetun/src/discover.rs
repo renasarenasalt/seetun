@@ -789,6 +789,18 @@ pub(crate) fn connect(window: &AppWindow, app: &Arc<App>) {
         }
     });
 
+    on!(on_send_to_cardomen, |app, window, index| {
+        if let Some(wallpaper) = result(app, index) {
+            let (title, link) = (wallpaper.author.clone(), wallpaper.page_url.clone());
+            download(app, window, wallpaper, move |_, window, path| match crate::inbox::give(
+                "cardomen", &path, &title, &link,
+            ) {
+                Ok(()) => say(window, tr!("Sent to Cardomen: it falls onto the canvas in view")),
+                Err(error) => say(window, tr!("Could not send it to Cardomen: {}", format!("{error:#}"))),
+            });
+        }
+    });
+
     on!(on_download_tile, |app, window, index| {
         if let Some(wallpaper) = result(app, index) {
             download(app, window, wallpaper, |_, window, path| {

@@ -1,0 +1,77 @@
+//! The shared inbox of the Glass Pocket apps (Groma, Seetun and Cardomen), on this computer only:
+//! `<data dir>/Glass Pocket/inbox/<app>`. An app hands a file to another by writing it there with
+//! `<file>.json` beside it: {"from", "title", "link"}. Nothing goes over the network.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use anyhow::{Context, Result};
+use directories::BaseDirs;
+use seetun_core::local;
+
+use crate::{say, App, AppWindow};
+
+/// The folder of the Library where what the other apps send is kept.
+pub(crate) const FROM_APPS: &str = "De tus apps";
+
+fn inbox(to: &str) -> Result<PathBuf> {
+    let base = BaseDirs::new().context("no home folder found")?;
+    Ok(base.data_dir().join("Glass Pocket").join("inbox").join(to))
+}
+
+/// Hands a picture to another app: written under another name first, so it never takes half a file.
+pub(crate) fn give(to: &str, file: &Path, title: &str, link: &str) -> Result<()> {
+    let dir = inbox(to)?;
+    std::fs::create_dir_all(&dir)?;
+    let name = file.file_name().and_then(|n| n.to_str()).context("not a file")?;
+    let target = dir.join(name);
+    let part = dir.join(format!("{name}.part"));
+    std::fs::copy(file, &part)?;
+    let meta = serde_json::json!({ "from": "seetun", "title": title, "link": link });
+    std::fs::write(dir.join(format!("{name}.json")), meta.to_string())?;
+    std::fs::rename(&part, &target)?;
+    Ok(())
+}
+
+/// Takes what the other apps left for Seetun into the Library, and says where it came from.
+pub(crate) fn take(app: &Arc<App>, window: &AppWindow) {
+    let (Ok(dir), Ok(root)) = (inbox("seetun"), app.library()) else {
+        return;
+    };
+    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    let mut got = 0;
+    let mut from = String::new();
+    for entry in entries.flatten().take(40) {
+        let path = entry.path();
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !path.is_file() || !matches!(ext.as_str(), "jpg" | "jpeg" | "png" | "webp" | "gif" | "bmp") {
+            continue;
+        }
+        let meta = PathBuf::from(format!("{}.json", path.display()));
+        if from.is_empty() {
+            from = std::fs::read_to_string(&meta)
+                .ok()
+                .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+                .and_then(|v| v.get("from").and_then(|f| f.as_str()).map(str::to_string))
+                .unwrap_or_default();
+        }
+        if local::transfer(&path, &root.join(FROM_APPS), true).is_ok() {
+            got += 1;
+        }
+        let _ = std::fs::remove_file(meta);
+    }
+    if got == 0 {
+        return;
+    }
+    let name = match from.as_str() {
+        "cardomen" => "Cardomen",
+        "groma" => "Groma",
+        _ => "otra app",
+    };
+    say(window, tr!("{} arrived from {} in your Library", got, name));
+    crate::shelf::refresh(app, window);
+}

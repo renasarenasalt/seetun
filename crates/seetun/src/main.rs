@@ -16,6 +16,7 @@ mod changelog;
 mod discover;
 mod display;
 mod gallery;
+mod inbox;
 mod live;
 mod livecatalog;
 mod panel;
@@ -169,6 +170,22 @@ fn main() -> Result<()> {
     discover::connect(&window, &app);
     shelf::connect(&window, &app);
     shelf::show_pocket(&app, &window);
+    // What Cardomen or Groma send arrives through the shared inbox, looked at every few seconds.
+    let inbox_timer = slint::Timer::default();
+    {
+        let (app, weak) = (app.clone(), window.as_weak());
+        inbox_timer.start(
+            slint::TimerMode::Repeated,
+            std::time::Duration::from_secs(3),
+            move || {
+                if let Some(window) = weak.upgrade() {
+                    if visible() {
+                        inbox::take(&app, &window);
+                    }
+                }
+            },
+        );
+    }
     display::connect(&window, &app);
     livecatalog::connect(&window, &app);
     drop_files(&window, &app);

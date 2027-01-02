@@ -127,6 +127,7 @@ component Card inherits Rectangle {
             MenuItem { title: @tr("Download"); activated => { Ui.download-tile(root.index); } }
             MenuItem { title: @tr("Set as wallpaper"); activated => { root.eating = true; Ui.apply-tile(root.index); } }
             MenuSeparator { }
+            MenuItem { title: @tr("Put on the Cardomen canvas"); activated => { Ui.send-to-cardomen(root.index); } }
             MenuItem { title: @tr("Credit"); activated => { Ui.credit-tile(root.index); } }
             if root.tile.hex != "": MenuItem { title: @tr("Copy color {}", root.tile.hex); activated => { Ui.copy-color(root.tile.hex); } }
         }

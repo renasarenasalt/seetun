@@ -654,3 +654,6 @@ msgstr "Copiar el color {}"
 
 msgid "Drop it in the Pocket"
 msgstr "Suéltalo en el Pocket"
+
+msgid "Put on the Cardomen canvas"
+msgstr "Poner en el canvas de Cardomen"

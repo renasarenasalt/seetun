@@ -352,6 +352,8 @@ export global Ui {
     // How many things the Pocket keeps: while it holds something it stays in its corner.
     in property <int> pocket-count;
     callback open-pocket();
+    // EN3, X2: the same "Open in…" of the three apps: this wallpaper onto Cardomen's canvas.
+    callback send-to-cardomen(int);
     callback set-manual(bool);
     // Minutes between pictures of the slideshow Seetun runs (macOS).
     in property <int> slideshow-minutes: 30;
